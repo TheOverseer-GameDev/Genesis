@@ -289,6 +289,10 @@ canvas#view{touch-action:none}
 .whatsnew{margin:0 auto 14px;max-width:560px;text-align:left;font-size:13px;color:var(--dim)}.whatsnew summary{cursor:pointer;color:#bfe9dc;font-weight:600;list-style:none;text-align:center}.whatsnew ul{margin:8px 0 0;padding-left:18px;line-height:1.5}.whatsnew b{color:#e6f6f1}
 .portrait{width:52px;height:52px;border-radius:14px;border:1px solid rgba(110,231,183,.35);vertical-align:middle;margin-right:8px;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 #inspector h3{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+#soundBtn{position:absolute;right:10px;bottom:62px;width:40px;height:40px;border-radius:12px;font-size:17px;z-index:6;cursor:pointer;padding:0}
+.ctoggle{cursor:pointer;display:flex;align-items:center;user-select:none}.ctoggle .chev{margin-left:auto;transition:transform .2s;font-size:14px}.card.collapsed>*:not(h4){display:none}.card.collapsed .chev{transform:rotate(-90deg)}.card.collapsed h4{margin-bottom:0}
+#helpOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 20px;border-radius:16px;z-index:20;min-width:280px;font-size:13.5px}#helpOv h3{margin:0 0 8px}#helpOv td{padding:3px 10px 3px 0;color:#d8f3ea}#helpOv kbd{font-size:11px}
+@media (max-width:760px){#soundBtn{bottom:60px;width:38px;height:38px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a30"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
@@ -314,6 +318,7 @@ canvas#view{touch-action:none}
     <canvas id="view"></canvas>
     <button id="bell" class="glass hidden" title="Notifications about your people">🔔 <b>0</b><span></span></button>
     <button id="writeFab" class="glass" title="Write to your people">✎ <span>Write</span></button>
+    <button id="soundBtn" class="glass" title="Sound off (tap for ambient sound)">🔈</button>
     <div id="minimapWrap" class="glass"><canvas id="minimap" width="74" height="74"></canvas><div id="miniLbl">FROM ABOVE</div></div>
     <div id="toasts"></div>
     <div id="placeHint" class="glass hidden">Click the island where the stone should rise · <kbd>Esc</kbd> to cancel</div>
@@ -343,8 +348,8 @@ canvas#view{touch-action:none}
       <button data-tab="coop">Co-op <span class="n hidden" id="coopN">0</span></button>
     </nav>
     <div class="tab on" id="tab-world">
-      <div class="card">
-        <h4>WORLD CONFIGURATION</h4>
+      <div class="card collapsible" id="cfgCard">
+        <h4 class="ctoggle">WORLD CONFIGURATION <span class="chev">▾</span></h4>
         <input class="bigname" id="cfgName" value="New world" maxlength="28">
         <div class="row" style="margin-top:10px">
           <span style="font-weight:800;font-size:11px;letter-spacing:.12em;color:var(--dim)">SEED</span>
@@ -442,7 +447,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v28 huts+portraits</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v29 sound+help+animals</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -450,6 +455,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v29</b> · Optional ambient sound (🔈 on the map: wind, birds, crickets, waves, rain, fire crackle) · keyboard help with ? · settings card folds away on phones · deer walk on four legs and look around</li>
       <li><b>v28</b> · Huts get real textures (leaf scallops, straw, bark, hides, plaster, planks) and hearth smoke when someone is home · a painted portrait of each person on their card · nobody stands in the campfire</li>
       <li><b>v27</b> · Compact phone layout with speed buttons on the map · people drawn with shaded faces, visible hair and clothing that changes with discoveries · trees fade when someone is behind them · grass sways in the wind · any adult now cares for a crying small child</li>
       <li><b>v26</b> · Open ocean between islands (no more night sky) · shadows shaped like their trees and moving with the sun · new flickering fire with charring trees and glowing nights · smoother, more natural walking · rainbow fixed</li>
@@ -2040,7 +2046,8 @@ function drawAnimal(a,wx,wy){
   if(drawTame(a,wx,wy,s,f,leg,rest,graze))return;
   if(drawWild(a,wx,wy,s,f,leg,rest,graze,run))return;
   if(a.kind==='deer'){const body='#9a6a3e',dark='#6e4a2a',by=rest?3.2:run?7:6;
-    if(!rest){ctx.strokeStyle=dark;ctx.lineWidth=1.3*s;ctx.beginPath();for(const[ox,ph]of[[-3,1],[3,-1]]){ctx.moveTo(wx+ox*s,wy-5*s);ctx.lineTo(wx+ox*s+leg*ph,wy-(run&&Math.sin(a.walk)>0?1.5*s:0))}ctx.stroke()}
+    if(!rest){const lg=(ox,ph,c)=>{const sw=a.mv?Math.sin(a.walk+ph)*(run?2.8:1.6)*s:0,lift=a.mv?Math.max(0,Math.cos(a.walk+ph))*(run?1.8:.9)*s:0;ctx.strokeStyle=c;ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(wx+ox*s,wy-5*s);ctx.lineTo(wx+ox*s+sw*.5,wy-2.4*s-lift*.4);ctx.lineTo(wx+ox*s+sw,wy-lift);ctx.stroke()};
+      lg(-2.2,Math.PI,'#5a3c22');lg(3.8,0,'#5a3c22');lg(-3.4,0,dark);lg(2.6,Math.PI,dark)}
     else{ctx.fillStyle=dark;ctx.beginPath();ctx.ellipse(wx,wy-1*s,5*s,1.2*s,0,0,7);ctx.fill()}
     const g=ctx.createLinearGradient(0,wy-by*s-2.6*s,0,wy-by*s+2.6*s);g.addColorStop(0,'#b58252');g.addColorStop(1,'#7c5330');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(wx,wy-by*s,5*s,2.6*s,run?-.15*f:0,0,7);ctx.fill();
     ctx.fillStyle='#f4e6d0';ctx.beginPath();ctx.ellipse(wx-f*4.6*s,wy-(by+.4)*s,1.2*s,1*s,0,0,7);ctx.fill();
@@ -2373,6 +2380,7 @@ window.addEventListener('keydown',e=>{
   if(['1','2','3','4','5'].includes(e.key))setSpeed(+e.key-1);
   if(e.key==='Escape'){if(tool){setTool(null);return}placing=null;$('#placeHint').classList.add('hidden');cv.classList.remove('place');selected=null;follow=false;dirtyUI=true}
   if(e.key==='f'||e.key==='F'){follow=!follow;dirtyUI=true}
+  if(e.key==='?'||(e.key==='/'&&e.shiftKey)){toggleHelp();return}if(e.key==='m'||e.key==='M'){toggleSound();return}if(e.key==='Escape')toggleHelp(false);
   const pan=40;if(e.key==='ArrowLeft'||e.key==='a')view.x+=pan;if(e.key==='ArrowRight'||e.key==='d')view.x-=pan;if(e.key==='ArrowUp'||e.key==='w')view.y+=pan;if(e.key==='ArrowDown'||e.key==='s')view.y-=pan;
 });
 function doWrite(){
@@ -2390,6 +2398,9 @@ $('#quick').innerHTML=QUICK.map(q=>`<button>${esc(q)}</button>`).join('');
 $('#quick').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){$('#writeText').value=e.target.textContent;$('#charCount').textContent=e.target.textContent.length+'/140';$('#writeText').focus()}});
 document.querySelectorAll('#speedBtns button').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
 {const sb=$('#speedBtns'),vw=$('#viewWrap');if(sb&&vw)vw.appendChild(sb)}
+document.addEventListener('click',e=>{const t=e.target.closest('.ctoggle');if(t)t.parentElement.classList.toggle('collapsed')});
+if(innerWidth<=760)$('#cfgCard').classList.add('collapsed');
+$('#soundBtn').onclick=e=>{e.stopPropagation();toggleSound()};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='tab-'+b.dataset.tab));dirtyUI=true});
 $('#panel').addEventListener('click',e=>{const p=e.target.closest('.person');if(p){selected=+p.dataset.id;const h=byId(selected);if(isAlive(h)){follow=true;$('#writeTarget').value=String(h.id)}dirtyUI=true}
@@ -3829,7 +3840,8 @@ function tameDay(){const L=living().filter(h=>!h.away&&h.age>=10);if(!L.length)r
   // tame goats give milk; tame dogs breed tame
   const milk=G.animals.filter(a=>a.kind==='goat'&&a.tame&&a.age>=1).length;if(milk)G.stock.food=(G.stock.food||0)+milk*.6;
   for(const a of G.animals)if(a.kind==='dog')a.tame=1;}
-function tameTick(){for(const a of G.animals){if(!a.tame)continue;
+function lookAround(){for(const a of G.animals)if(!a.mv&&R()<.08)a.face=-a.face}
+function tameTick(){lookAround();for(const a of G.animals){if(!a.tame)continue;
   if(a.kind==='dog'){let o=byId(a.owner);if(!o||!o.alive||o.away){o=living().filter(h=>!h.away).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];a.owner=o?o.id:0}
     if(o){const d=Math.hypot(o.x-a.x,o.y-a.y);if(d>1.8){a.tx=o.x+(R()-.5)*1.2;a.ty=o.y+(R()-.5)*1.2}else if(R()<.2){a.tx=clamp(o.x+(R()-.5)*3,1,N-2);a.ty=clamp(o.y+(R()-.5)*3,1,N-2)}}}
   else if(a.pen){if(R()<.3){a.tx=a.pen.x+rr(.15,.85);a.ty=a.pen.y+rr(.15,.85)}}}}
@@ -4068,6 +4080,37 @@ function portraitOf(h){const ageB=h.age<5?0:h.age<12?1:h.age<18?2:h.age<50?3:h.a
   if(h.age>50){x.strokeStyle='rgba(70,40,25,.35)';x.lineWidth=S*.008;for(const sx of[-1,1]){x.beginPath();x.moveTo(hx+sx*hr*.55,ey+hr*.05);x.lineTo(hx+sx*hr*.7,ey+hr*.12);x.stroke()}x.beginPath();x.moveTo(hx-hr*.3,hy-hr*.42);x.lineTo(hx+hr*.3,hy-hr*.42);x.stroke()}
   if(h.ill){x.fillStyle='rgba(120,200,120,.12)';x.fillRect(0,0,S,S)}
   const url=c.toDataURL();PORTRAITS.set(key,url);if(PORTRAITS.size>300)PORTRAITS.delete(PORTRAITS.keys().next().value);return url}
+
+/* =====================================================================================
+   AMBIENT SOUND — optional, off by default, synthesised (no files). Starts only after a tap.
+   ===================================================================================== */
+const SND={on:false,ac:null,nodes:null,next:{bird:0,cricket:0,crack:0}};
+try{SND.on=localStorage.getItem('genesis-sound')==='1'&&false}catch(e){}
+function noiseBuf(ac,sec,kind){const n=ac.sampleRate*sec,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(kind==='brown'){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b}
+function sndStart(){if(SND.ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ac=new AC();SND.ac=ac;const master=ac.createGain();master.gain.value=.0;master.connect(ac.destination);
+  const loop=(buf,freq,type,q)=>{const s=ac.createBufferSource();s.buffer=buf;s.loop=true;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||.7;const g=ac.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(master);s.start();return{f,g}};
+  const brown=noiseBuf(ac,4,'brown'),white=noiseBuf(ac,3,'white');
+  SND.nodes={master,wind:loop(brown,420,'lowpass'),waves:loop(brown,700,'bandpass',.5),rain:loop(white,2600,'highpass')};master.gain.linearRampToValueAtTime(.55,ac.currentTime+1.5)}
+function sndStop(){if(!SND.ac)return;try{SND.nodes.master.gain.linearRampToValueAtTime(0,SND.ac.currentTime+.4);const ac=SND.ac;setTimeout(()=>ac.close(),600)}catch(e){}SND.ac=null;SND.nodes=null}
+function chirp(f0,f1,dur,vol,type){const ac=SND.ac;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';const t=ac.currentTime;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(SND.nodes.master);o.start(t);o.stop(t+dur+.02)}
+function crackle(vol){const ac=SND.ac;if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(SND.nodes.master);s.start()}
+function soundTick(){if(!SND.ac||!SND.nodes||!G||!G.wx)return;const ac=SND.ac,t=ac.currentTime,N_=SND.nodes,w=G.wx,dl=daylight(),rain=isRaining(),storm=w.type==='storm'||w.type==='blizzard';
+  const wind=clamp(.04+(w.wind||.3)*.12+(storm?.18:0),0,.35);N_.wind.g.gain.setTargetAtTime(wind,t,.8);N_.wind.f.frequency.setTargetAtTime(300+(w.wind||.3)*500+(storm?400:0),t,1);
+  const zoomNear=clamp((view.s-.8)/2,0,1),waves=.05+.1*zoomNear+(storm?.08:0);N_.waves.g.gain.setTargetAtTime(waves*(.6+.4*Math.sin(t*.45)),t,.6);
+  N_.rain.g.gain.setTargetAtTime(rain?(storm?.12:.07):0,t,1.2);
+  const now=performance.now();
+  if(dl>.45&&!rain&&seasonOf()!==3&&now>SND.next.bird){SND.next.bird=now+rr2(1500,5500);const f=rr2(2200,3600),n=1+Math.floor(R2()*4);for(let k=0;k<n;k++)setTimeout(()=>chirp(f*rr2(.9,1.1),f*rr2(1.15,1.4),rr2(.06,.13),.05),k*rr2(90,160))}
+  if(dl<.25&&!rain&&seasonOf()<=1&&now>SND.next.cricket){SND.next.cricket=now+rr2(500,1400);for(let k=0;k<3;k++)setTimeout(()=>chirp(4300,4200,.04,.018,'triangle'),k*70)}
+  const fireNear=(G.fires.length||G.trees.some(x=>x.burning))&&view.s>1.2;if(fireNear&&now>SND.next.crack){SND.next.crack=now+rr2(60,260);crackle(G.trees.some(x=>x.burning)?.09:.04)}}
+function toggleSound(){SND.on=!SND.on;if(SND.on)sndStart();else sndStop();try{localStorage.setItem('genesis-sound',SND.on?'1':'0')}catch(e){}const b=$('#soundBtn');if(b){b.textContent=SND.on?'🔊':'🔈';b.title=SND.on?'Sound on (tap to mute)':'Sound off (tap for ambient sound)'}}
+setInterval(()=>{try{soundTick()}catch(e){}},250);
+
+/* ---------- keyboard help overlay (press ?) ---------- */
+function toggleHelp(force){let el=$('#helpOv');if(!el){el=document.createElement('div');el.id='helpOv';el.className='glass hidden';el.innerHTML=`<h3>Keyboard</h3><table>
+  <tr><td><kbd>Space</kbd></td><td>Pause / resume</td></tr><tr><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Speed</td></tr><tr><td><kbd>W A S D</kbd> / arrows</td><td>Move the view</td></tr>
+  <tr><td>Wheel / pinch</td><td>Zoom</td></tr><tr><td>Click a person</td><td>See their mind, portrait and memories</td></tr><tr><td><kbd>F</kbd></td><td>Follow the selected person</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Close / cancel</td></tr><tr><td><kbd>M</kbd></td><td>Sound on / off</td></tr><tr><td><kbd>?</kbd></td><td>This help</td></tr></table><div class="hint" style="margin-top:8px">You can only write. Every word is kept in the Ledger.</div>`;$('#viewWrap').appendChild(el);el.onclick=()=>toggleHelp(false)}
+  el.classList.toggle('hidden',force===undefined?!el.classList.contains('hidden'):!force)}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
