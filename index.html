@@ -298,6 +298,7 @@ canvas#view{touch-action:none}
 #lapseImg{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:12px;border:1px solid var(--line);background:#0d4f72;display:block}.lapseCap{font-size:12.5px;margin:8px 0;line-height:1.45}
 .langTog{margin-left:auto;display:flex;gap:4px}.langTog button{font-size:11px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:#14463f;color:#bfe9da;cursor:pointer}.langTog button.on{background:linear-gradient(180deg,#34d399,#119b72);color:#032}
 .talkList{max-height:44vh;overflow:auto}.tl{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.tl .tt{float:right;font-size:11px;color:var(--dim)}.tl .to{color:var(--dim);font-weight:400}.tl .tx{margin-top:2px;color:#e6f6f1}.tl .tx.nat{font-style:italic;letter-spacing:.02em;color:#ffe9b8;word-break:break-word}.tl.song .tx{color:#c4b5fd}
+.invRow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.invRow img{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);flex:none}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a30"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
@@ -400,7 +401,7 @@ canvas#view{touch-action:none}
       </div>
     </div>
     <div class="tab" id="tab-people"><div id="colony"></div><div id="alerts"></div><div id="talk"></div><div id="letters"></div><div id="prayers"></div><div id="peopleList"></div></div>
-    <div class="tab" id="tab-know"><div id="sigCard" class="card"></div><div class="card"><h4>DISCOVERIES</h4><div id="knowList"></div></div></div>
+    <div class="tab" id="tab-know"><div id="sigCard" class="card"></div><div class="card"><h4>INVENTIONS</h4><div id="invList"></div></div><div class="card"><h4>DISCOVERIES</h4><div id="knowList"></div></div></div>
     <div class="tab" id="tab-chron">
       <div class="card"><h4>TIME-LAPSE</h4><div id="lapse" class="lapse"></div></div>
       <div class="card"><h4>TIMELINE</h4><div id="timeline" class="timeline"></div></div>
@@ -453,7 +454,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v32 free minds+their tongue</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v33 inventions+variety</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -461,6 +462,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v33</b> · Inventions: minds make new things from real materials, built and drawn from their parts, carried, copied, and useful · people wear the pelts of animals they hunted, necklaces, feathers, flowers, paint, scars, tools on their backs · hundreds of gestures from what minds say they'll do · idle habits · wolf howls, spotted fawns, deer tail flash, boars rooting</li>
       <li><b>v32</b> · AI minds are no longer given a list of actions: they decide in their own words and the world interprets it · your keys first, the on-device mind only if both run out · minds can invent words · a Conversations transcript in My People with an English / Their tongue switch (their own script once they write)</li>
       <li><b>v31</b> · Rivers visibly flow downhill · reflections of people at the water's edge, wakes behind boats · village paths link homes, fires and wells · tilled fields · a potter's wheel, an anvil with glowing metal · natural walking with arm swing and bob · new poses for campfire, healing, climbing, play, thinking, studying, the stream · a time-lapse of your island in the Chronicle · parents keep babies warm</li>
       <li><b>v30</b> · First-time guide on the map · wet sand at the waterline, pebbles, moss, spring flowers, autumn leaf litter · boars, wolves, dogs and goats walk on four legs</li>
@@ -777,7 +779,7 @@ const doyF=()=>dayOf()%DPY+hourOf()/24;
 function seasonalMean(d){return 11+(G.wx?G.wx.cOff:0)+13*Math.cos(2*Math.PI*(d-10.5)/DPY)}
 function airTemp(){if(!G.rules.weather||!G.wx)return 18;const w=G.wx,hr=hourOf()+(typeof frac==='number'?frac:0);
   const di=Math.sin((hr-9)/24*2*Math.PI)*4.5*(1-w.cloud*.6);return seasonalMean(doyF())+w.anom+di-(w.type==='rain'||w.type==='storm'?2:0)-(w.type==='blizzard'?3:0)}
-function feltTemp(h){const w=G.wx;if(!w||!G.rules.weather)return 18;let t=w.temp-lvlTile(h)*.55;
+function feltTemp(h){const w=G.wx;if(!w||!G.rules.weather)return 18;let t=w.temp-lvlTile(h)*.55+(typeof itemWarmth==='function'?itemWarmth(h):0);
   if(!inHut(h))t-=w.wind*5+(isRaining()||isSnowing()?3:0);if(h.clothed&&G.tick-h.clothed<TPY*2)t+=5;else if(h.knows.weaving)t+=1;t+=catB('warm')*10;if(h.knows.hunting)t+=2;return t}
 function lvlTile(h){const t=tileOf(h);return G.lvl[t]||0}
 const isRaining=()=>!!(G.wx&&G.rules.weather&&(G.wx.type==='rain'||G.wx.type==='storm'));
@@ -936,7 +938,7 @@ function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();elderDay();lonelyDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();elderDay();lonelyDay();gearDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -1112,7 +1114,7 @@ function startActivity(h,k,hr){
       const opts=[];if(near(3,8)>=0)opts.push('rock');if(near(1,5)>=0)opts.push('wood');if(near(2,6)>=0)opts.push('plant');
       if(bfs(tx,ty,i=>isShore(i),500))opts.push('water');
       if((G.stock.clay>0&&h.knows.fire)||G.stock.ore>0||G.stock.metal>0||(h.knows.counting&&h.knows.writing))opts.push('craft','craft');if(!opts.length)return false;
-      const pref=h._expWhat;h._expWhat=null;const what=pref&&opts.includes(pref)?pref:pick(opts);
+      const pref=h._expWhat;h._expWhat=null;const what=pref&&opts.includes(pref)?pref:pick(opts);if(!mindActive())instinctGesture(h,what);
       if(what==='craft'){stayTask(h,'experiment',2,{what});think(h,pick(['What if I put this in the fire?','I wonder what these can become.','There must be a better way to do this.']));return true}
       const goal=what==='rock'?i=>cheb(i,near(3,8))===1:what==='wood'?i=>cheb(i,near(1,5))===1:what==='plant'?i=>cheb(i,near(2,6))===1:i=>isShore(i);
       if(goTask(h,'experiment',goal,2,{what},1500)){think(h,{rock:'What happens if I strike this stone with another?',wood:'These dry sticks… what if I rub them together?',plant:'These leaves smell strange. What do they do?',water:'Something moves under the water.'}[what]);return true}
@@ -1203,7 +1205,7 @@ function finishTask(h){
       if(G.type[t]===T.SAND&&isShore(t)&&R()<.25){think(h,'The water goes on forever. Is there anything beyond it?');addQ(h,'What is beyond the water?')}
       if(fresh>8&&R()<.3)addMem(h,'I walked somewhere new.');
       if(h.knows.tools&&G.animals.some(a=>Math.hypot(a.x-h.x,a.y-h.y)<4)&&tryLearn(h,'hunting',.08))think(h,'A sharpened stick, thrown hard… I could catch a deer!');break}
-    case 'experiment':{const w=d.what;
+    case 'experiment':{const w=d.what;if(!mindActive()&&R()<.06)autoInvent(h);
       if(w==='rock'){spark(h);if(h.knows.tools&&tryLearn(h,'masonry',.05))think(h,'Stones fit together like a wall…');else if(tryLearn(h,'tools',.13))think(h,'If I hit it just right, the edge is SHARP!');else if(!h.knows.fire&&G.trees.length&&tryLearn(h,'fire',.035))think(h,'Two stones struck hard spat a spark into the dry grass… it smokes… it BURNS!');else if(tryLearn(h,'counting',.07))think(h,'One stone, two stones… three. They have a “how many”.');else think(h,'Nothing yet. Again.')}
       if(w==='wood'){spark(h);if(h.knows.counting&&h.knows.tools&&tryLearn(h,'wheel',.05))think(h,'A round log rolls the load for us. What if it turned on a stick?');else if(G.kind==='volcanic'&&tryLearn(h,'fire',.12))think(h,'The black rock here is hot inside. A stick pushed into the crack came out burning!');else if(tryLearn(h,'fire',h.knows.tools?.1:.045))think(h,'I rubbed the sticks until my hands burned… heat… smoke… it\'s ALIVE and it\'s warm!');else if(!h.knows.tools&&tryLearn(h,'tools',.05))think(h,'The branch snapped and left a sharp point. It cuts!');else if(tryLearn(h,'shelter',effSeason()===3?.2:.08))think(h,'If I lean branches together and cover them… a wall against the wind!');else think(h,'My hands are hot but nothing happens.')}
       if(w==='craft'){const S=G.stock;
@@ -1237,7 +1239,7 @@ function finishTask(h){
       else if(!h.task)think(h,h.sig.stars?'The shape is still there. It never changes.':'One day I will understand the lights.');
       addAware(h,.15);break}
     case 'makefire':{if(!G.occ[d.i]||G.occ[d.i]===0){G.fires.push({x:d.i%N,y:(d.i/N)|0,fuel:10})}stayTask(h,'campfire',2);milestone('campfire','The first campfire is lit');break}
-    case 'campfire':{h.mood=Math.min(100,h.mood+4);if(!mindActive()&&R()<.3){const md=R()<.55?'song':'story',t=islandSpeech(h,md);if(t){say(h,t,5);talkLog(h,null,t,md)}}if(R()<.35){const o=living().find(o=>o!==h&&dist(o,h)<3);if(o)converse(h,o)}break}
+    case 'campfire':{h.mood=Math.min(100,h.mood+4);if(!mindActive()&&R()<.3){const md=R()<.55?'song':'story',t=islandSpeech(h,md);if(t){say(h,t,5);talkLog(h,null,t,md)}}if(hasItemShape(h,'drum')&&R()<.3){for(const o of living())if(dist(o,h)<5)addThought(o,'music','Music by the fire',4,1);setGesture(h,'shake the rattle')}if(R()<.35){const o=living().find(o=>o!==h&&dist(o,h)<3);if(o)converse(h,o)}break}
     case 'construct':finishConstruct(h,d);break;
     case 'dig':{if(G.lvl[d.i]>1)digAt(h,d.i,d.goal);if(G.stock.clay>0&&h.knows.fire&&tryLearn(h,'pottery',.08))think(h,'The clay went into the fire soft and came out hard as stone!');break}
     case 'smelt':{if(G.stock.ore>=2&&G.stock.wood>=2){G.stock.ore-=2;G.stock.wood-=2;G.stock.metal+=1;spark(h);think(h,'Bright metal, poured from rock!');milestone('metal',`${h.name} smelted the first metal`)}break}
@@ -1324,7 +1326,7 @@ function converse(a,b){
     if(lang&&x.sig.stars&&!y.sig.stars&&R()<.35){y.hints.stars=G.tick+24*8;addQ(y,`${x.name} says the stars make a shape. I must see it myself.`)}
     if(lang&&x.sig.river&&!y.sig.river&&R()<.35){y.hints.river=G.tick+24*8;addQ(y,`${x.name} says the river was drawn on purpose. Was it?`)}
     if(lang&&x.msgsRead&&!y.msgsRead&&R()<.4)addQ(y,`${x.name} reads the glowing stones. What do they say?`)};
-  share(a,b);share(b,a);
+  share(a,b);share(b,a);itemSpread(a,b);itemSpread(b,a);
   if(lang){const fa=a.faith,fb=b.faith;a.faith=lerp(fa,fb,.05*(1-a.tr.skeptic*.5));b.faith=lerp(fb,fa,.05*(1-b.tr.skeptic*.5));addAware(a,.1);addAware(b,.1)}
   // partners
   if(a.sex!==b.sex&&a.age>=17&&b.age>=17&&!a.partner&&!b.partner&&(a.rel[b.id]||0)>=55&&(b.rel[a.id]||0)>=55&&!isKin(a,b)){
@@ -1714,7 +1716,7 @@ function draw(dt){
   for(const o of objs){const[wx,wy]=W2(o[3],o[4]);
     switch(o[1]){case 0:{const sp=TSPR.get(o[2]);let fade=false;if(sp&&HB.length)for(const b of HB)if(b[0]<o[0]&&Math.abs(b[1]-(wx-sp.ax+sp.w/2))<sp.w*.34&&b[2]<wy-2&&b[2]>wy-sp.ay*.85){fade=true;break}
         if(fade)ctx.globalAlpha=.55;drawTree(o[2],wx,wy,es);ctx.globalAlpha=1;if(o[2].burning)drawTreeFire(o[2],wx,wy);break}case 1:drawBush(o[2],wx,wy,es);if(o[2].burning)drawFlames(wx,wy,.6,o[2].x);break;case 2:drawRock(o[2],wx,wy,es);break;
-      case 3:drawHut(o[2],wx,wy,es);if(o[2].burning)drawFlames(wx,wy-6,1.3,o[2].x);break;case 4:drawFire(o[2],wx,wy);break;case 5:drawGrave(o[2],wx,wy);break;case 6:drawMark(o[2],wx,wy);break;case 8:drawAnimal(o[2],wx,wy);break;case 10:drawFixture(o[2],wx,wy);break;case 11:drawToy(o[2],wx,wy);break;case 9:drawStruct(o[2],wx,wy,es);break;case 7:drawHuman(o[2],wx,wy);break}}
+      case 3:drawHut(o[2],wx,wy,es);if(o[2].burning)drawFlames(wx,wy-6,1.3,o[2].x);break;case 4:drawFire(o[2],wx,wy);break;case 5:drawGrave(o[2],wx,wy);break;case 6:drawMark(o[2],wx,wy);break;case 8:drawAnimal(o[2],wx,wy);animalExtras(o[2],wx,wy);break;case 10:drawFixture(o[2],wx,wy);break;case 11:drawToy(o[2],wx,wy);break;case 9:drawStruct(o[2],wx,wy,es);break;case 7:drawHuman(o[2],wx,wy);break}}
   drawParticles(dt);drawBolts();
   drawFireflies(dl);
   drawBoats();
@@ -2163,6 +2165,7 @@ function drawHuman(h,wx,wy){
   ctx.beginPath();ctx.moveTo(wx-1.8*s,bodyY);ctx.lineTo(wx-1.8*s+sw,wy-.5);ctx.moveTo(wx+1.8*s,bodyY);ctx.lineTo(wx+1.8*s-sw,wy-.5);ctx.stroke();
   // body
   const bw=8*s,bh=10*s,woven=G.disc.weaving,furry=!woven&&(G.disc.hides||G.disc.clothing||G.disc.c_smokehide);
+  drawBackGear(h,wx,bodyY,bh,s,h.face);
   {const g=ctx.createLinearGradient(wx-bw/2,0,wx+bw/2,0);g.addColorStop(0,rgb(cloth,1.18));g.addColorStop(.55,rgb(cloth,1));g.addColorStop(1,rgb(cloth,.72));ctx.fillStyle=g;roundRect(wx-bw/2,bodyY-bh,bw,bh,2.5*s);ctx.fill();
    ctx.strokeStyle='rgba(20,12,6,.45)';ctx.lineWidth=.7;ctx.stroke();ctx.strokeStyle='rgba(255,240,210,.35)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(wx-bw/2+.6,bodyY-bh+2.2*s);ctx.lineTo(wx-bw/2+.6,bodyY-2*s);ctx.stroke()}
   if(woven){ctx.fillStyle=rgb(cloth,.62);ctx.fillRect(wx-bw/2+.4,bodyY-bh*.62,bw-.8,.9*s);ctx.fillRect(wx-bw/2+.4,bodyY-bh*.5,bw-.8,.45*s)}
@@ -2171,6 +2174,7 @@ function drawHuman(h,wx,wy){
   ctx.fillStyle='rgba(60,40,20,.55)';ctx.fillRect(wx-bw/2,bodyY-3.5*s,bw,1.2*s);
   if(h.pregnant>0){ctx.fillStyle=rgb(cloth,.9);ctx.beginPath();ctx.ellipse(wx+h.face*2.5*s,bodyY-4*s,3*s,3.2*s,0,0,7);ctx.fill()}
   if(h.clothed&&G.tick-h.clothed<TPY*2){ctx.fillStyle=rgb(mix(cloth,[90,70,50],.45));ctx.beginPath();ctx.moveTo(wx-bw/2-.6*s,bodyY-bh+1*s);ctx.lineTo(wx+bw/2+.6*s,bodyY-bh+1*s);ctx.lineTo(wx+bw/2+1.2*s,bodyY-bh*.35);ctx.lineTo(wx-bw/2-1.2*s,bodyY-bh*.35);ctx.closePath();ctx.fill()}
+  drawFrontGear(h,wx,bodyY,bh,s,h.face);
   drawHands(h,acting?k:'walk',wx,bodyY,bh,s,skin,cloth);drawCarry(h,wx,bodyY,bh,s);if(acting)workProps(h,k,wx,bodyY,s,h.face);
   // head
   const kid=h.age<12,hr=(kid?4.1:3.6)*s,hy=bodyY-bh-(kid?3.8:3.4)*s,f=h.face;
@@ -2186,6 +2190,7 @@ function drawHuman(h,wx,wy){
   ctx.fillStyle='#24160d';const ey=hy-.1*s;ctx.beginPath();ctx.arc(wx+f*1.6*s,ey,.55*s,0,7);ctx.arc(wx+f*.2*s,ey,.55*s,0,7);ctx.fill();
   if(h.age<14||h.sex==='F'){ctx.fillStyle='rgba(220,90,80,.22)';ctx.beginPath();ctx.arc(wx+f*1.9*s,hy+1.2*s,.9*s,0,7);ctx.fill()}
   if(h.age>50){ctx.strokeStyle='rgba(60,35,20,.35)';ctx.lineWidth=.4;ctx.beginPath();ctx.moveTo(wx+f*.3*s,hy+1.6*s);ctx.lineTo(wx+f*1.8*s,hy+1.5*s);ctx.stroke()}
+  drawHeadGear(h,wx,hx,hy,hr,s,f);
   if(k==='pray'){ctx.strokeStyle=`rgba(255,230,150,${.4+.3*Math.sin(realTime*3)})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(wx,hy-6*s,4*s,1.3*s,0,0,7);ctx.stroke()}
   bubbleQ.push([h,wx,hy-6*s]);
 }
@@ -2314,6 +2319,7 @@ function updateUI(force){
       ${h.alive?`<div class="minib">${bar(h.faith,'#f6c76b')}${bar(h.awareness,'#7dd3fc')}${bar(h.health,'#6ee7b7')}</div>`:''}</div></div>`}).join('')+'</div>';
   }
   if(tab==='know'){
+    $('#invList').innerHTML=renderInventions();
     const ag=G.age||0;$('#knowList').innerHTML=`<button class="btn small" id="histAll" style="margin:0 0 8px">📜 History of every discovery, all islands</button><div class="hint" style="margin:0 0 6px">${AGE_ICON[ag]} <b style="color:#ffe7b8">${AGES[ag]}</b> · ${Object.keys(G.disc).length}/${Object.keys(KNOW).length} discoveries · ${(G.structs||[]).filter(s=>s.done).length} structures built</div>`+Object.entries(KNOW).filter(([k,K])=>!K.minor).sort((a,b)=>a[1].tier-b[1].tier).map(([k,K],idx,arr)=>{const hdr=idx===0||arr[idx-1][1].tier!==K.tier?`<div class="sec" style="margin-top:12px">${AGE_ICON[K.tier]} ${AGES[K.tier].toUpperCase()}</div>`:'';return hdr+(()=>{const d=G.disc[k],n=L.filter(h=>h.knows[k]).length;
       return`<div class="kn ${d?'got click':''}" ${d?`data-hist="${k}"`:''}><div class="ico">${K.icon}</div><div><b>${K.name}</b><div class="d">${K.desc}${K.req.length?' Needs: '+K.req.map(r=>KNOW[r].name).join(', ')+'.':''}</div></div><div class="who">${d?esc(d.by)+'<br>'+dateStr(d.t)+'<br>'+n+'/'+L.length+' know<br><span style="color:#7dd3fc">📜 story</span>':(G.lost&&G.lost[k]?'<span style="color:#f87171">lost</span>':'—')}</div></div>`})()}).join('')+minorKnowHTML(L)+((G.structs||[]).length?`<div class="sec" style="margin-top:14px">🏛 THEIR STRUCTURES</div>`+G.structs.map(st=>`<div class="kn got"><div class="ico">${{shelter:'🏠',storage:'🧺',kiln:'🏺',furnace:'🔥',workshop:'🔨',crossing:'🌉',harbor:'⚓',vessel:'🛶',lookout:'🗼',observatory:'🔭',shrine:'⛩',monument:'✴️',mill:'⚙️',windmill:'🌬',engine:'🚂',light:'💡',folly:'🗿'}[st.purpose]||'🏗'}</div><div><b>${esc(st.name)}</b><div class="d">A ${matNoun(st).replace(/^an? /,'')} ${WHY[st.purpose]}${st.done?'':' · '+Math.round(st.prog*100)+'% built'}</div></div><div class="who">${esc(st.byName||'')}<br>${dateStr(st.started||0)}</div></div>`).join(''):'');
     const s=G.sig,lit=L.filter(h=>h.literacy>.5).length;
@@ -3295,7 +3301,7 @@ function mindSystem(h){const lang=h.knows.language;
 You know ONLY what is listed under YOU KNOW, what you can see now, and what you remember. You have never heard of farming, metal, writing, gods, science or anything you have not personally learned here. Do not use knowledge you have not earned.
 You are deeply, restlessly curious about everything. Your body is real: if you never drink, eat, sleep or keep warm you will die.
 ${lang?'You can speak with words.':'You have NO language yet. Anything you "say" must be sounds or gestures only (like "Hm!", "Ba?", pointing), never real words.'}
-Nobody will give you a list of things to do. Decide for yourself, in your own words, what you will try next. Your body can walk, look, listen, touch, smell, taste, pick things up and carry them, strike and rub things together, dig, climb, swim a little, make sounds, rest and sleep. Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"try":"what you will do, in your own plain words (under 14 words)","why":"under 9 words","with":"<a person's name if it involves someone>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters","belief":"only if something has truly changed how you see the world: a new belief under 12 words, else empty","newword":"only if you invent a word for something: {\"word\":\"your made-up word\",\"means\":\"one English word\"}, else empty"}. Your beliefs are yours and may be wrong. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
+Nobody will give you a list of things to do. Decide for yourself, in your own words, what you will try next. Your body can walk, look, listen, touch, smell, taste, pick things up and carry them, strike and rub things together, dig, climb, swim a little, make sounds, rest and sleep. Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"try":"what you will do, in your own plain words (under 14 words)","why":"under 9 words","with":"<a person's name if it involves someone>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters","belief":"only if something has truly changed how you see the world: a new belief under 12 words, else empty","make":"only if you make a new thing right now from materials at hand: {\"name\":\"what you call it\",\"from\":[\"material\",\"material\"],\"use\":\"what it is for\"}, else empty","newword":"only if you invent a word for something: {\"word\":\"your made-up word\",\"means\":\"one English word\"}, else empty"}. Your beliefs are yours and may be wrong. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
 function mindUser(h,opts,reason){const hr=hourOf(),part=hr<5?'deep night':hr<8?'dawn':hr<12?'morning':hr<17?'afternoon':hr<21?'evening':'night';
   const mem=h.mem.slice(0,7).map(m=>'- '+m.text).join('\n')||'- nothing yet';
   const kk=Object.keys(h.knows),core=kk.filter(k=>!KNOW[k].minor),mn=kk.filter(k=>KNOW[k].minor);const kn=(core.concat(mn.slice(-10)).map(k=>KNOW[k].name.toLowerCase()).join(', ')+(mn.length>10?` and ${mn.length-10} other small skills`:''))||'nothing — you must find out everything by trying';
@@ -3309,7 +3315,7 @@ ${seeList(h).map(s=>'- '+s).join('\n')||'- nothing special'}
 YOU REMEMBER (newest first):
 ${mem}
 YOU KNOW: ${kn}.
-${(h.beliefs||[]).length?'YOU BELIEVE: '+h.beliefs.map(b=>b.text).join(' / ')+'\n':''}${h.knows.language&&G.lex&&Object.keys(G.lex).length?'WORDS YOUR PEOPLE HAVE MADE: '+Object.entries(G.lex).slice(0,16).map(([c,e])=>e.w+'='+c).join(', ')+' (write anything you say in plain English; your people hear it in their own tongue)\n':''}${h.questions.length?'YOU WONDER: '+h.questions.slice(0,3).join(' / ')+'\n':''}${rel?'PEOPLE: '+rel+'\n':''}${kidsCrying(h)}${h.lastTries&&h.lastTries.length?'WHAT HAPPENED WHEN YOU LAST TRIED THINGS: '+h.lastTries.slice(-4).join(' / ')+'\n':''}IN YOUR HANDS: ${h.knows.tools&&toolName(h,'chop')&&toolName(h,'chop')!=='bare hands'?'a '+toolName(h,'chop')+' you made':'nothing but your bare hands'}.\nWhat will you try now?`}
+${(h.beliefs||[]).length?'YOU BELIEVE: '+h.beliefs.map(b=>b.text).join(' / ')+'\n':''}${h.knows.language&&G.lex&&Object.keys(G.lex).length?'WORDS YOUR PEOPLE HAVE MADE: '+Object.entries(G.lex).slice(0,16).map(([c,e])=>e.w+'='+c).join(', ')+' (write anything you say in plain English; your people hear it in their own tongue)\n':''}${h.questions.length?'YOU WONDER: '+h.questions.slice(0,3).join(' / ')+'\n':''}${rel?'PEOPLE: '+rel+'\n':''}${kidsCrying(h)}${h.lastTries&&h.lastTries.length?'WHAT HAPPENED WHEN YOU LAST TRIED THINGS: '+h.lastTries.slice(-4).join(' / ')+'\n':''}IN YOUR HANDS: ${(h.items||[]).length?(h.items.map(id=>itemById(id)).filter(Boolean).map(it=>'a '+it.name).join(', '))+(h.knows.tools?' and your tools':''):h.knows.tools&&toolName(h,'chop')&&toolName(h,'chop')!=='bare hands'?'a '+toolName(h,'chop')+' you made':'nothing but your bare hands'}.\nTHINGS AT HAND: ${Object.keys(MAT).filter(m=>MAT[m].src!=='any'&&!['wood','fur','flint','antler','copper','mud','water'].includes(m)&&matAvailable(h,m)).join(', ')||'little'}.\nWhat will you try now?`}
 
 function mindDecide(h,hr,keys){
   if(h.plan&&h.plan.length&&G.tick-(h.planAt||0)<18){while(h.plan.length){const st=h.plan.shift();if(runStep(h,st,hr))return}}
@@ -3322,10 +3328,11 @@ function mindDecide(h,hr,keys){
     if(j&&j.say&&String(j.say).trim()){h2.sayQ=[String(j.say).slice(0,110)]}
     if(j&&j.write)h2.writeText=String(j.write).slice(0,60);
     if(j&&j.belief&&String(j.belief).trim().length>4)addBelief(h2,String(j.belief).trim().slice(0,90),'own mind');
+    if(j&&j.make&&typeof j.make==='object')tryInvent(h2,j.make);
     if(j&&j.newword&&typeof j.newword==='object'&&h2.knows.language){const w=String(j.newword.word||'').toLowerCase().replace(/[^a-z\u00C0-\u024F'-]/g,'').slice(0,12),m=String(j.newword.means||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,14);if(w.length>=2&&m.length>=2){G.lex=G.lex||{};const c=CONCEPT_OF[m]||m;if(!G.lex[c]||G.lex[c].src!=='mind'){G.lex[c]={w,by:h2.name,t:G.tick,src:'mind'};log(`🗣 ${h2.name} made up a word: “${w}” means ${m}.`,'',true)}}}
     h2.lastPlan=h2.plan.map(s=>(s.said||s.do)+(s.why?' — '+s.why:'')).join(' · ')});
   think(h,h.thought&&h.thought!=='…'?h.thought:'…');stayTask(h,'think',1)}
-function runStep(h,st,hr){const k=st.do;if(st.why)h.stepWhy=st.why;if(st.ew)h._expWhat=st.ew;if(st.said){h.trying=st.said;h.lastTries=(h.lastTries||[]).concat(st.said).slice(-6)}
+function runStep(h,st,hr){const k=st.do;if(st.why)h.stepWhy=st.why;if(st.ew)h._expWhat=st.ew;if(st.said){setGesture(h,st.said);h.trying=st.said;h.lastTries=(h.lastTries||[]).concat(st.said).slice(-6)}
   switch(k){
     case 'drink':return drinkTask(h);
     case 'eat':return foodTask(h);
@@ -3423,7 +3430,7 @@ function finishHunt(h,d){const a=G.animals.find(a=>a.id===d.aid),W=weapon(h);
   if(!a){think(h,'It got away.');return}const dd=Math.hypot(a.x-h.x,a.y-h.y);if(dd>W.range+1.3){think(h,'It moved off before I was ready.');return}
   shoot(h,a,W);h.face=a.x-a.y>h.x-h.y?1:-1;
   const p=W.hit*(1+catB('hunt'))*skillMult(h,'hunt')*(.7+h.tr.bold*.5)*(a.mv?.7:1)*(dd>W.range*.8?.8:1)*(a.kind==='rabbit'?.85:1)*(G.animals.some(d=>d.kind==='dog'&&d.owner===h.id)?1.25:1);
-  if(R()<p){const meat=a.kind==='rabbit'?30:60;h.hunger=Math.max(0,h.hunger-meat*.6);G.stock.food=(G.stock.food||0)+AI_(a).meat;G.stock.hide=(G.stock.hide||0)+AI_(a).hide;if(!G.disc.cooking&&R()<.1)catchIll(h,'gut',.35);
+  if(R()<p){if(R()<.45)gearAdd(h,'pelt',(h.gear&&h.gear.pelt)||a.kind);const meat=a.kind==='rabbit'?30:60;h.hunger=Math.max(0,h.hunger-meat*.6);G.stock.food=(G.stock.food||0)+AI_(a).meat;G.stock.hide=(G.stock.hide||0)+AI_(a).hide;if(!G.disc.cooking&&R()<.1)catchIll(h,'gut',.35);
     for(const o of living())if(o!==h&&dist(o,h)<5&&a.kind==='deer')o.hunger=Math.max(0,o.hunger-20);
     killAnimal(a,'hunted');h.carry={kind:a.kind,until:G.tick+4};emote(h,'!');think(h,W.id==='bow'?'The arrow flew true. Meat for everyone tonight.':a.kind==='deer'?'Meat for everyone tonight!':'Got it.');milestone('hunt',`${h.name} made the first kill`)}
   else{if(boarCharge(h,a))return;think(h,W.id==='bow'?'The arrow went wide…':W.id==='spear'?'My spear missed. It bolted.':'Too fast…');a.tx=clamp(a.x+(a.x-h.x)*2+rr(-2,2),1,N-2);a.ty=clamp(a.y+(a.y-h.y)*2+rr(-2,2),1,N-2);
@@ -3435,11 +3442,12 @@ function finishWeave(h){if((G.stock.fiber||0)<4)return;G.stock.fiber-=4;h.clothe
 /* ---------- bodies in motion ---------- */
 function limb(x1,y1,x2,y2,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
 const KNEEL=new Set(['campfire','heal','study','stream','pray','study','write','experiment','replant','sticks','fiber','weave','drink','makefire','tend','eat','eatstore']);
-function poseOf(h,k){if(k==='farm')return toolName(h,'farm')==='bare hands'?'kneel':'stand';if(k==='fish'&&fishGear(h)==='hands')return'kneel';return KNEEL.has(k)?'kneel':'stand'}
+function poseOf(h,k){if(crouchGesture(h,k))return'kneel';if(k==='farm')return toolName(h,'farm')==='bare hands'?'kneel':'stand';if(k==='fish'&&fishGear(h)==='hands')return'kneel';return KNEEL.has(k)?'kneel':'stand'}
 function drawHands(h,k,wx,bodyY,bh,s,skin,cloth){const f=h.face,t=realTime*(SPEEDS[speedIdx]>0?1:.25),sh=[wx+4*s*f,bodyY-bh+2*s],sb=[wx-4*s*f,bodyY-bh+2*s],sk=rgb(skin),M=hasMetal(h);
   let hf=[wx+5*s*f,bodyY-2*s],hb=[wx-4.5*s*f,bodyY-2*s];const wood='#7a5230',stone='#8c9196',metal='#c3ccd4';
   const swing=(a0,a1,sp)=>a0+(a1-a0)*(.5+.5*Math.sin(t*sp));
   const tool=(len,ang,head)=>{const ex=hf[0]+Math.cos(ang)*len*s*f,ey=hf[1]+Math.sin(ang)*len*s;limb(hf[0],hf[1],ex,ey,1.1*s,wood);if(head)head(ex,ey,ang);return[ex,ey]};
+  const gp=gesturePose(h,k,wx,bodyY,bh,s,f,t);if(gp){hf=gp[0];hb=gp[1]}else
   switch(k){
     case 'walk':{if(h.path.length&&SPEEDS[speedIdx]>0){const a=Math.sin(h.walk);hf=[wx+(2.2+a*2.6)*s*f,bodyY-2.6*s+Math.abs(a)*.6*s];hb=[wx-(2.2+a*2.6)*s*f,bodyY-2.6*s+Math.abs(a)*.6*s];if(h.carry){hf=[wx+4.5*s*f,bodyY-5*s];hb=[wx+3*s*f,bodyY-5.5*s]}}
       else{const b=Math.sin(realTime*1.7+h.id)*.3*s,st=((realTime*.13+h.id*.37)%1)<.06;hf=[wx+4.6*s*f,bodyY-1.6*s+b];hb=[wx-4.2*s*f,bodyY-1.6*s+b];if(st){hf=[wx+3*s*f,bodyY-bh-5*s];hb=[wx-3*s*f,bodyY-bh-5*s]}}break}
@@ -3492,7 +3500,8 @@ function drawHands(h,k,wx,bodyY,bh,s,skin,cloth){const f=h.face,t=realTime*(SPEE
     case 'talk':case 'teach':hf=[wx+6*s*f,bodyY-bh+Math.sin(t*5)*2*s];break;
     default:{if(h.path.length&&SPEEDS[speedIdx]>0){const sw=Math.sin(h.walk)*2.2*s;hf=[wx+4.5*s*f+sw*.5,bodyY-2*s];hb=[wx-4.5*s*f-sw*.5,bodyY-2*s]}}
   }
-  limb(sb[0],sb[1],hb[0],hb[1],1.8*s,sk);limb(sh[0],sh[1],hf[0],hf[1],1.8*s,sk)}
+  limb(sb[0],sb[1],hb[0],hb[1],1.8*s,sk);limb(sh[0],sh[1],hf[0],hf[1],1.8*s,sk);
+  if(gp&&gp[2])gp[2]();else if(h.holding&&HOLD_TASKS.has(k)){const it=itemById(h.holding);if(it){drawItem(ctx,it,hf[0],hf[1],s*.85,-.5*f);if(it.shape==='light'&&daylight()<.4)lights.push([hf[0],hf[1]-4*s,30,'255,160,60',.45])}}}
 function drawCarry(h,wx,bodyY,bh,s){if(!h.carry||G.tick>h.carry.until){h.carry=null;return}const f=h.face;
   if(h.carry.kind==='deer'){ctx.fillStyle='#9a6a3e';ctx.beginPath();ctx.ellipse(wx-1*s*f,bodyY-bh-1.5*s,6*s,2.4*s,-.2*f,0,7);ctx.fill();ctx.strokeStyle='#6e4a2a';ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(wx+4*s*f,bodyY-bh-1*s);ctx.lineTo(wx+6*s*f,bodyY-bh+3*s);ctx.moveTo(wx-6*s*f,bodyY-bh-1*s);ctx.lineTo(wx-8*s*f,bodyY-bh+3*s);ctx.stroke()}
   else{ctx.fillStyle='#c8b8a8';ctx.beginPath();ctx.ellipse(wx+5*s*f,bodyY-5*s,2.2*s,1.6*s,0,0,7);ctx.fill()}}
@@ -3559,7 +3568,7 @@ function gainSkill(h,act){const k=ACT_SKILL[act];if(!k)return;h.skills=h.skills|
   const now=skillLv(h,k);if(now>before&&now>=5&&now%5===0){addThought(h,'skill',`Getting good at ${SKILLS[k][0].toLowerCase()}`,6,2);log(`${SKILLS[k][1]} ${h.name} is becoming a fine ${SKILLS[k][2].toLowerCase()} (level ${now}).`,'',true)}}
 function roleOf(h){if(!h.skills)return'';const L=living().filter(o=>o.skills&&o.age>=12);let best='',bs=0;
   for(const k in SKILLS){const l=skillLv(h,k);if(l<3)continue;const avg=L.reduce((a,o)=>a+skillLv(o,k),0)/Math.max(1,L.length),sc=l-avg+l*.15;if(sc>bs){bs=sc;best=k}}return best?SKILLS[best][2]:''}
-function skillMult(h,k){return 1+skillLv(h,k)*.035}
+function skillMult(h,k){return(1+skillLv(h,k)*.035)*(typeof itemMult==='function'?itemMult(h,k):1)}
 /* ---------- thoughts ---------- */
 function addThought(h,id,text,val,days){h.thoughts=h.thoughts||[];const until=G.tick+Math.round(days*24);const ex=h.thoughts.find(t=>t.id===id);if(ex){ex.until=Math.max(ex.until,until);ex.val=val;ex.text=text;return}h.thoughts.push({id,text,val,until})}
 function liveThoughts(h){const L=[],a=(t,v)=>L.push({text:t,val:v});
@@ -3613,7 +3622,7 @@ function spawnExtraWildlife(g,kind){const rng=mulberry32((g.seed>>>0)^0xB0A7),pi
 function wolvesTick(){const W=G.animals.filter(a=>a.kind==='wolf');if(!W.length)return;const night=daylight()<.3,winter=seasonOf()===3;
   for(const w of W){w.hunger=Math.min(100,(w.hunger||30)+(winter?.42:.26));
     const near=living().filter(h=>!h.away&&Math.hypot(h.x-w.x,h.y-w.y)<6);
-    const scared=near.length>=2&&near.some(h=>!h.children.length||h.age>16)||G.fires.some(f=>Math.hypot(f.x-w.x,f.y-w.y)<5)||G.animals.some(d=>d.kind==='dog'&&Math.hypot(d.x-w.x,d.y-w.y)<4)||near.some(h=>h.knows.torch&&night&&R()<.5);
+    const scared=near.length>=2&&near.some(h=>!h.children.length||h.age>16)||G.fires.some(f=>Math.hypot(f.x-w.x,f.y-w.y)<5)||G.animals.some(d=>d.kind==='dog'&&Math.hypot(d.x-w.x,d.y-w.y)<4)||near.some(h=>(h.knows.torch||hasItemShape(h,'light'))&&night&&R()<.5);
     if(scared&&near.length){const h=near[0],d=Math.max(.1,Math.hypot(h.x-w.x,h.y-w.y));w.tx=clamp(w.x+(w.x-h.x)/d*5,1,N-2);w.ty=clamp(w.y+(w.y-h.y)/d*5,1,N-2);w.flee=G.tick+1;continue}
     if(w.hunger>55){const preys=G.animals.filter(a=>a.kind==='rabbit'||a.kind==='deer'),pr=preys.sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y))[0];
       const lone=w.hunger>75&&(night||winter)?near.find(h=>!living().some(o=>o!==h&&!o.away&&dist(o,h)<4)):null;
@@ -3630,7 +3639,7 @@ function drawWild(a,wx,wy,s,f,leg,rest,graze,run){
     ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(wx+f*5*s,wy-(by-(graze?1.5:.2))*s,2.4*s,2*s,0,0,7);ctx.fill();ctx.fillStyle='#c9b8a0';ctx.beginPath();ctx.ellipse(wx+f*7.1*s,wy-(by-(graze?1.6:.4))*s,1*s,.8*s,0,0,7);ctx.fill();
     ctx.strokeStyle='#f1e6d2';ctx.lineWidth=.7*s;ctx.beginPath();ctx.moveTo(wx+f*6.6*s,wy-(by-1.1)*s);ctx.quadraticCurveTo(wx+f*7.6*s,wy-(by-.2)*s,wx+f*7.2*s,wy-(by+.7)*s);ctx.stroke();
     ctx.strokeStyle=dark;ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(wx-3*s,wy-(by+2.8)*s);ctx.lineTo(wx+3*s,wy-(by+3)*s);ctx.stroke();return true}
-  if(a.kind==='wolf'){const body='#8d8f93',by=rest?2.4:run?5.6:4.8;if(!rest)legs4(a,wx,wy,s,3.6,3,'#5d5f63',1.1,run)
+  if(a.kind==='wolf'){const body=animalTint(a),by=rest?2.4:run?5.6:4.8;if(!rest)legs4(a,wx,wy,s,3.6,3,'#5d5f63',1.1,run)
     const g=ctx.createLinearGradient(0,wy-by*s-2.4*s,0,wy-by*s+2.4*s);g.addColorStop(0,'#a9abb0');g.addColorStop(1,'#606268');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(wx,wy-by*s,5*s,2.3*s,run?-.12*f:0,0,7);ctx.fill();
     ctx.strokeStyle=body;ctx.lineWidth=1.6*s;ctx.beginPath();ctx.moveTo(wx-f*4.5*s,wy-(by+.3)*s);ctx.quadraticCurveTo(wx-f*7*s,wy-(by-(run?1.5:-1))*s,wx-f*7.8*s,wy-(by-2)*s);ctx.stroke();
     const hx=wx+f*5.4*s,hy=wy-(by+(graze?-.5:2))*s;ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(hx,hy,2.2*s,1.6*s,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(hx+f*1.4*s,hy-.4*s);ctx.lineTo(hx+f*3.6*s,hy+.4*s);ctx.lineTo(hx+f*1.4*s,hy+1*s);ctx.fill();
@@ -3644,7 +3653,7 @@ function splashAt(x,y){for(let k=0;k<4;k++)particles.push({screen:1,wx:x,wy:y,vx
    ILLNESS — caught from cold, raw meat, bad water, wounds and each other; healed by care
    ===================================================================================== */
 const ILLS={fever:{name:'a fever',dmg:.32,icon:'🤒'},cough:{name:'a winter cough',dmg:.18,icon:'😷'},gut:{name:'stomach sickness',dmg:.38,icon:'🤢'},wound:{name:'an infected wound',dmg:.42,icon:'🩸'},shakes:{name:'the shakes',dmg:.28,icon:'🥴'}};
-function catchIll(h,kind,sev){if(h.ill||!h.alive||h.away)return;h.ill={kind,sev:clamp(sev||rr(.3,.7),.15,1),t:G.tick};addThought(h,'ill','Sick',-10,30);think(h,pick(['Everything aches. My head is burning.','I feel weak… something is wrong inside me.','I can\'t stop shaking.']));
+function catchIll(h,kind,sev){if(h.ill||!h.alive||h.away)return;if(kind==='wound')gearAdd(h,'scar');h.ill={kind,sev:clamp(sev||rr(.3,.7),.15,1),t:G.tick};addThought(h,'ill','Sick',-10,30);think(h,pick(['Everything aches. My head is burning.','I feel weak… something is wrong inside me.','I can\'t stop shaking.']));
   addQ(h,'Why does the body get sick?');log(`${ILLS[kind].icon} ${h.name} fell ill with ${ILLS[kind].name}.`,'red',true)}
 function illnessTick(h){if(!G.rules.hunger)return;
   if(!h.ill){if(G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<2&&R()<.0018)catchIll(h,'cough');
@@ -4266,6 +4275,193 @@ function renderTalk(){const T=(G.talk||[]).slice(-70).reverse();const sc=scriptO
   <div class="talkList">${T.map(e=>{const sp=G.humans.find(h=>h.name===e.a);const txt=LANGVIEW==='native'&&e.lang?toNative(G,e.text):e.text;return`<div class="tl ${e.k}"><span class="tt">${dateStr(e.t)}</span><b>${esc(e.a)}</b>${e.b?` <span class="to">→ ${esc(e.b)}</span>`:''}${e.k==='song'?' <span class="to">sings</span>':e.k==='story'?' <span class="to">tells</span>':''}<div class="tx ${LANGVIEW==='native'&&e.lang?'nat':''}">${esc(txt)}</div></div>`}).join('')||'<div class="hint">No one has spoken yet.</div>'}</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;LANGVIEW=b.dataset.lang;try{localStorage.setItem('genesis-langview',LANGVIEW)}catch(_){}dirtyUI=true;if(typeof renderMyPeople==='function'){const el=$('#talk');if(el)el.innerHTML=renderTalk()}});
 
+/* =====================================================================================
+   VARIETY — every person grows a look from their own life, every idea becomes a gesture,
+   and every animal is a little different. (Combinations run into the thousands.)
+   ===================================================================================== */
+/* ---------- gear gathered from a life ---------- */
+const PELT={deer:['#a87848','#f3e6d0'],rabbit:['#d9d2c6','#ffffff'],boar:['#4a3a30','#6b5446'],wolf:['#8d8f93','#d9dadc'],goat:['#e8e2d6','#b9ad98']};
+function gearAdd(h,k,v){h.gear=h.gear||{};if(h.gear[k]&&k!=='scar')return false;if(k==='scar'){h.gear.scar=Math.min(3,(h.gear.scar||0)+1);return true}h.gear[k]=v||1;return true}
+function gearDay(){for(const h of living()){if(h.away||h.age<6)continue;const g=h.gear=h.gear||{};
+  if(!g.neck&&R()<.006){const near=isShore(tileOf(h));if(near)g.neck='shell';else if(h.knows.hunting&&R()<.5)g.neck='bone';else if(h.knows.pottery||G.disc.beads)g.neck='bead'}
+  if(!g.feather&&R()<.004&&h.tr.curiosity>.5)g.feather=pick(['#e8e2d6','#3a3a3a','#c8402a','#3f7fbf','#e0b040']);
+  if(seasonOf()===0&&R()<.05&&(h.sex==='F'||h.tr.kindness>.6||h.age<14))g.flower=pick(['#f472b6','#facc15','#f8fafc','#c084fc']);if(seasonOf()!==0)g.flower=null;
+  if(!g.band&&G.disc.weaving&&R()<.02)g.band=pick(['#b5423a','#3f6fa8','#d8b45a','#5d8c3a','#8a4b9a']);
+  if(!g.paint&&(G.disc.dyes||G.disc.c_paint||G.disc.c_clothdye||(G.fixtures||[]).some(f=>f.kind==='painting'))&&R()<.03)g.paint={c:pick(['#c8402a','#f2efe6','#d99a2b','#2a2a2a']),p:Math.floor(R()*6)};
+  const tools=[];if(h.knows.hunting&&(G.disc.spears||G.disc.throwing||h.knows.tools))tools.push('spear');if(G.disc.archery||G.disc.bows)tools.push('bow');if(h.knows.tools)tools.push('axe');if(G.disc.baskets||G.disc.basketry)tools.push('basket');if(G.disc.digstick)tools.push('digstick');
+  if(tools.length&&(!g.back||R()<.02))g.back=tools[(h.id+Math.floor(G.tick/(24*8)))%tools.length]}}
+function drawBackGear(h,wx,bodyY,bh,s,f){const g=h.gear;if(!g)return;
+  if(g.back){const x=wx-f*2.5*s,y=bodyY-bh+1*s;ctx.save();ctx.lineCap='round';
+    if(g.back==='spear'){ctx.strokeStyle='#7a5230';ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(x-f*3*s,y+9*s);ctx.lineTo(x+f*4*s,y-9*s);ctx.stroke();ctx.fillStyle='#8c9196';ctx.beginPath();ctx.moveTo(x+f*4*s,y-9*s);ctx.lineTo(x+f*4.2*s,y-12*s);ctx.lineTo(x+f*5.2*s,y-8.6*s);ctx.fill()}
+    else if(g.back==='bow'){ctx.strokeStyle='#6b4428';ctx.lineWidth=1*s;ctx.beginPath();ctx.arc(x,y+2*s,7*s,-1.9,1.2);ctx.stroke();ctx.strokeStyle='rgba(240,230,200,.7)';ctx.lineWidth=.4;ctx.beginPath();const a=-1.9,b=1.2;ctx.moveTo(x+Math.cos(a)*7*s,y+2*s+Math.sin(a)*7*s);ctx.lineTo(x+Math.cos(b)*7*s,y+2*s+Math.sin(b)*7*s);ctx.stroke()}
+    else if(g.back==='axe'){ctx.strokeStyle='#7a5230';ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(x-f*1*s,y+7*s);ctx.lineTo(x+f*2*s,y-6*s);ctx.stroke();ctx.fillStyle=G.disc.metallurgy?'#c3ccd4':'#8c9196';ctx.beginPath();ctx.ellipse(x+f*2.4*s,y-6*s,1.8*s,1.1*s,.5,0,7);ctx.fill()}
+    else if(g.back==='basket'){ctx.fillStyle='#b38f3c';ctx.beginPath();ctx.ellipse(x,y+3*s,3*s,4*s,0,0,7);ctx.fill();ctx.strokeStyle='rgba(90,60,20,.6)';ctx.lineWidth=.4;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(x-3*s,y+3*s+k*1.4*s);ctx.lineTo(x+3*s,y+3*s+k*1.4*s);ctx.stroke()}}
+    else if(g.back==='digstick'){ctx.strokeStyle='#6b4428';ctx.lineWidth=1.1*s;ctx.beginPath();ctx.moveTo(x-f*2*s,y+8*s);ctx.lineTo(x+f*1*s,y-7*s);ctx.stroke()}
+    ctx.restore()}
+  if(g.pelt){const[c0,c1]=PELT[g.pelt]||PELT.deer;ctx.fillStyle=c0;ctx.beginPath();ctx.moveTo(wx-4.8*s,bodyY-bh+1.2*s);ctx.quadraticCurveTo(wx,bodyY-bh-1.2*s,wx+4.8*s,bodyY-bh+1.2*s);ctx.lineTo(wx+5.4*s,bodyY-bh*.35);ctx.quadraticCurveTo(wx,bodyY-bh*.22,wx-5.4*s,bodyY-bh*.35);ctx.closePath();ctx.fill();
+    if(g.pelt==='wolf'){ctx.beginPath();ctx.moveTo(wx-f*4.6*s,bodyY-bh*.4);ctx.quadraticCurveTo(wx-f*7*s,bodyY-bh*.1,wx-f*6*s,bodyY+1*s);ctx.lineWidth=1.6*s;ctx.strokeStyle=c0;ctx.stroke()}}}
+function drawFrontGear(h,wx,bodyY,bh,s,f){const g=h.gear;if(!g)return;
+  if(g.pelt){const[c0,c1]=PELT[g.pelt]||PELT.deer;ctx.fillStyle=c1;for(let k=0;k<5;k++){ctx.beginPath();ctx.arc(wx-4*s+k*2*s,bodyY-bh+1.4*s,1*s,0,7);ctx.fill()}if(g.pelt==='deer'){ctx.fillStyle='rgba(255,250,240,.8)';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(wx-f*(3.8-k*.6)*s,bodyY-bh*.55-k*1.2*s,.45*s,0,7);ctx.fill()}}}
+  if(g.neck){const y=bodyY-bh+1.6*s;ctx.strokeStyle='rgba(60,40,20,.7)';ctx.lineWidth=.4;ctx.beginPath();ctx.arc(wx,y-1.4*s,2.6*s,.3,Math.PI-.3);ctx.stroke();const col=g.neck==='shell'?'#f3e2c6':g.neck==='bone'?'#ece6d6':'#c8402a';ctx.fillStyle=col;
+    for(let k=0;k<5;k++){const a=.4+k*(Math.PI-.8)/4;ctx.beginPath();ctx.ellipse(wx+Math.cos(a)*2.6*s,y-1.4*s+Math.sin(a)*2.6*s,g.neck==='bone'?.4*s:.6*s,g.neck==='bone'?.9*s:.6*s,0,0,7);ctx.fill()}}
+  if(g.paint&&!(g.pelt)){ctx.strokeStyle=g.paint.c;ctx.lineWidth=.7*s;const y=bodyY-bh*.6;ctx.beginPath();if(g.paint.p%2){ctx.moveTo(wx-3*s,y);ctx.lineTo(wx+3*s,y);ctx.moveTo(wx-3*s,y+1.6*s);ctx.lineTo(wx+3*s,y+1.6*s)}else{ctx.moveTo(wx-2*s,y-1.5*s);ctx.lineTo(wx,y+1.5*s);ctx.lineTo(wx+2*s,y-1.5*s)}ctx.stroke()}}
+function drawHeadGear(h,wx,hx,hy,hr,s,f){const g=h.gear;if(!g)return;
+  if(g.band){ctx.fillStyle=g.band;ctx.beginPath();ctx.ellipse(hx,hy-hr*.35,hr*1.05,hr*.22,0,Math.PI*1.02,Math.PI*1.98);ctx.lineTo(hx+hr*1.02,hy-hr*.18);ctx.ellipse(hx,hy-hr*.18,hr*1.03,hr*.2,0,0,Math.PI,true);ctx.fill()}
+  if(g.feather){ctx.save();ctx.translate(hx-f*hr*.6,hy-hr*.8);ctx.rotate(-f*.5+Math.sin(realTime*2+h.id)*.08);ctx.fillStyle=g.feather;ctx.beginPath();ctx.ellipse(0,-3*s,.9*s,3.2*s,0,0,7);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-6*s);ctx.stroke();ctx.restore()}
+  if(g.flower){ctx.fillStyle=g.flower;const x=hx-f*hr*.75,y=hy-hr*.5;for(let k=0;k<5;k++){const a=k/5*6.28;ctx.beginPath();ctx.arc(x+Math.cos(a)*.8*s,y+Math.sin(a)*.8*s,.6*s,0,7);ctx.fill()}ctx.fillStyle='#f3b63c';ctx.beginPath();ctx.arc(x,y,.45*s,0,7);ctx.fill()}
+  if(g.paint){ctx.strokeStyle=g.paint.c;ctx.lineWidth=.5*s;const p=g.paint.p;ctx.beginPath();if(p<2){ctx.moveTo(wx+f*.2*s,hy+.6*s);ctx.lineTo(wx+f*1.8*s,hy+.6*s)}else if(p<4){ctx.moveTo(wx+f*1*s,hy-1.6*s);ctx.lineTo(wx+f*1*s,hy+1.8*s)}else{ctx.arc(wx+f*1.3*s,hy+.9*s,.7*s,0,7)}ctx.stroke()}
+  if(g.scar){ctx.strokeStyle='rgba(120,50,40,.6)';ctx.lineWidth=.35*s;for(let k=0;k<g.scar;k++){ctx.beginPath();ctx.moveTo(wx+f*(1.9-k*.5)*s,hy-1.2*s+k*.6*s);ctx.lineTo(wx+f*(1.2-k*.5)*s,hy+.2*s+k*.6*s);ctx.stroke()}}}
+
+/* ---------- gestures: what they said they'd try becomes how they move ---------- */
+const GEST_TASKS=new Set(['experiment','ponder','rest','explore','idle','think','talk','stream','study','campfire','play','wander']);
+const GV=[[/\brub|grind|polish/,'rub'],[/\bstrike|bang|knock|smash|hit|crack/,'strike'],[/\bdig|scoop|burrow/,'dig'],[/\bcarry|haul|bring/,'carry'],[/\bhold .*up|show|offer|lift|raise/,'holdup'],[/\bthrow|toss|fling/,'throw'],
+  [/\bwave|greet|call to|shout/,'wave'],[/\bpoint|show the way/,'point'],[/\bsniff|smell/,'sniff'],[/\btaste|lick|bite|chew|eat/,'taste'],[/\bwatch the sky|look up|stars|moon|clouds/,'lookup'],[/\blisten|hear/,'listen'],[/\bdance|spin|twirl/,'dance'],
+  [/\bclap/,'clap'],[/\bpound|crush|mash/,'pound'],[/\bstack|pile|arrange|line up/,'stack'],[/\btie|knot|twist|braid|weave/,'tie'],[/\bpush|shove/,'push'],[/\bpull|drag|tug/,'pull'],[/\bshake|rattle/,'shake'],[/\bsplash|wash|wet/,'splash'],
+  [/\bstir|swirl|mix/,'stir'],[/\bscratch|draw|mark|trace/,'scratch'],[/\bhug|embrace|hold (him|her|them)/,'hug'],[/\bsing|hum|chant/,'sing'],[/\bcrouch|kneel|watch|study|look closely|examine/,'crouch'],[/\bbeckon|come here|follow me/,'beckon'],
+  [/\blook (far|out|around)|scan|search|horizon/,'shade'],[/\bpray|thank|ask the/,'armsup'],[/\bcount/,'count'],[/\bsharpen|chip|flake/,'strike'],[/\bplant|bury/,'dig'],[/\bblow/,'sniff']];
+const GO=[[/\bstick|branch|twig|wood/,'stick'],[/\bstone|rock|pebble|flint/,'stone'],[/\bleaf|leaves/,'leaf'],[/\bshell/,'shell'],[/\bbone|antler|tooth/,'bone'],[/\bwater|stream|river|sea/,'water'],[/\bberr|fruit|apple|plum/,'berry'],
+  [/\bfish/,'fish'],[/\bclay|mud/,'clay'],[/\bflower|blossom/,'flower'],[/\bfeather/,'feather'],[/\bfibre|fiber|grass|vine|reed|rope/,'fiber'],[/\bember|fire|coal|ash/,'ember'],[/\bspear/,'spear'],[/\bbowl|pot|cup/,'bowl'],[/\bbasket/,'basket'],[/\bnut|acorn|seed/,'nut'],[/\broot|tuber/,'root'],[/\begg/,'egg'],[/\bsand|dirt|earth|soil/,'sand'],[/\bhide|skin|fur|pelt/,'hide']];
+const CROUCH_V=new Set(['dig','pound','stack','splash','stir','scratch','crouch','strike']);
+function gestureOf(text){const t=' '+String(text||'').toLowerCase()+' ';let v=null,o=null;for(const[re,x]of GV)if(re.test(t)){v=x;break}for(const[re,x]of GO)if(re.test(t)){o=x;break}if(!v&&!o)return null;return{v:v||(o?'holdup':'crouch'),o}}
+function setGesture(h,text){const g=gestureOf(text);if(g){g.t=G.tick;h.gest=g}}
+const IDLES=['crossarms','hips','scratchhead','stretch','squatdraw','lookaround','hum','tosspebble','yawn','sitrest'];
+function idleOf(h){const pers=h.tr||{curiosity:.5,bold:.5,kindness:.5,skeptic:.5};const slot=Math.floor(realTime/7+h.id*1.7);const r=mulberry32(slot*977+h.id)();const pool=IDLES.filter((x,i)=>!(x==='hum'&&pers.kindness<.3)&&!(x==='squatdraw'&&pers.curiosity<.3));return pool[Math.floor(r*pool.length)]}
+function propAt(o,x,y,s,a){if(!o)return;ctx.save();ctx.translate(x,y);ctx.rotate(a||0);
+  switch(o){case'stick':ctx.strokeStyle='#7a5230';ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(-3*s,0);ctx.lineTo(4*s,-1*s);ctx.stroke();break;case'spear':ctx.strokeStyle='#7a5230';ctx.lineWidth=.9*s;ctx.beginPath();ctx.moveTo(-6*s,2*s);ctx.lineTo(8*s,-3*s);ctx.stroke();ctx.fillStyle='#8c9196';ctx.beginPath();ctx.moveTo(8*s,-3*s);ctx.lineTo(10.5*s,-4.2*s);ctx.lineTo(8.6*s,-1.8*s);ctx.fill();break;
+    case'stone':ctx.fillStyle='#8c9196';ctx.beginPath();ctx.ellipse(0,0,1.6*s,1.2*s,.3,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(-.8*s,-.8*s,.7*s,.4*s);break;case'leaf':ctx.fillStyle='#5d9c3a';ctx.beginPath();ctx.ellipse(0,0,2*s,.9*s,.6,0,7);ctx.fill();break;
+    case'shell':ctx.fillStyle='#f3e2c6';ctx.beginPath();ctx.moveTo(0,1*s);ctx.arc(0,1*s,1.8*s,Math.PI*1.1,Math.PI*1.9);ctx.closePath();ctx.fill();break;case'bone':ctx.strokeStyle='#ece6d6';ctx.lineWidth=.9*s;ctx.beginPath();ctx.moveTo(-2*s,0);ctx.lineTo(2*s,0);ctx.stroke();break;
+    case'water':ctx.fillStyle='rgba(120,200,240,.85)';ctx.beginPath();ctx.ellipse(0,0,1.6*s,1*s,0,0,7);ctx.fill();break;case'berry':ctx.fillStyle='#c8202a';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc((k-1)*.9*s,(k%2)*.6*s,.6*s,0,7);ctx.fill()}break;
+    case'fish':ctx.fillStyle='#b8c4cc';ctx.beginPath();ctx.ellipse(0,0,2.4*s,.9*s,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(2.2*s,0);ctx.lineTo(3.4*s,-.8*s);ctx.lineTo(3.4*s,.8*s);ctx.fill();break;case'clay':ctx.fillStyle='#a5683f';ctx.beginPath();ctx.ellipse(0,0,1.7*s,1.3*s,0,0,7);ctx.fill();break;
+    case'flower':ctx.fillStyle='#f472b6';for(let k=0;k<5;k++){const q=k/5*6.28;ctx.beginPath();ctx.arc(Math.cos(q)*.7*s,Math.sin(q)*.7*s,.5*s,0,7);ctx.fill()}break;case'feather':ctx.fillStyle='#e8e2d6';ctx.beginPath();ctx.ellipse(0,-1.5*s,.7*s,2.4*s,.4,0,7);ctx.fill();break;
+    case'fiber':ctx.strokeStyle='#cdbd7c';ctx.lineWidth=.4;for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(-2*s,k*.4*s);ctx.quadraticCurveTo(0,(k*.4-1)*s,2*s,k*.4*s);ctx.stroke()}break;case'ember':ctx.fillStyle=`rgba(255,${150+60*Math.sin(realTime*9)|0},50,.95)`;ctx.beginPath();ctx.arc(0,0,.9*s,0,7);ctx.fill();lights.push([x,y,10,'255,140,50',.3]);break;
+    case'bowl':ctx.fillStyle='#a5683f';ctx.beginPath();ctx.ellipse(0,0,2.2*s,1*s,0,0,Math.PI);ctx.fill();break;case'basket':ctx.fillStyle='#b38f3c';ctx.beginPath();ctx.ellipse(0,0,2.4*s,1.6*s,0,0,Math.PI);ctx.fill();break;case'nut':ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.ellipse(0,0,.9*s,1.1*s,0,0,7);ctx.fill();break;
+    case'root':ctx.strokeStyle='#9a7046';ctx.lineWidth=.9*s;ctx.beginPath();ctx.moveTo(-2*s,-.5*s);ctx.quadraticCurveTo(0,1*s,2*s,0);ctx.stroke();break;case'egg':ctx.fillStyle='#f3efe4';ctx.beginPath();ctx.ellipse(0,0,.9*s,1.2*s,0,0,7);ctx.fill();break;case'sand':ctx.fillStyle='rgba(217,192,136,.8)';for(let k=0;k<4;k++)ctx.fillRect((R2()-.5)*2*s,(R2()-.5)*2*s,.5,.5);break;
+    case'hide':ctx.fillStyle='#a87848';ctx.beginPath();ctx.ellipse(0,0,3*s,1.6*s,.2,0,7);ctx.fill();break}ctx.restore()}
+function gesturePose(h,k,wx,bodyY,bh,s,f,t){let g=h.gest&&G.tick-h.gest.t<10&&GEST_TASKS.has(k)?h.gest:null;let v=g?g.v:null,o=g?g.o:null;
+  if(!v&&['idle','rest','ponder','think'].includes(k))v=idleOf(h);if(!v)return null;const S=Math.sin,C=Math.cos;let hf,hb,draw=null;const cx=wx+4*s*f,cy=bodyY-4*s;
+  switch(v){
+    case'rub':{const a=S(t*14)*1.6*s;hf=[cx+a,cy];hb=[cx-a*.6,cy+.6*s];draw=()=>{propAt(o||'stick',hf[0],hf[1],s,.2);if(R2()<.08)particles.push({screen:1,wx:hf[0],wy:hf[1],vx:rr2(-6,6),vy:rr2(-10,-4),life:.4,max:.4,c:'rgba(200,180,150,.8)',r:.6})};break}
+    case'strike':{const p=Math.max(0,S(t*6));hf=[cx+1*s*f,bodyY-bh-1*s+p*9*s];hb=[cx,bodyY+1.5*s];draw=()=>{propAt(o||'stone',hb[0],hb[1],s);propAt('stone',hf[0],hf[1],s);if(p>.97&&R2()<.5)for(let n=0;n<3;n++)particles.push({screen:1,wx:hb[0],wy:hb[1]-1,vx:rr2(-15,15),vy:rr2(-20,-6),life:.3,max:.3,c:'#e8e4d8',r:.5,grav:40})};break}
+    case'dig':{const a=S(t*5);hf=[cx+a*1.5*s,bodyY+3*s+Math.abs(a)*s];hb=[cx-a*1.5*s+1*s*f,bodyY+3*s+Math.abs(C(t*5))*s];draw=()=>{if(R2()<.1)particles.push({screen:1,wx:hf[0],wy:hf[1],vx:rr2(-10,10),vy:rr2(-14,-6),life:.5,max:.5,c:'#7a5a3a',r:.7,grav:50})};break}
+    case'carry':{hf=[cx+1*s*f,cy-1*s];hb=[cx-1.5*s*f,cy-1*s];draw=()=>propAt(o||'basket',cx,cy-1.5*s,s*1.2);break}
+    case'holdup':{const b=S(t*1.5)*.6*s;hf=[cx+2*s*f,bodyY-bh-5*s+b];hb=[wx-4*s*f,bodyY-2*s];draw=()=>propAt(o||'stone',hf[0],hf[1]-1*s,s);break}
+    case'throw':{const ph=(t*1.3+h.id)%1;hf=ph<.7?[wx-3*s*f,bodyY-bh-4*s]:[cx+5*s*f,bodyY-bh];hb=[cx,bodyY-3*s];if(ph>.7&&ph<.73)particles.push({screen:1,wx:hf[0],wy:hf[1],vx:f*60,vy:-30,grav:70,life:.9,max:.9,c:'#8c9196',r:1});draw=()=>{if(ph<.7)propAt(o||'stone',hf[0],hf[1],s)};break}
+    case'wave':{hf=[cx+1*s*f+S(t*8)*1.6*s,bodyY-bh-6*s];hb=[wx-4*s*f,bodyY-2*s];break}
+    case'point':{hf=[wx+9*s*f,bodyY-bh+1*s];hb=[wx-4*s*f,bodyY-2*s];break}
+    case'sniff':{hf=[wx+2.5*s*f,bodyY-bh-2.4*s];hb=[wx-3*s*f,bodyY-2*s];draw=()=>propAt(o||'leaf',hf[0]+.6*s*f,hf[1],s);break}
+    case'taste':{const p=Math.max(0,S(t*3));hf=[wx+(2+3*(1-p))*s*f,bodyY-bh-(1.5+p*1.2)*s];hb=[cx,cy+1*s];draw=()=>propAt(o||'berry',hf[0],hf[1],s);break}
+    case'lookup':case'shade':{hf=[wx+2*s*f,bodyY-bh-4.4*s];hb=[wx-4*s*f,bodyY-2*s];if(v==='shade'&&((t*.25+h.id)%2)<1)h.face=h.face;break}
+    case'listen':{hf=[wx+3.4*s*f,bodyY-bh-3*s];hb=[wx-4*s*f,bodyY-2*s];break}
+    case'dance':{const a=S(t*5);hf=[cx+a*2*s,bodyY-bh-5*s-a*s];hb=[wx-4*s*f-a*2*s,bodyY-bh-5*s+a*s];break}
+    case'clap':{const a=Math.abs(S(t*7));hf=[wx+(1+a*3)*s*f,cy-1*s];hb=[wx+(1-a*3)*s*f,cy-1*s];break}
+    case'pound':{const p=Math.abs(S(t*5));hf=[cx,bodyY-2*s+p*4*s];hb=[cx+.5*s*f,bodyY-2*s+p*4*s];draw=()=>{propAt('stone',hf[0],hf[1],s);propAt(o||'nut',cx+1*s*f,bodyY+3*s,s)};break}
+    case'stack':{const a=(t*.8+h.id)%1;hf=[cx+(a<.5?2:0)*s,bodyY+(a<.5?-1:3)*s];hb=[wx-2*s*f,bodyY+1*s];draw=()=>{for(let n=0;n<3;n++)propAt(o||'stone',cx+1.5*s*f,bodyY+3.5*s-n*1.8*s,s*.9);propAt(o||'stone',hf[0],hf[1],s*.9)};break}
+    case'tie':{const a=S(t*10)*.8*s;hf=[cx+a,cy+1*s];hb=[cx-a,cy+1*s];draw=()=>propAt(o||'fiber',cx,cy+1*s,s);break}
+    case'push':case'pull':{const a=S(t*2)*1.5*s*(v==='push'?1:-1);hf=[cx+3*s*f+a*f,cy-1*s];hb=[cx+2*s*f+a*f,cy+.5*s];break}
+    case'shake':{hf=[cx+1*s*f+S(t*16)*1*s,cy-3*s];hb=[wx-4*s*f,bodyY-2*s];draw=()=>propAt(o||'shell',hf[0],hf[1],s);break}
+    case'splash':{const a=Math.max(0,S(t*4));hf=[cx+2*s*f,bodyY+3*s+a*1.5*s];hb=[cx,bodyY+2*s];if(a>.95&&R2()<.4)splashAt(hf[0],hf[1]);break}
+    case'stir':{const a=t*4;hf=[cx+C(a)*2*s,bodyY+2*s+S(a)*1*s];hb=[cx-1*s*f,bodyY+1*s];draw=()=>propAt(o==='water'?'bowl':(o||'bowl'),cx,bodyY+3*s,s);break}
+    case'scratch':{const a=S(t*3)*3*s;hf=[cx+a,bodyY+3.5*s];hb=[wx-2*s*f,bodyY+1*s];draw=()=>{propAt('stick',hf[0],hf[1]-1*s,s*.8,1.2);ctx.strokeStyle='rgba(80,60,40,.5)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(cx-3*s,bodyY+4.5*s);ctx.lineTo(hf[0],bodyY+4.5*s);ctx.stroke()};break}
+    case'hug':{hf=[wx+5*s*f,cy-1*s];hb=[wx+4*s*f,cy];break}
+    case'sing':case'hum':{hf=[cx,cy];hb=[cx-1*s*f,cy+.5*s];if(R2()<.03)particles.push({screen:1,txt:'♪',wx:wx+2*s*f,wy:bodyY-bh-6*s,vx:f*6,vy:-10,life:1.6,max:1.6});break}
+    case'crouch':{hf=[cx+1*s*f,bodyY+1.5*s];hb=[wx-1*s*f,bodyY+1.5*s];draw=()=>propAt(o,cx+2*s*f,bodyY+3*s,s);break}
+    case'beckon':{const a=Math.max(0,S(t*5));hf=[wx+(5-a*2.5)*s*f,bodyY-bh-1*s+a*1.5*s];hb=[wx-4*s*f,bodyY-2*s];break}
+    case'armsup':{const b=S(t*1.2)*.6*s;hf=[wx+3*s*f,bodyY-bh-7*s+b];hb=[wx-3*s*f,bodyY-bh-7*s+b];break}
+    case'count':{const a=Math.floor(t*2)%5;hf=[cx+1*s*f,cy-1*s-a*.3*s];hb=[cx-1.5*s*f,cy-1*s];break}
+    case'crossarms':{hf=[wx-1.5*s*f,bodyY-bh+4.5*s];hb=[wx+1.5*s*f,bodyY-bh+5*s];break}
+    case'hips':{hf=[wx+4.6*s*f,bodyY-3.4*s];hb=[wx-4.6*s*f,bodyY-3.4*s];break}
+    case'scratchhead':{hf=[wx+1.5*s*f+S(t*12)*.5*s,bodyY-bh-5.5*s];hb=[wx-4*s*f,bodyY-2*s];break}
+    case'stretch':{const a=Math.abs(S(t*.8));hf=[wx+3*s*f,bodyY-bh-4*s-a*3*s];hb=[wx-3*s*f,bodyY-bh-4*s-a*3*s];break}
+    case'squatdraw':{const a=S(t*2.5)*2.5*s;hf=[cx+a,bodyY+3.5*s];hb=[wx-1*s*f,bodyY+1.5*s];draw=()=>propAt('stick',hf[0],hf[1]-1*s,s*.8,1.2);break}
+    case'lookaround':{hf=[wx+4.6*s*f,bodyY-1.6*s];hb=[wx-4.2*s*f,bodyY-1.6*s];if(((t*.3+h.id)%3)<.02)h.face=-h.face;break}
+    case'tosspebble':{const ph=(t*.7+h.id)%1,up=Math.sin(ph*Math.PI);hf=[cx+1*s*f,cy-1*s];hb=[wx-4*s*f,bodyY-2*s];draw=()=>propAt('stone',cx+1*s*f,cy-2*s-up*7*s,s*.7);break}
+    case'yawn':{const on=((t*.2+h.id)%1)<.25;hf=on?[wx+2*s*f,bodyY-bh-1.8*s]:[wx+4.6*s*f,bodyY-1.6*s];hb=on?[wx-3*s*f,bodyY-bh-4*s]:[wx-4.2*s*f,bodyY-1.6*s];break}
+    case'sitrest':{hf=[wx+3*s*f,bodyY+1*s];hb=[wx-3*s*f,bodyY+1*s];break}
+    default:return null}
+  return[hf,hb,draw]}
+function crouchGesture(h,k){if(h.gest&&GEST_TASKS.has(k)&&G.tick-h.gest.t<10&&CROUCH_V.has(h.gest.v))return true;if(['idle','rest','ponder','think'].includes(k)&&!(h.gest&&G.tick-h.gest.t<10)){const v=idleOf(h);return v==='squatdraw'||v==='sitrest'}return false}
+/* rule-based people get gestures from what they are doing too */
+function instinctGesture(h,what){const T={rock:['strike stone','sharpen a stone','stack stones','hold up a stone'],wood:['rub sticks','shake a stick','scratch with a stick'],plant:['sniff a leaf','taste the berries','tie grass','crush a nut'],water:['splash water','taste the water','stir the water'],craft:['shape the clay','tie fibre','pound a root']};
+  const L=T[what];if(L)setGesture(h,pick(L))}
+
+/* ---------- animals: coats, markings and little behaviours ---------- */
+function animalExtras(a,wx,wy){const k=AI_(a).size,s=k*(a.age<1?.65:1),f=a.face,night=daylight()<.25,run=a.mv&&a.flee&&G.tick<=a.flee;
+  if(a.kind==='deer'){const by=run?7:6;if(a.age<1&&!(!a.mv&&night)){ctx.fillStyle='rgba(255,250,240,.85)';for(let n=0;n<5;n++){ctx.beginPath();ctx.arc(wx+(-3+n*1.4)*s,wy-(by+.6+(n%2)*.9)*s,.45*s,0,7);ctx.fill()}}
+    if(run){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(wx-f*4.8*s,wy-(by+.8)*s,1.1*s,1.4*s,0,0,7);ctx.fill()}}
+  if(a.kind==='wolf'&&night&&!a.mv&&((realTime*.1+a.id*.37)%8)<.9){if(R2()<.02)particles.push({screen:1,txt:'a-woooo',wx:wx+f*6*s,wy:wy-14*s,vx:f*4,vy:-6,life:2,max:2});if(SND.ac&&R2()<.004)howl()}
+  if(a.kind==='boar'&&!a.mv&&!night&&R2()<.05)particles.push({screen:1,wx:wx+f*6*s,wy:wy-1,vx:rr2(-6,6),vy:rr2(-12,-4),grav:40,life:.5,max:.5,c:'#6b4a2a',r:.7});
+  if(a.kind==='rabbit'&&!a.mv&&!night&&((realTime*.3+a.id)%6)<.8){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(wx+f*2.6,wy-8);ctx.lineTo(wx+f*2.4,wy-11);ctx.stroke()}}
+function howl(){const ac=SND.ac;if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(380,t);o.frequency.linearRampToValueAtTime(620,t+.6);o.frequency.linearRampToValueAtTime(420,t+2.2);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+2.3);o.connect(g);g.connect(SND.nodes.master);o.start(t);o.stop(t+2.4)}
+function animalTint(a){if(a.kind==='wolf')return['#8d8f93','#3a3a3d','#d9dadc','#8a6a4a'][a.id%4];if(a.kind==='deer')return['#9a6a3e','#8a5a32','#a87848'][a.id%3];return null}
+
+/* =====================================================================================
+   INVENTIONS — anything a mind decides to make is built from real materials at hand,
+   judged by whether those materials can do the job, drawn from its parts, carried,
+   copied by others, and it really changes what they can do.
+   ===================================================================================== */
+const MAT={stick:{c:'#7a5230',src:'wood'},wood:{c:'#8a6038',src:'wood'},stone:{c:'#8c9196',src:'stone'},flint:{c:'#4a4c52',src:'stone'},fiber:{c:'#cdbd7c',src:'fiber'},grass:{c:'#a9b860',src:'fiber'},reed:{c:'#c9b46a',src:'fiber'},vine:{c:'#6a8a3a',src:'fiber'},
+  hide:{c:'#a87848',src:'hide'},fur:{c:'#8a6a4a',src:'hide'},bone:{c:'#ece6d6',src:'hide'},antler:{c:'#e6dcc4',src:'hide'},clay:{c:'#a5683f',src:'clay'},mud:{c:'#7f5b3b',src:'clay'},shell:{c:'#f3e2c6',src:'shore'},feather:{c:'#e8e2d6',src:'any'},
+  leaf:{c:'#5d9c3a',src:'plant'},bark:{c:'#6e4a2c',src:'wood'},resin:{c:'#d99a2b',src:'resin'},metal:{c:'#c3ccd4',src:'metal'},copper:{c:'#c9823e',src:'metal'},gourd:{c:'#c9a45a',src:'plant'},seed:{c:'#8a5a2a',src:'plant'},water:{c:'#5fb4e0',src:'shore'}};
+const MAT_ALIAS={sticks:'stick',branch:'stick',branches:'stick',twig:'stick',log:'wood',timber:'wood',stones:'stone',rock:'stone',rocks:'stone',pebble:'stone',fibre:'fiber',fibres:'fiber',fibers:'fiber',rope:'fiber',string:'fiber',sinew:'hide',skin:'hide',leather:'hide',pelt:'fur',bones:'bone',
+  tooth:'bone',teeth:'bone',reeds:'reed',vines:'vine',leaves:'leaf',shells:'shell',feathers:'feather',sap:'resin',pitch:'resin',gum:'resin',iron:'metal',bronze:'metal',seeds:'seed',husk:'gourd'};
+function normMat(m){m=String(m||'').toLowerCase().replace(/[^a-z]/g,'');return MAT[m]?m:MAT_ALIAS[m]||null}
+function matAvailable(h,m){const src=MAT[m].src,S=G.stock,t=tileOf(h),tx=t%N,ty=(t/N)|0;const near=(occ,r)=>{for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=tx+dx,Y=ty+dy;if(X>=0&&Y>=0&&X<N&&Y<N&&G.occ[Y*N+X]===occ)return true}return false};
+  switch(src){case'wood':return(S.wood||0)>=1||near(1,4);case'stone':return(S.stone||0)>=1||near(3,6);case'fiber':return(S.fiber||0)>=1||near(2,5)||near(1,3);case'hide':return(S.hide||0)>=1;case'clay':return(S.clay||0)>=1||G.type.some((x,i)=>x===T.STREAM&&Math.abs(i%N-tx)<6&&Math.abs(((i/N)|0)-ty)<6);
+    case'shore':return isShore(t)||G.type.some((x,i)=>x===T.WATER&&Math.abs(i%N-tx)<5&&Math.abs(((i/N)|0)-ty)<5);case'plant':return near(2,6)||near(1,3);case'resin':return near(1,3)&&(h.knows.fire||G.disc.resin);case'metal':return(S.metal||0)>=1;default:return true}}
+function matUse(m){const src=MAT[m].src,S=G.stock;if(src==='wood'&&(S.wood||0)>=1)S.wood-=1;else if(src==='stone'&&(S.stone||0)>=1)S.stone-=1;else if(src==='fiber'&&(S.fiber||0)>=1)S.fiber-=1;else if(src==='hide'&&(S.hide||0)>=1)S.hide-=1;else if(src==='clay'&&(S.clay||0)>=1)S.clay-=1;else if(src==='metal')S.metal-=1}
+const SHAPES=[['blade',/knife|blade|cutter|scraper|axe|chopper|edge|sharp|slicer|hand ?axe/],['spear',/spear|point|javelin|harpoon|lance|dart|arrow|throw/],['club',/hammer|club|maul|mallet|pounder|crusher|smash|beat/],['hook',/hook|fish|trap|net|snare|weir|catcher|lure/],
+  ['vessel',/bowl|pot|cup|jar|jug|vessel|bucket|basin|hold water|ladle|container|dish/],['bag',/bag|pouch|sack|basket|carrier|sling|carry/],['cord',/rope|cord|string|line|lash|binding|tie/],['digger',/dig|hoe|shovel|spade|plough|plow|rake|planting/],
+  ['drum',/drum|rattle|music|flute|whistle|horn|pipe|shaker|instrument|song/],['wear',/necklace|bracelet|ring|hat|cap|shoe|sandal|boot|cloak|wrap|mitten|glove|belt|mask|warm|coat|blanket|crown/],['light',/torch|lamp|light|candle|lantern|glow/],
+  ['toy',/doll|toy|figure|carving|statue|idol|charm|totem|game|ball/],['tool',/.*/]];
+const SHAPE_NEEDS={blade:{hard:['stone','flint','metal','bone','shell','copper','antler']},spear:{long:['stick','wood','bone','reed'],hard:['stone','flint','metal','bone','antler','copper']},club:{long:['stick','wood','bone']},hook:{any:['bone','fiber','reed','vine','shell','metal','stick','grass']},
+  vessel:{hold:['clay','gourd','bark','wood','hide','shell','metal','stone']},bag:{soft:['hide','fur','fiber','grass','reed','leaf','bark','vine']},cord:{soft:['fiber','grass','vine','hide','reed','bark']},digger:{long:['stick','wood','antler','bone']},
+  drum:{any:['hide','wood','gourd','reed','bone','shell','seed','clay']},wear:{any:['hide','fur','fiber','shell','bone','feather','leaf','grass','seed','metal','copper','bark']},light:{burn:['stick','wood','resin','bark','fiber','grass','reed']},toy:{any:Object.keys(MAT)},tool:{any:Object.keys(MAT)}};
+const SHAPE_EFFECT={blade:['chop','quarry','hunt'],spear:['hunt','fish'],club:['quarry','hunt'],hook:['fish','boatfish'],vessel:['drink','harvest'],bag:['harvest','fiber','sticks'],cord:['construct','build','weave'],digger:['dig','farm'],drum:[],wear:[],light:[],toy:[],tool:['experiment']};
+function shapeOf(name,use){const t=(name+' '+use).toLowerCase();for(const[sh,re]of SHAPES)if(re.test(t))return sh;return'tool'}
+function suits(shape,parts){const need=SHAPE_NEEDS[shape];if(!need)return .6;let ok=1;for(const k in need){if(!parts.some(p=>need[k].includes(p)))ok*=.35}if(shape==='cord'&&parts.every(p=>['stone','clay','metal','flint'].includes(p)))ok*=.1;return ok}
+function tryInvent(h,mk,auto){if(!mk||typeof mk!=='object')return false;const name=String(mk.name||'').replace(/[^\w '\-]/g,'').trim().slice(0,32),use=String(mk.use||'').slice(0,80);if(name.length<2)return false;
+  const parts=[...new Set((Array.isArray(mk.from)?mk.from:String(mk.from||'').split(/,|and/)).map(normMat).filter(Boolean))].slice(0,4);if(!parts.length){think(h,`I want to make a ${name}… but from what?`);return false}
+  const missing=parts.filter(p=>!matAvailable(h,p));if(missing.length){think(h,`A ${name}… but there is no ${missing[0]} here.`);addMem(h,`I wanted to make a ${name}, but had no ${missing[0]}.`);h.lastTries=(h.lastTries||[]).concat(`tried to make a ${name}, but had no ${missing[0]}`).slice(-6);return false}
+  const shape=shapeOf(name,use),fit=suits(shape,parts),skill=skillMult(h,'experiment'),p=clamp(fit*.75*skill*(.7+h.tr.curiosity*.4),.04,.92);for(const m of parts)matUse(m);
+  if(R()>p){const why=fit<.4?`the ${parts.join(' and ')} would not hold together as a ${name}`:`it fell apart in my hands`;think(h,`My ${name}… ${why}.`);addMem(h,`I tried to make a ${name} from ${parts.join(', ')}. ${why[0].toUpperCase()+why.slice(1)}.`);h.lastTries=(h.lastTries||[]).concat(`made a ${name} from ${parts.join(', ')}: ${why}`).slice(-6);gainSkill&&gainSkill(h,'experiment');return false}
+  G.items=G.items||[];let it=G.items.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(!it){it={id:(G.items.length+1)+'-'+(G.tick%997),name,use,parts,shape,by:h.name,t:G.tick,seed:Math.floor(R()*1e6),fit:+fit.toFixed(2),made:0};G.items.push(it);if(G.items.length>120)G.items.shift();
+    log(`🛠 ${h.name} made something new: a ${name}${use?` (${use})`:''}, from ${parts.join(', ')}.`,'gold',true);tlPush&&tlPush('🛠',`${h.name} invented the ${name}`,'disc');addMem(h,`I made a ${name} from ${parts.join(', ')}. ${use?'It is for '+use+'.':''}`);addThought(h,'invent',`Made a ${name}`,8,4);emote(h,'✦',2)}
+  it.made++;h.holding=it.id;h.items=[...new Set([...(h.items||[]),it.id])].slice(-5);h.lastTries=(h.lastTries||[]).concat(`made a ${name}, and it works`).slice(-6);return true}
+const itemById=id=>(G.items||[]).find(x=>x.id===id);
+function itemMult(h,k){if(!h.items||!h.items.length)return 1;let m=1;for(const id of h.items){const it=itemById(id);if(it&&SHAPE_EFFECT[it.shape]&&SHAPE_EFFECT[it.shape].includes(k))m+=.12+.12*(it.fit||.5)}return Math.min(m,1.6)}
+function itemWarmth(h){let w=0;for(const id of h.items||[]){const it=itemById(id);if(it&&it.shape==='wear'&&it.parts.some(p=>['hide','fur','fiber','feather'].includes(p)))w+=2.5}return Math.min(w,5)}
+function hasItemShape(h,sh){return(h.items||[]).some(id=>{const it=itemById(id);return it&&it.shape===sh})}
+function itemSpread(a,b){for(const id of a.items||[]){if((b.items||[]).includes(id)||R()>.25)continue;const it=itemById(id);if(!it||!it.parts.every(p=>matAvailable(b,p)))continue;for(const m of it.parts)matUse(m);b.items=[...new Set([...(b.items||[]),id])].slice(-5);if(!b.holding)b.holding=id;it.made++;addMem(b,`${a.name} showed me how to make a ${it.name}. I made my own.`);if(R()<.4)log(`🛠 ${b.name} copied ${a.name}'s ${it.name}.`,'',false);break}}
+function autoInvent(h){const near=Object.keys(MAT).filter(m=>MAT[m].src!=='any'&&matAvailable(h,m));if(near.length<2)return;const shapes=['blade','spear','club','vessel','bag','cord','hook','digger','drum','wear','toy','light'];const sh=pick(shapes),need=SHAPE_NEEDS[sh];
+  const parts=[];for(const k in need){const c=need[k].filter(x=>near.includes(x));if(c.length)parts.push(pick(c))}if(!parts.length)parts.push(pick(near));if(R()<.5){const extra=near.filter(x=>['fiber','resin','hide','vine'].includes(x));if(extra.length)parts.push(pick(extra))}
+  const noun={blade:'cutter',spear:'spear',club:'pounder',vessel:'bowl',bag:'carrier',cord:'cord',hook:'fish-catcher',digger:'digger',drum:'drum',wear:'wrap',toy:'little figure',light:'torch'}[sh],name=`${[...new Set(parts)][0]} ${noun}`;
+  tryInvent(h,{name,from:[...new Set(parts)],use:''},true)}
+/* ---------- procedural look: built from shape + materials + seed ---------- */
+function drawItem(c,it,x,y,s,ang){if(!it)return;const r=mulberry32(it.seed),col=m=>(MAT[m]||MAT.stick).c,P=it.parts,soft=P.find(p=>['fiber','grass','reed','vine','hide','bark'].includes(p)),hard=P.find(p=>['stone','flint','metal','bone','shell','copper','antler'].includes(p)),long=P.find(p=>['stick','wood','bone','reed','antler'].includes(p)),
+  L=(6+r()*4)*s;c.save();c.translate(x,y);c.rotate(ang||0);c.lineCap='round';
+  const handle=(len)=>{c.strokeStyle=col(long||'stick');c.lineWidth=1*s;c.beginPath();c.moveTo(-len*.4,0);c.lineTo(len*.6,0);c.stroke()},bind=(px)=>{if(!soft)return;c.strokeStyle=col(soft);c.lineWidth=.5*s;for(let k=0;k<2+Math.floor(r()*3);k++){c.beginPath();c.moveTo(px+k*.5*s,-1.2*s);c.lineTo(px+k*.5*s+.4*s,1.2*s);c.stroke()}};
+  switch(it.shape){
+    case'blade':{handle(L*.7);c.fillStyle=col(hard||'stone');c.beginPath();c.moveTo(L*.35,-.6*s);c.lineTo(L*.35+(2.5+r()*2)*s,-(1.4+r())*s);c.lineTo(L*.35+(3+r()*2)*s,.4*s);c.lineTo(L*.35,.7*s);c.fill();bind(L*.3);break}
+    case'spear':{handle(L*1.5);c.fillStyle=col(hard||'stone');c.beginPath();c.moveTo(L*.9,-.8*s);c.lineTo(L*.9+(2.6+r()*1.5)*s,0);c.lineTo(L*.9,.8*s);c.fill();bind(L*.85);if(P.includes('feather')){c.fillStyle=col('feather');c.beginPath();c.ellipse(-L*.55,0,1.6*s,.6*s,0,0,7);c.fill()}break}
+    case'club':{handle(L);c.fillStyle=col(hard||long||'wood');c.beginPath();c.ellipse(L*.6,0,(1.6+r())*s,(1.3+r()*.6)*s,0,0,7);c.fill();bind(L*.45);break}
+    case'hook':{c.strokeStyle=col(hard||P[0]);c.lineWidth=.8*s;c.beginPath();c.moveTo(0,-3*s);c.lineTo(0,1*s);c.arc(-1*s,1*s,1*s,0,Math.PI*.9);c.stroke();if(soft){c.strokeStyle=col(soft);c.lineWidth=.4;c.beginPath();c.moveTo(0,-3*s);c.quadraticCurveTo(2*s,-6*s,4*s,-5*s);c.stroke()}if(/net|trap|weir/.test(it.name.toLowerCase())){c.strokeStyle=col(soft||P[0]);c.lineWidth=.35;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(k*s,-2*s);c.lineTo(k*s,2*s);c.moveTo(-2*s,k*s);c.lineTo(2*s,k*s);c.stroke()}}break}
+    case'vessel':{const m=P.find(p=>['clay','gourd','bark','wood','hide','shell','metal','stone'].includes(p))||P[0],w=(2+r()*1.2)*s,h=(1.6+r()*1.4)*s;const g=c.createLinearGradient(-w,0,w,0);g.addColorStop(0,col(m));g.addColorStop(1,'rgba(0,0,0,.3)');c.fillStyle=col(m);c.beginPath();c.moveTo(-w,-h*.2);c.quadraticCurveTo(-w*1.05,h,0,h);c.quadraticCurveTo(w*1.05,h,w,-h*.2);c.closePath();c.fill();c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(0,-h*.2,w,w*.3,0,0,7);c.fill();if(r()<.5&&soft){c.strokeStyle=col(soft);c.lineWidth=.4;c.beginPath();c.moveTo(-w,h*.2);c.lineTo(w,h*.2);c.stroke()}break}
+    case'bag':{const m=soft||P[0];c.fillStyle=col(m);c.beginPath();c.moveTo(-2*s,-1*s);c.quadraticCurveTo(-2.6*s,3*s,0,3.2*s);c.quadraticCurveTo(2.6*s,3*s,2*s,-1*s);c.closePath();c.fill();c.strokeStyle='rgba(60,40,20,.5)';c.lineWidth=.4;c.beginPath();c.moveTo(-2*s,-1*s);c.quadraticCurveTo(0,-4*s,2*s,-1*s);c.stroke();if(m==='reed'||m==='grass'||m==='fiber'){for(let k=0;k<3;k++){c.beginPath();c.moveTo(-2*s,k*s);c.lineTo(2*s,k*s);c.stroke()}}break}
+    case'cord':{c.strokeStyle=col(soft||P[0]);c.lineWidth=.6*s;for(let k=0;k<3;k++){c.beginPath();c.ellipse(0,0,(2-k*.4)*s,(1.2-k*.2)*s,0,0,7);c.stroke()}break}
+    case'digger':{handle(L*1.3);c.fillStyle=col(hard||long||'stick');c.beginPath();c.moveTo(L*.75,-1*s);c.lineTo(L*.75+2.4*s,-.2*s);c.lineTo(L*.75+2.4*s,.8*s);c.lineTo(L*.75,1*s);c.fill();bind(L*.7);break}
+    case'drum':{const m=P.find(p=>['wood','gourd','clay','bark'].includes(p))||P[0];c.fillStyle=col(m);c.fillRect(-2*s,-1*s,4*s,3*s);c.fillStyle=col(P.includes('hide')?'hide':m);c.beginPath();c.ellipse(0,-1*s,2*s,.7*s,0,0,7);c.fill();if(P.includes('seed')||/rattle/.test(it.name.toLowerCase())){c.fillStyle='#8a5a2a';for(let k=0;k<3;k++)c.fillRect((r()-.5)*3*s,(r()-.2)*2*s,.5,.5)}if(/flute|whistle|pipe/.test(it.name.toLowerCase())){c.clearRect(-3*s,-2*s,6*s,5*s);c.strokeStyle=col(long||'reed');c.lineWidth=1*s;c.beginPath();c.moveTo(-3*s,0);c.lineTo(3*s,0);c.stroke();c.fillStyle='#2a1a10';for(let k=0;k<3;k++)c.fillRect(-1*s+k*1.1*s,-.3*s,.4*s,.4*s)}break}
+    case'wear':{const n=5+Math.floor(r()*4);for(let k=0;k<n;k++){const a=.3+k*(Math.PI-.6)/(n-1);c.fillStyle=col(P[k%P.length]);c.beginPath();c.arc(Math.cos(a)*2.4*s,Math.sin(a)*2*s,.6*s,0,7);c.fill()}c.strokeStyle=col(soft||'fiber');c.lineWidth=.3;c.beginPath();c.arc(0,0,2.4*s,.2,Math.PI-.2);c.stroke();break}
+    case'light':{handle(L);c.fillStyle=col(soft||'bark');c.fillRect(L*.45,-1*s,1.6*s,2*s);const fl=Math.sin(realTime*12+it.seed)*.5;c.fillStyle='rgba(255,170,60,.9)';c.beginPath();c.ellipse(L*.6+1*s,-1.5*s+fl,1.2*s,2*s,0,0,7);c.fill();c.fillStyle='rgba(255,240,180,.9)';c.beginPath();c.ellipse(L*.6+1*s,-1.2*s+fl,.5*s,1*s,0,0,7);c.fill();break}
+    case'toy':{c.fillStyle=col(P[0]);c.beginPath();c.ellipse(0,0,1.2*s,2*s,0,0,7);c.fill();c.beginPath();c.arc(0,-2.6*s,1*s,0,7);c.fill();if(P[1]){c.fillStyle=col(P[1]);c.fillRect(-1.2*s,-.4*s,2.4*s,.6*s)}break}
+    default:{handle(L*.8);c.fillStyle=col(P[1]||P[0]);c.beginPath();c.arc(L*.45,0,(1+r())*s,0,7);c.fill();bind(L*.3)}}
+  c.restore()}
+const ITEM_ICON=new Map();
+function itemIcon(it){if(ITEM_ICON.has(it.id))return ITEM_ICON.get(it.id);const cv2=document.createElement('canvas');cv2.width=cv2.height=56;const x=cv2.getContext('2d');x.fillStyle='#123b36';x.fillRect(0,0,56,56);drawItem(x,it,27,31,4.6,it.shape==='spear'||it.shape==='digger'||it.shape==='light'?-.6:-.2);const u=cv2.toDataURL();ITEM_ICON.set(it.id,u);return u}
+function renderInventions(){const L=(G.items||[]).slice().reverse();if(!L.length)return'<div class="hint">Nothing made yet. When someone puts materials together into something new, it appears here.</div>';
+  return L.map(it=>{const n=living().filter(h=>(h.items||[]).includes(it.id)).length;return`<div class="invRow"><img src="${itemIcon(it)}" alt=""><div><b>${esc(it.name)}</b> <span class="hint" style="margin:0">· ${esc(it.shape)}</span><div class="hint" style="margin:0">${esc(it.parts.join(' + '))}${it.use?' · use: '+esc(it.use):''}</div><div class="hint" style="margin:0">by ${esc(it.by)} · ${dateStr(it.t)} · ${n} carry one</div></div></div>`}).join('')}
+
+const HOLD_TASKS=new Set(['walk','idle','talk','explore','wander','ponder','campfire','rest','play','stream','think','follow']);
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
 $('#cfgPersona').innerHTML=personaOpts;$('#niPersona').innerHTML=personaOpts;
