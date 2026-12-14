@@ -418,7 +418,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v15 ~400 discoveries+resources</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v16 moods+skills</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -927,14 +927,13 @@ function humanTick(h,hr){
   h.social=Math.min(100,h.social+.85);
   if(G.rules.hunger&&h.hunger>=100){h.health-=1.3;h.cause='starvation'}
   else if(h.hunger<75&&(h.thirst||0)<75)h.health=Math.min(100,h.health+(h.knows.medicine?.7:.3)+catB('health'));
-  if(catB('social')>0)h.mood=Math.min(100,(h.mood||50)+catB('social')*.15);
   if(G.rules.weather&&!nearWarmth(h)&&!(G.disc.electricity&&G.power>=8)){const ft=feltTemp(h);if(ft<5){h.health-=(5-ft)*.032;h.cause='the cold';if(R()<.12)think(h,ft<-3?'So cold… my fingers won\'t move. Fire. Walls. Anything.':'I\'m shivering. I need warmth.')}}
   if(G.rules.weather&&G.wx&&G.wx.temp>31&&!inHut(h)){h.thirst=Math.min(100,(h.thirst||0)+.6);if(R()<.05)think(h,'The heat presses down on me.')}
   if(G.rules.aging){h.age+=1/TPY;if(h.age>=h.lifespan){die(h,'old age');return}}
   else if(h.age<18)h.age+=1/TPY; // children still grow up
   if(h.pregnant>0&&--h.pregnant===0)giveBirth(h);
   if(h.health<=0){die(h,h.cause||'illness');return}
-  h.mood=clamp(h.mood+(h.hunger>70?-1:.3)+(h.social>80?-.5:0),0,100);
+  moodTick(h);
   if(G.rules.memory&&h.faith>0&&G.tick-(G.lastMarkTick||0)>24*10)h.faith=Math.max(0,h.faith-.012*h.tr.skeptic);
   if(h.task){
     if(h.path.length===0){h.task.t-=1+(LABOR.has(h.task.kind)?workBonus()+(toolSpeed(h)-1)*.5:0);taskWork(h,hr);if(h.task&&h.task.t<=0)finishTask(h)}
@@ -1132,11 +1131,11 @@ function taskWork(h,hr){
 
 /* ---------------- results of choices ---------------- */
 function finishTask(h){
-  const tk=h.task,d=tk.data,k=tk.kind;h.task=null;h._act=k;queueMicrotask(()=>{if(h.alive&&!h.away)withIsland(G,()=>catalogTry(h,k))});const cu=h.tr.curiosity,t=tileOf(h),tx=t%N,ty=(t/N)|0;
+  const tk=h.task,d=tk.data,k=tk.kind;h.task=null;h._act=k;queueMicrotask(()=>{if(h.alive&&!h.away)withIsland(G,()=>{gainSkill(h,k);catalogTry(h,k)})});const cu=h.tr.curiosity,t=tileOf(h),tx=t%N,ty=(t/N)|0;
   switch(k){
     case 'eat':{const b=G.bushes.find(b=>b.y*N+b.x===d.i);if(b&&b.fruit>0){if(!h.knows.foraging&&R()<.3)learn(h,'foraging','discovered');b.fruit--;h.hunger=Math.max(0,h.hunger-38);emote(h,'♥',1.5);
       for(let n=0;n<3;n++)spawnP(b.x+.5,b.y+.5,4,{vx:rr(-8,8),vy:rr(-20,-8),life:.6,c:'#e33',r:1.4})}else think(h,'Someone already took the fruit.');break}
-    case 'fish':{if(R()<(.55+(h.tr.bold*.2))*(1+catB('fish'))*Math.min(1,G.fish/70)){G.fish=Math.max(0,G.fish-1.6);h.hunger=Math.max(0,h.hunger-30);think(h,'Got one!');emote(h,'!',1.4)}else think(h,'They are too quick.');splash(h.x,h.y);break}
+    case 'fish':{if(R()<(.55+(h.tr.bold*.2))*(1+catB('fish'))*skillMult(h,'fish')*Math.min(1,G.fish/70)){G.fish=Math.max(0,G.fish-1.6);h.hunger=Math.max(0,h.hunger-30);think(h,'Got one!');emote(h,'!',1.4)}else think(h,'They are too quick.');splash(h.x,h.y);break}
     case 'explore':{let fresh=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const X=tx+dx,Y=ty+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const ck=(X>>2)+','+(Y>>2);if(!h.chunks[ck]){h.chunks[ck]=1;fresh++}}
       if(fresh){addAware(h,.07*fresh);h.mood=Math.min(100,h.mood+3)}
       if(G.glyphT[t]&&h.knows.counting&&R()<.012*cu)noticeSig(h,'river');
@@ -1234,6 +1233,7 @@ function tryLearn(h,key,ch){
   if(R()<ch*tierMult*(1+catB('learn')*.5)*(G.lost&&G.lost[key]?2:1)*(.55+h.tr.curiosity*.6)*(1+h.awareness/160)){learn(h,key,'discovered');return true}return false}
 function learn(h,key,how){
   if(h.knows[key])return;h.knows[key]=true;addMem(h,how==='discovered'?`I discovered ${KNOW[key].name.toLowerCase()}!`:`I learned ${KNOW[key].name.toLowerCase()} (${how}).`);
+  if(how==='discovered')addThought(h,'disc'+key,`Discovered ${KNOW[key].name.toLowerCase()}`,6,2);
   if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};recordDiscovery(h,key,!!re,how);log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);
     if(key==='language')for(const o of living())if(o!==h&&dist(o,h)<4)learn(o,'language','invented together')}
   if(key==='writing'&&!G.milestones.writing)milestone('writing',`${h.name} can write. They may answer you now.`);
@@ -1255,7 +1255,7 @@ function knowledgeDay(){const L=living();if(!L.length)return;G.lost=G.lost||{};
 function converse(a,b){
   for(const[x,y]of[[a,b],[b,a]]){x.social=Math.max(0,x.social-40);x.rel[y.id]=clamp((x.rel[y.id]||0)+rr(4,8)*(.6+x.tr.kindness*.6),-100,100);x.mood=Math.min(100,x.mood+3)}
   if(!a.knows.language&&!b.knows.language&&R()<.075){learn(a,'language','invented with '+b.name);learn(b,'language','invented with '+a.name)}
-  const lang=a.knows.language&&b.knows.language;
+  const lang=a.knows.language&&b.knows.language;socialExtras(a,b,lang);
   const share=(x,y)=>{shareLands(x,y,lang);for(const k in x.knows)if(!y.knows[k]&&R()<(lang?.6:.25))partLearn(y,k,x,lang?.7:.2,false);
     if(x.literacy>y.literacy+.1&&lang)y.literacy=Math.min(1,y.literacy+.04);
     if(lang&&x.sig.stars&&!y.sig.stars&&R()<.35){y.hints.stars=G.tick+24*8;addQ(y,`${x.name} says the stars make a shape. I must see it myself.`)}
@@ -1265,7 +1265,7 @@ function converse(a,b){
   if(lang){const fa=a.faith,fb=b.faith;a.faith=lerp(fa,fb,.05*(1-a.tr.skeptic*.5));b.faith=lerp(fb,fa,.05*(1-b.tr.skeptic*.5));addAware(a,.1);addAware(b,.1)}
   // partners
   if(a.sex!==b.sex&&a.age>=17&&b.age>=17&&!a.partner&&!b.partner&&(a.rel[b.id]||0)>=55&&(b.rel[a.id]||0)>=55&&!isKin(a,b)){
-    a.partner=b.id;b.partner=a.id;log(`💞 ${a.name} and ${b.name} chose each other.`,'gold',true);addMem(a,'I chose '+b.name+'.');addMem(b,'I chose '+a.name+'.');milestone('pair','The first bond: '+a.name+' & '+b.name);
+    a.partner=b.id;b.partner=a.id;addThought(a,'chose',`Chose ${b.name}`,12,5);addThought(b,'chose',`Chose ${a.name}`,12,5);log(`💞 ${a.name} and ${b.name} chose each other.`,'gold',true);addMem(a,'I chose '+b.name+'.');addMem(b,'I chose '+a.name+'.');milestone('pair','The first bond: '+a.name+' & '+b.name);
     const hu=ownHut(a)||ownHut(b);if(hu){for(const x of[a,b])if(!hu.owners.includes(x.id))hu.owners.push(x.id)}emote(a,'♥');emote(b,'♥')}
   say(a,chatLine(a,b),3.6);say(b,chatLine(b,a),3.6,1.6);
 }
@@ -1444,7 +1444,7 @@ function giveBirth(m){
   const t=tileOf(m);const c=makeHuman(t%N,(t/N)|0,sex,0,P);c.x=m.x+.2;c.y=m.y+.1;
   for(const p of P){p.children.push(c.id);p.rel[c.id]=70;c.rel[p.id]=70}
   G.humans.push(c);log(`👶 ${c.name} was born to ${P.map(p=>p.name).join(' & ')}.`,'gold',true);
-  addMem(m,'My child '+c.name+' was born.');if(f)addMem(f,'My child '+c.name+' was born.');
+  addMem(m,'My child '+c.name+' was born.');if(f)addMem(f,'My child '+c.name+' was born.');for(const q of P)addThought(q,'baby'+c.id,`My child ${c.name} was born`,15,4);
   milestone('birth','The first child: '+c.name);if(c.gen>=2)milestone('grand','A third generation begins');
   const n=living().length;if(n>=10)milestone('pop10','The family is ten strong');if(n>=25)milestone('pop25','A village of twenty-five');
 }
@@ -1452,7 +1452,7 @@ function die(h,cause){
   h.alive=false;h.task=null;h.path=[];h.diedAt=G.tick;h.deathCause=cause;
   const t=tileOf(h);G.graves.push({x:t%N,y:(t/N)|0,name:h.name,t:G.tick});
   log(`✝ ${h.name} died of ${cause}, aged ${Math.floor(h.age)}.`,'red',true);milestone('death','The first death: '+h.name);
-  for(const o of living()){if((o.rel[h.id]||0)>20){addMem(o,`${h.name} is gone.`);think(o,`${h.name} isn't moving. Where did they go?`);addQ(o,`Where did ${h.name} go?`);addAware(o,3);o.mood-=25;
+  for(const o of living()){if((o.rel[h.id]||0)>20||o.children.includes(h.id)||h.children.includes(o.id)){const close=o.partner===h.id||o.children.includes(h.id);addThought(o,'death'+h.id,`${h.name} died`,close?-25:-12,close?8:4);addMem(o,`${h.name} is gone.`);think(o,`${h.name} isn't moving. Where did they go?`);addQ(o,`Where did ${h.name} go?`);addAware(o,3);o.mood-=25;
     if(o.faith>20&&o.awareness>35&&R()<.5){o.faith=Math.max(0,o.faith-5);say(o,`If you made us… why did you let ${h.name} die?`,5)}}
     if(o.partner===h.id)o.partner=null}
   if(selected===h.id)selected=null;
@@ -2208,7 +2208,7 @@ function updateInspector(){
   el.innerHTML=`<h3><span class="avatar" style="width:24px;height:24px;font-size:11px;background:${rgb(CLOTH[h.look.cloth],1.2)}">${h.sex==='M'?'♂':'♀'}</span>${esc(h.name)}
     <span class="sub">· ${Math.floor(h.age)} yrs · gen ${h.gen}</span><button class="x" id="followBtn" title="Follow (F)">${follow?'◉':'○'}</button><button class="x" id="closeInsp">✕</button></h3>
     <div class="sub">${esc(activity(h))}${p?' · partner of '+esc(p.name):''}${h.pregnant?' · expecting':''}</div>
-    <div class="thought">“${esc(h.thought)}”</div>${h.lastPlan&&h.age>=5&&mindConfigured()?`<div class="sub" style="margin:-2px 0 6px">🧠 ${h.mindPending?'thinking…':'plan: '+esc(h.lastPlan)}${h.mindBy?' <span style="opacity:.6">· '+esc(h.mindBy)+'</span>':''}</div>`:''}
+    <div class="thought">“${esc(h.thought)}”</div>${skillsHTML(h)}${thoughtsHTML(h)}${h.lastPlan&&h.age>=5&&mindConfigured()?`<div class="sub" style="margin:-2px 0 6px">🧠 ${h.mindPending?'thinking…':'plan: '+esc(h.lastPlan)}${h.mindBy?' <span style="opacity:.6">· '+esc(h.mindBy)+'</span>':''}</div>`:''}
     <div class="bars">
       <span>Health</span>${bar(h.health,'#6ee7b7')}<span>${Math.round(h.health)}</span>
       <span>Hunger</span>${bar(h.hunger,'#f87171')}<span>${Math.round(h.hunger)}</span>
@@ -2373,7 +2373,7 @@ function syncConfigUI(){
 function renderIslandBar(){
   const el=$('#islandBar');const sig=islands.map(g=>g.id+(g===viewI?'*':'')+living2(g)+(g._offline?'o':'')+overseerLabel(g)+g.name).join('|')+ME.name;
   if(el._sig===sig)return;el._sig=sig;
-  el.innerHTML=`<button class="isle" id="worldBtn" title="See the whole world"><b>🌍 World</b><span class="ow">${islands.filter(isWild).length} wild lands</span></button>`+islands.filter(g=>!isWild(g)).map(g=>`<button class="isle ${g===viewI?'on':''} ${g._offline?'off':''} ${isRemote(g)?'rem':''}" data-isle="${esc(g.id)}" title="${esc(overseerLabel(g))}"><b>${esc(g.name)}</b><span class="ow">${esc(overseerLabel(g))}${g._offline?' · offline':''}</span><span class="pp">⚇ ${living2(g)}</span></button>`).join('')
+  el.innerHTML=`<button class="isle" id="worldBtn" title="See the whole world"><b>🌍 World</b><span class="ow">${islands.filter(isWild).length?islands.filter(isWild).length+' wild lands':'whole map'}</span></button>`+islands.filter(g=>!isWild(g)).map(g=>`<button class="isle ${g===viewI?'on':''} ${g._offline?'off':''} ${isRemote(g)?'rem':''}" data-isle="${esc(g.id)}" title="${esc(overseerLabel(g))}"><b>${esc(g.name)}</b><span class="ow">${esc(overseerLabel(g))}${g._offline?' · offline':''}</span><span class="pp">⚇ ${living2(g)}</span></button>`).join('')
     +`<button class="isle add" id="addIsle">＋ New island</button>`;
 }
 
@@ -2690,7 +2690,7 @@ function gatherRes(h,act){const t=tileOf(h),ty=G.type[t],S=G.stock,k=G.kind||'ho
   if((act==='quarry'||act==='dig')&&ty>=T.HILL){if(R()<.06*(RS.ore||1))got('copper');if(R()<.04*(RS.ore||1))got('iron');if(R()<(k==='rocky'||k==='continent'?.05:.012))got('coal')}
   if((act==='dig'||act==='drink'||act==='stream')&&(G.type[t]===T.STREAM||freshShore(t))&&R()<.03*(RS.ore||1))got('tin')}
 function catalogTry(h,act){gatherRes(h,act);const L=CAT_BY_ACT[act];if(!L||h.age<6)return;const c=L.filter(k=>!h.knows[k]&&KNOW[k].req.every(r=>h.knows[r])&&(!KNOW[k].res||KNOW[k].res.every(r=>(G.stock[r]||0)>0)));if(!c.length)return;const k=pick(c),K=KNOW[k];
-  const ch=.03*[1,.45,.2,.09,.05,.03][K.tier]*(.5+h.tr.curiosity)*(1+catB('learn')*.5)*(G.disc[k]?.35:1);if(R()<ch){learn(h,k,'discovered');think(h,K.ins)}}
+  const ch=.03*(ACT_SKILL[act]?skillMult(h,ACT_SKILL[act]):1)*[1,.45,.2,.09,.05,.03][K.tier]*(.5+h.tr.curiosity)*(1+catB('learn')*.5)*(G.disc[k]?.35:1);if(R()<ch){learn(h,k,'discovered');think(h,K.ins)}}
 const TIERS={freshwater:0,foraging:0,archery:1,language:0,tools:0,fire:0,hunting:0,fishing:0,shelter:0,counting:0,weaving:0,
   farming:1,pottery:1,masonry:1,forestry:1,medicine:1,writing:1,boats:1,astronomy:1,
   metallurgy:2,wheel:2,sailing:2,mathematics:2,mechanics:3,architecture:3,steam:4,magnetism:4,electricity:5};
@@ -3144,6 +3144,7 @@ function mindUser(h,opts,reason){const hr=hourOf(),part=hr<5?'deep night':hr<8?'
   return`WHO: ${h.name}, ${Math.floor(h.age)} years old, ${h.sex==='F'?'female':'male'}. Personality: curiosity ${Math.round(h.tr.curiosity*10)}/10, boldness ${Math.round(h.tr.bold*10)}/10, kindness ${Math.round(h.tr.kindness*10)}/10, doubt ${Math.round(h.tr.skeptic*10)}/10.
 NOW: ${part}, ${SEASONS[effSeason()].toLowerCase()}, ${weatherWords()}. ${reason?'What made you stop and think: '+reason+'.':''}
 YOUR BODY: ${bodyWords(h)}.
+YOUR MOOD: ${Math.round(h.mood)}/100 — ${moodParts(h).sort((x,y)=>Math.abs(y.val)-Math.abs(x.val)).slice(0,4).map(t=>t.text.toLowerCase()).join(', ')||'calm'}.${roleOf(h)?'\nOTHERS SEE YOU AS: the '+roleOf(h).toLowerCase()+'.':''}
 YOU SEE:
 ${seeList(h).map(s=>'- '+s).join('\n')||'- nothing special'}
 YOU REMEMBER (newest first):
@@ -3261,7 +3262,7 @@ function shoot(h,a,W){if(G!==viewI)return;const[x0,y0]=W2(h.x,h.y),[x1,y1]=W2(a.
 function finishHunt(h,d){const a=G.animals.find(a=>a.id===d.aid),W=weapon(h);
   if(!a){think(h,'It got away.');return}const dd=Math.hypot(a.x-h.x,a.y-h.y);if(dd>W.range+1.3){think(h,'It moved off before I was ready.');return}
   shoot(h,a,W);h.face=a.x-a.y>h.x-h.y?1:-1;
-  const p=W.hit*(1+catB('hunt'))*(.7+h.tr.bold*.5)*(a.mv?.7:1)*(dd>W.range*.8?.8:1)*(a.kind==='rabbit'?.85:1);
+  const p=W.hit*(1+catB('hunt'))*skillMult(h,'hunt')*(.7+h.tr.bold*.5)*(a.mv?.7:1)*(dd>W.range*.8?.8:1)*(a.kind==='rabbit'?.85:1);
   if(R()<p){const meat=a.kind==='deer'?60:30;h.hunger=Math.max(0,h.hunger-meat*.6);G.stock.food=(G.stock.food||0)+(a.kind==='deer'?8:2);if(a.kind==='deer')G.stock.hide=(G.stock.hide||0)+1;
     for(const o of living())if(o!==h&&dist(o,h)<5&&a.kind==='deer')o.hunger=Math.max(0,o.hunger-20);
     killAnimal(a,'hunted');h.carry={kind:a.kind,until:G.tick+4};emote(h,'!');think(h,W.id==='bow'?'The arrow flew true. Meat for everyone tonight.':a.kind==='deer'?'Meat for everyone tonight!':'Got it.');milestone('hunt',`${h.name} made the first kill`)}
@@ -3339,7 +3340,7 @@ function personIcons(h){const i=[];if(h.away)i.push('⛵');if((h.thirst||0)>70)i
 function renderMyPeople(L){const all=G.humans.filter(h=>h.alive),fam=new Set(all.map(h=>h.partner?[h.id,h.partner].sort().join('-'):null).filter(Boolean)).size,kids=all.filter(h=>h.age<14).length,
     avgM=all.length?Math.round(all.reduce((a,h)=>a+(h.mood||50),0)/all.length):0,nb=(v,c)=>`<div class="mbar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
   $('#colony').innerHTML=`<div class="card"><h4>MY PEOPLE · ${esc(G.name)} · ${all.length} living</h4><div class="hint" style="margin:-2px 0 8px">${fam} couple${fam===1?'':'s'} · ${kids} child${kids===1?'':'ren'} · mood ${MOOD_FACE(avgM)} ${avgM}% · ${AGES[G.age||0]}${all.some(h=>h.away)?' · '+all.filter(h=>h.away).length+' at sea':''}</div>
-    <div class="cbar">${all.map(h=>`<div class="ccard person ${selected===h.id?'sel':''}" data-id="${h.id}"><div class="top"><span class="face">${MOOD_FACE(h.mood||50)}</span><span class="nm">${esc(h.name)} <span style="font-weight:400;color:var(--dim)">${Math.floor(h.age)}</span></span><span class="ic">${personIcons(h)}</span></div>
+    <div class="cbar">${all.map(h=>`<div class="ccard person ${selected===h.id?'sel':''}" data-id="${h.id}"><div class="top"><span class="face">${MOOD_FACE(h.mood||50)}</span><span class="nm">${esc(h.name)} <span style="font-weight:400;color:var(--dim)">${Math.floor(h.age)}${roleOf(h)?' · '+roleOf(h):''}</span></span><span class="ic">${personIcons(h)}</span></div>
       <div class="act">${h.away?'away at sea':esc(activity(h))}</div><div class="nb"><span>🍖</span>${nb(100-h.hunger,'#f59e0b')}<span>💧</span>${nb(100-(h.thirst||0),'#38bdf8')}<span>😴</span>${nb(h.energy,'#a78bfa')}<span>❤</span>${nb(h.health,'#6ee7b7')}</div></div>`).join('')||'<div class="hint">No one lives here.</div>'}</div></div>`;
   const A=[],add=(lvl,t)=>A.push(`<div class="alert ${lvl}">${t}</div>`);
   const thirsty=all.filter(h=>(h.thirst||0)>80),hungry=all.filter(h=>h.hunger>80),cold=all.filter(h=>G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<0),sick=all.filter(h=>h.health<40),tired=all.filter(h=>h.energy<10);
@@ -3371,6 +3372,58 @@ function openHistory(key){const L=histRecords(key),K=key&&KNOW[key];$('#histTitl
   const islandsWith=new Set(L.map(r=>r.island)).size;$('#histBody').innerHTML=(K&&L.length>1?`<div class="hint" style="margin-bottom:8px">Found independently ${L.length} times on ${islandsWith} island${islandsWith>1?'s':''}.</div>`:'')+body;$('#histBox').classList.remove('hidden')}
 $('#histClose').onclick=()=>$('#histBox').classList.add('hidden');$('#histBox').onclick=e=>{if(e.target.id==='histBox')$('#histBox').classList.add('hidden')};
 document.addEventListener('click',e=>{const k=e.target.closest('[data-hist]');if(k){openHistory(k.dataset.hist);return}if(e.target.closest('#histAll'))openHistory(null)});
+/* =====================================================================================
+   PSYCHE — mood made of thoughts (RimWorld-style), skills that grow with practice,
+   roles that emerge from them, mental breaks, gossip and grudges.
+   ===================================================================================== */
+const SKILLS={hunt:['Hunting','🏹','Hunter'],fish:['Fishing','🎣','Fisher'],farm:['Growing','🌱','Grower'],build:['Building','🔨','Builder'],craft:['Crafting','🧵','Maker'],heal:['Healing','🌿','Healer'],social:['Talking','💬','Storyteller'],lore:['Thinking','✨','Sage']};
+const ACT_SKILL={hunt:'hunt',fish:'fish',boatfish:'fish',farm:'farm',replant:'farm',harvest:'farm',build:'build',construct:'build',repair:'build',chop:'build',quarry:'build',dig:'build',
+  smelt:'craft',weave:'craft',fiber:'craft',experiment:'lore',study:'lore',stargaze:'lore',ponder:'lore',write:'lore',idea:'lore',tend:'heal',talk:'social',teach:'social',campfire:'social'};
+const ACT_XP={ponder:.12,stargaze:.12,campfire:.2,talk:.3,teach:.8,experiment:.3,study:.45,idea:.45,write:.8,fiber:.6,chop:.8,quarry:.8,dig:.8,harvest:.7};
+function skillLv(h,k){return Math.floor(Math.sqrt(((h.skills||{})[k]||0)/6))}
+function gainSkill(h,act){const k=ACT_SKILL[act];if(!k)return;h.skills=h.skills||{};const before=skillLv(h,k);h.skills[k]=(h.skills[k]||0)+(ACT_XP[act]??1.6)*(1+h.tr.curiosity*.3)*(h.age<16?1.3:1);
+  const now=skillLv(h,k);if(now>before&&now>=5&&now%5===0){addThought(h,'skill',`Getting good at ${SKILLS[k][0].toLowerCase()}`,6,2);log(`${SKILLS[k][1]} ${h.name} is becoming a fine ${SKILLS[k][2].toLowerCase()} (level ${now}).`,'',true)}}
+function roleOf(h){if(!h.skills)return'';const L=living().filter(o=>o.skills&&o.age>=12);let best='',bs=0;
+  for(const k in SKILLS){const l=skillLv(h,k);if(l<3)continue;const avg=L.reduce((a,o)=>a+skillLv(o,k),0)/Math.max(1,L.length),sc=l-avg+l*.15;if(sc>bs){bs=sc;best=k}}return best?SKILLS[best][2]:''}
+function skillMult(h,k){return 1+skillLv(h,k)*.035}
+/* ---------- thoughts ---------- */
+function addThought(h,id,text,val,days){h.thoughts=h.thoughts||[];const until=G.tick+Math.round(days*24);const ex=h.thoughts.find(t=>t.id===id);if(ex){ex.until=Math.max(ex.until,until);ex.val=val;ex.text=text;return}h.thoughts.push({id,text,val,until})}
+function liveThoughts(h){const L=[],a=(t,v)=>L.push({text:t,val:v});
+  if(h.hunger>85)a('Starving',-18);else if(h.hunger>60)a('Hungry',-6);
+  if((h.thirst||0)>85)a('Parched',-18);else if((h.thirst||0)>60)a('Thirsty',-6);
+  if(h.energy<15)a('Exhausted',-10);else if(h.energy<35)a('Tired',-3);
+  if(G.rules.weather&&!nearWarmth(h)){const ft=feltTemp(h);if(ft<0)a('Freezing',-14);else if(ft<6)a('Cold',-5);else if(ft>33)a('Too hot',-6)}
+  if(h.health<40)a('In great pain',-15);else if(h.health<70)a('Aching',-5);
+  if(h.social>80)a('Lonely',-8);
+  const hut=ownHut(h);if(hut&&hut.done)a('Has a home',+5);else if(h.age>=16)a('No home of my own',-4);
+  if(h.clothed&&G.tick-h.clothed<TPY*2)a('Warm clothes',+3);
+  if(h.partner&&isAlive(byId(h.partner)))a('Has a partner',+6);
+  if(G.fires.some(f=>Math.hypot(f.x-h.x,f.y-h.y)<4))a('By the fire',+3);
+  if(isRaining()&&!inHut(h))a('Soaked by rain',-4);
+  if(h.tr.curiosity>.85&&h.questions.length>4)a('Head full of questions',+2);
+  return L}
+function moodParts(h){h.thoughts=(h.thoughts||[]).filter(t=>t.until>G.tick);return liveThoughts(h).concat(h.thoughts.map(t=>({text:t.text,val:t.val})))}
+function moodTarget(h){return clamp(50+moodParts(h).reduce((s,t)=>s+t.val,0)+catB('social')*20,0,100)}
+function moodTick(h){const tg=moodTarget(h);h.mood=clamp((h.mood??50)+(tg-(h.mood??50))*.09,0,100);
+  if(h.breakT&&G.tick<h.breakT)return;
+  if(h.mood<14&&h.age>=12){h.lowH=(h.lowH||0)+1;if(h.lowH>=6&&R()<.25){h.lowH=0;mentalBreak(h)}}else h.lowH=0}
+function mentalBreak(h){h.breakT=G.tick+24*2;const kind=pick(['wander','sulk','binge','fight']);h.plan=[];
+  if(kind==='wander'){h.task=null;h.path=[];startActivity(h,'explore');think(h,'I can\'t… I just need to walk. Away. Anywhere.');log(`⚠️ ${h.name} wandered off in a daze, unable to cope.`,'red',true)}
+  else if(kind==='sulk'){h.task=null;h.path=[];stayTask(h,'idle',8);think(h,'Leave me alone. Everyone. Just leave me.');log(`⚠️ ${h.name} is sulking alone, refusing to do anything.`,'red',true)}
+  else if(kind==='binge'){if((G.stock.food||0)>=4){G.stock.food-=Math.min(G.stock.food,8);h.hunger=0;think(h,'I ate and ate. It didn\'t help.');log(`⚠️ ${h.name} gorged on the stored food.`,'red',true)}else{stayTask(h,'idle',6);log(`⚠️ ${h.name} broke down in tears.`,'red',true)}}
+  else{const o=living().filter(o=>o!==h&&dist(o,h)<8).sort((a,b)=>dist(a,h)-dist(b,h))[0];if(o){h.rel[o.id]=(h.rel[o.id]||0)-25;o.rel[h.id]=(o.rel[h.id]||0)-25;o.health-=rr(2,8);addThought(o,'attacked'+h.id,`${h.name} attacked me`,-12,4);addThought(h,'fought','I lashed out',-4,2);
+      think(h,`It's ${o.name}'s fault. All of it.`);say(h,h.knows.language?'Get away from me!':'Graaah!',3);log(`⚠️ ${h.name} lashed out at ${o.name} in a fit of rage.`,'red',true)}else{stayTask(h,'idle',6)}}}
+/* ---------- gossip & grudges, added to every conversation ---------- */
+function socialExtras(a,b,lang){
+  if(lang){for(const[x,y]of[[a,b],[b,a]]){const ids=Object.keys(x.rel).filter(id=>+id!==y.id&&Math.abs(x.rel[id])>35);if(ids.length&&R()<.35){const id=pick(ids),z=byId(+id);if(!isAlive(z))continue;
+      y.rel[id]=clamp((y.rel[id]||0)+(x.rel[id]-(y.rel[id]||0))*.12,-100,100);if(x.rel[id]<-35&&R()<.3)addMem(y,`${x.name} told me ${z.name} can't be trusted.`)}}}
+  if(Math.min(a.mood??50,b.mood??50)<32&&R()<.28){for(const[x,y]of[[a,b],[b,a]]){x.rel[y.id]=clamp((x.rel[y.id]||0)-rr(8,16),-100,100);addThought(x,'argue'+y.id,`Argued with ${y.name}`,-5,1.5)}
+    say(a,a.knows.language?pick(['That\'s not fair!','You always do this.','Leave it alone!']):'Hrrah!',3);if((a.rel[b.id]||0)<-30&&!a.grudge){a.grudge=b.id;log(`⚠️ ${a.name} and ${b.name} had a bitter argument. ${a.name} holds a grudge.`,'red',true)}return}
+  if(a.grudge===b.id&&(a.rel[b.id]||0)>-5){a.grudge=0;log(`🤝 ${a.name} and ${b.name} made peace.`,'green',true);addThought(a,'peace'+b.id,`Made peace with ${b.name}`,6,2);addThought(b,'peace'+a.id,`Made peace with ${a.name}`,6,2)}
+  for(const[x,y]of[[a,b],[b,a]])if((x.rel[y.id]||0)>50)addThought(x,'friend'+y.id,`Time with ${y.name}`,4,1)}
+function thoughtsHTML(h){const P=moodParts(h).sort((x,y)=>y.val-x.val);return P.length?`<div class="sec">MOOD ${Math.round(h.mood)} · WHY</div><div style="font-size:12px">${P.map(t=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(t.text)}</span><b style="color:${t.val>=0?'#6ee7b7':'#fca5a5'}">${t.val>0?'+':''}${t.val}</b></div>`).join('')}</div>`:''}
+function skillsHTML(h){if(!h.skills)return'';const ks=Object.keys(SKILLS).filter(k=>skillLv(h,k)>0);return ks.length?`<div class="sec">SKILLS${roleOf(h)?' · known as the '+roleOf(h).toLowerCase():''}</div><div class="chips">${ks.sort((x,y)=>skillLv(h,y)-skillLv(h,x)).map(k=>`<span class="chip">${SKILLS[k][1]} ${SKILLS[k][0]} ${skillLv(h,k)}</span>`).join('')}</div>`:''}
+
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
 $('#cfgPersona').innerHTML=personaOpts;$('#niPersona').innerHTML=personaOpts;
