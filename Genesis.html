@@ -293,6 +293,8 @@ canvas#view{touch-action:none}
 .ctoggle{cursor:pointer;display:flex;align-items:center;user-select:none}.ctoggle .chev{margin-left:auto;transition:transform .2s;font-size:14px}.card.collapsed>*:not(h4){display:none}.card.collapsed .chev{transform:rotate(-90deg)}.card.collapsed h4{margin-bottom:0}
 #helpOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:16px 20px;border-radius:16px;z-index:20;min-width:280px;font-size:13.5px}#helpOv h3{margin:0 0 8px}#helpOv td{padding:3px 10px 3px 0;color:#d8f3ea}#helpOv kbd{font-size:11px}
 @media (max-width:760px){#soundBtn{bottom:60px;width:38px;height:38px}}
+#guide{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));padding:14px 16px;border-radius:16px;z-index:15;font-size:13.5px;line-height:1.45}#guide h3{margin:0 0 6px;font-size:16px}#guide p{margin:0 0 6px}#guide ul{margin:0 0 10px;padding-left:4px;list-style:none}#guide li{margin:3px 0}#guide .btn{width:100%}
+.ccard img.mini{width:30px;height:30px;border-radius:9px;margin-right:6px;border:1px solid rgba(110,231,183,.3);flex:none}.ccard .top{display:flex;align-items:center}.ccard .face{font-size:13px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -447,7 +449,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v29 sound+help+animals</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v30 guide+ground+legs</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -455,6 +457,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v30</b> · First-time guide on the map · wet sand at the waterline, pebbles, moss, spring flowers, autumn leaf litter · boars, wolves, dogs and goats walk on four legs</li>
       <li><b>v29</b> · Optional ambient sound (🔈 on the map: wind, birds, crickets, waves, rain, fire crackle) · keyboard help with ? · settings card folds away on phones · deer walk on four legs and look around</li>
       <li><b>v28</b> · Huts get real textures (leaf scallops, straw, bark, hides, plaster, planks) and hearth smoke when someone is home · a painted portrait of each person on their card · nobody stands in the campfire</li>
       <li><b>v27</b> · Compact phone layout with speed buttons on the map · people drawn with shaded faces, visible hair and clothing that changes with discoveries · trees fade when someone is behind them · grass sways in the wind · any adult now cares for a crying small child</li>
@@ -1614,6 +1617,14 @@ function renderTerrain(low){
       for(let k=0;k<n;k++){const ux=x+hr(k),uy=y+hr(k+9),hh=hcAt(ux,uy),px=cox+(ux-uy)*TW/2,py=coy+(ux+uy)*TH/2-hh*ZH;c.beginPath();c.moveTo(px,py);c.lineTo(px-1,py-2.5);c.moveTo(px+1,py);c.lineTo(px+2,py-2.2);c.stroke()}
       if(season===0&&t===T.GRASS&&hr(3)<.35){c.fillStyle=pick2(['#ffd6e7','#fff3a3','#ffffff','#e8b4ff'],hr(5));c.fillRect(cx+(hr(6)-.5)*16,cyy-1+(hr(7)-.5)*6,1.6,1.6)}
       if(season===2&&hr(8)<.4){c.fillStyle='rgba(200,90,30,.7)';c.fillRect(cx+(hr(2)-.5)*18,cyy+(hr(4)-.5)*7,2,1.2)}}
+    if(t===T.SAND){let wet=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<N&&Y<N&&(G.type[Y*N+X]===T.WATER||G.type[Y*N+X]===T.DEEP)){wet++}}
+      if(wet){const g=c.createRadialGradient(cx,cyy+2,0,cx,cyy+2,15);g.addColorStop(0,`rgba(95,75,45,${.16+.06*wet})`);g.addColorStop(1,'rgba(95,75,45,0)');c.fillStyle=g;c.beginPath();c.ellipse(cx,cyy+2,16,8,0,0,7);c.fill();
+        c.fillStyle='rgba(255,255,255,.35)';for(let k=0;k<2;k++)c.fillRect(cx+(hr(k+20)-.5)*18,cyy+(hr(k+22)-.5)*7,1.2,.8)}}
+    if((t===T.GRASS||t===T.HILL)&&hr(30)<.22){for(let k=0;k<2;k++){const px=cx+(hr(31+k)-.5)*20,py=cyy+(hr(33+k)-.5)*8;c.fillStyle='rgba(70,70,70,.35)';c.beginPath();c.ellipse(px+.4,py+.4,1.5,.9,0,0,7);c.fill();c.fillStyle='rgba(175,172,165,.95)';c.beginPath();c.ellipse(px,py,1.4,.85,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.fillRect(px-.6,py-.5,.7,.35)}}
+    if((t===T.ROCK||t===T.HILL)&&season!==3&&hr(40)<.45){c.fillStyle=season===2?'rgba(120,125,60,.45)':'rgba(80,130,60,.42)';for(let k=0;k<3;k++){c.beginPath();c.ellipse(cx+(hr(41+k)-.5)*16,cyy+(hr(44+k)-.5)*6,2.2,1.1,0,0,7);c.fill()}}
+    if(t===T.FOREST&&season===2){for(let k=0;k<4;k++){c.fillStyle=['rgba(205,120,40,.55)','rgba(180,70,30,.5)','rgba(220,170,60,.5)'][k%3];c.save();c.translate(cx+(hr(50+k)-.5)*20,cyy+(hr(54+k)-.5)*8);c.rotate(hr(58+k)*3);c.fillRect(-1.3,-.6,2.6,1.2);c.restore()}}
+    if(t===T.FOREST&&season!==2&&hr(60)<.3){c.fillStyle='rgba(60,40,25,.25)';c.beginPath();c.ellipse(cx+(hr(61)-.5)*12,cyy+(hr(62)-.5)*5,4,1.6,0,0,7);c.fill()}
+    if(t===T.GRASS&&season===0&&hr(70)<.25){for(let k=0;k<3;k++){const px=cx+(hr(71+k)-.5)*16,py=cyy+(hr(74+k)-.5)*7;c.fillStyle=pick2(['#ffffff','#f9d65c','#e98ad6','#9fc5ff'],hr(77+k));for(let j=0;j<4;j++){const a=j*Math.PI/2;c.beginPath();c.arc(px+Math.cos(a)*.9,py+Math.sin(a)*.5,.7,0,7);c.fill()}c.fillStyle='#f3b63c';c.beginPath();c.arc(px,py,.45,0,7);c.fill()}}
     if(t===T.SAND){c.fillStyle='rgba(150,120,70,.3)';for(let k=0;k<3;k++)c.fillRect(cx+(hr(k)-.5)*20,cyy+(hr(k+4)-.5)*8,1,1)}
     if(t===T.ROCK||t===T.HILL){if(hr(1)<.45){c.strokeStyle='rgba(40,40,40,.22)';c.lineWidth=.7;c.beginPath();const px=cx+(hr(2)-.5)*14,py=cyy+(hr(3)-.5)*6;c.moveTo(px-4,py);c.lineTo(px,py+1.5);c.lineTo(px+3,py-1);c.stroke()}}
   }
@@ -3460,7 +3471,7 @@ function personIcons(h){const i=[];if(h.away)i.push('⛵');if((h.thirst||0)>70)i
 function renderMyPeople(L){const all=G.humans.filter(h=>h.alive),fam=new Set(all.map(h=>h.partner?[h.id,h.partner].sort().join('-'):null).filter(Boolean)).size,kids=all.filter(h=>h.age<14).length,
     avgM=all.length?Math.round(all.reduce((a,h)=>a+(h.mood||50),0)/all.length):0,nb=(v,c)=>`<div class="mbar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
   $('#colony').innerHTML=`<div class="card"><h4 style="display:flex;align-items:center">MY PEOPLE · ${esc(placeName('island')||G.name)} · ${all.length} living<button class="btn small" id="famBtn" style="margin-left:auto">🌳 Family & legends</button></h4><div class="hint" style="margin:-2px 0 8px">${fam} couple${fam===1?'':'s'} · ${kids} child${kids===1?'':'ren'} · mood ${MOOD_FACE(avgM)} ${avgM}% · ${AGES[G.age||0]}${careLine()}${all.some(h=>h.away)?' · '+all.filter(h=>h.away).length+' at sea':''}</div>
-    <div class="cbar">${all.map(h=>`<div class="ccard person ${selected===h.id?'sel':''}" data-id="${h.id}"><div class="top"><span class="face">${MOOD_FACE(h.mood||50)}</span><span class="nm">${esc(h.name)} <span style="font-weight:400;color:var(--dim)">${Math.floor(h.age)}${roleOf(h)?' · '+roleOf(h):''}</span></span><span class="ic">${personIcons(h)}</span></div>
+    <div class="cbar">${all.map(h=>`<div class="ccard person ${selected===h.id?'sel':''}" data-id="${h.id}"><div class="top"><img class="mini" src="${portraitOf(h)}" alt=""><span class="face">${MOOD_FACE(h.mood||50)}</span><span class="nm">${esc(h.name)} <span style="font-weight:400;color:var(--dim)">${Math.floor(h.age)}${roleOf(h)?' · '+roleOf(h):''}</span></span><span class="ic">${personIcons(h)}</span></div>
       <div class="act">${h.away?'away at sea':esc(activity(h))}</div><div class="nb"><span>🍖</span>${nb(100-h.hunger,'#f59e0b')}<span>💧</span>${nb(100-(h.thirst||0),'#38bdf8')}<span>😴</span>${nb(h.energy,'#a78bfa')}<span>❤</span>${nb(h.health,'#6ee7b7')}</div></div>`).join('')||'<div class="hint">No one lives here.</div>'}</div></div>${langCard()}`;
   const A=[],add=(lvl,t)=>A.push(`<div class="alert ${lvl}">${t}</div>`);
   const thirsty=all.filter(h=>(h.thirst||0)>80),hungry=all.filter(h=>h.hunger>80),cold=all.filter(h=>G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<0),sick=all.filter(h=>h.health<40),tired=all.filter(h=>h.energy<10);
@@ -3573,12 +3584,12 @@ function wolvesTick(){const W=G.animals.filter(a=>a.kind==='wolf');if(!W.length)
 function boarCharge(h,a){if(a.kind!=='boar'||R()>.3)return false;const dmg=rr(8,22);h.health-=dmg;h.cause='a boar';emote(h,'!',2);addThought(h,'gored','Gored by a boar',-10,3);
   think(h,'It turned and charged! The tusks…');addMem(h,'A boar gored me when I missed.');log(`🐗 A boar charged and gored ${h.name}.`,'red',true);if(R()<.35)h.ill=h.ill||{kind:'wound',sev:.45,t:G.tick};return true}
 function drawWild(a,wx,wy,s,f,leg,rest,graze,run){
-  if(a.kind==='boar'){const body='#4a3a30',dark='#2e231c',by=rest?2.6:4.2;if(!rest){ctx.strokeStyle=dark;ctx.lineWidth=1.4*s;ctx.beginPath();for(const[ox,ph]of[[-3,1],[3,-1]]){ctx.moveTo(wx+ox*s,wy-3*s);ctx.lineTo(wx+ox*s+leg*ph*.7,wy)}ctx.stroke()}
+  if(a.kind==='boar'){const body='#4a3a30',dark='#2e231c',by=rest?2.6:4.2;if(!rest)legs4(a,wx,wy,s,3.2,3,dark,1.4,run)
     const g=ctx.createLinearGradient(0,wy-by*s-3*s,0,wy-by*s+3*s);g.addColorStop(0,'#6b5446');g.addColorStop(1,'#33271f');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(wx,wy-by*s,5.4*s,3.1*s,0,0,7);ctx.fill();
     ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(wx+f*5*s,wy-(by-(graze?1.5:.2))*s,2.4*s,2*s,0,0,7);ctx.fill();ctx.fillStyle='#c9b8a0';ctx.beginPath();ctx.ellipse(wx+f*7.1*s,wy-(by-(graze?1.6:.4))*s,1*s,.8*s,0,0,7);ctx.fill();
     ctx.strokeStyle='#f1e6d2';ctx.lineWidth=.7*s;ctx.beginPath();ctx.moveTo(wx+f*6.6*s,wy-(by-1.1)*s);ctx.quadraticCurveTo(wx+f*7.6*s,wy-(by-.2)*s,wx+f*7.2*s,wy-(by+.7)*s);ctx.stroke();
     ctx.strokeStyle=dark;ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(wx-3*s,wy-(by+2.8)*s);ctx.lineTo(wx+3*s,wy-(by+3)*s);ctx.stroke();return true}
-  if(a.kind==='wolf'){const body='#8d8f93',by=rest?2.4:run?5.6:4.8;if(!rest){ctx.strokeStyle='#5d5f63';ctx.lineWidth=1.1*s;ctx.beginPath();for(const[ox,ph]of[[-3,1],[3,-1]]){ctx.moveTo(wx+ox*s,wy-3.5*s);ctx.lineTo(wx+ox*s+leg*ph,wy)}ctx.stroke()}
+  if(a.kind==='wolf'){const body='#8d8f93',by=rest?2.4:run?5.6:4.8;if(!rest)legs4(a,wx,wy,s,3.6,3,'#5d5f63',1.1,run)
     const g=ctx.createLinearGradient(0,wy-by*s-2.4*s,0,wy-by*s+2.4*s);g.addColorStop(0,'#a9abb0');g.addColorStop(1,'#606268');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(wx,wy-by*s,5*s,2.3*s,run?-.12*f:0,0,7);ctx.fill();
     ctx.strokeStyle=body;ctx.lineWidth=1.6*s;ctx.beginPath();ctx.moveTo(wx-f*4.5*s,wy-(by+.3)*s);ctx.quadraticCurveTo(wx-f*7*s,wy-(by-(run?1.5:-1))*s,wx-f*7.8*s,wy-(by-2)*s);ctx.stroke();
     const hx=wx+f*5.4*s,hy=wy-(by+(graze?-.5:2))*s;ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(hx,hy,2.2*s,1.6*s,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(hx+f*1.4*s,hy-.4*s);ctx.lineTo(hx+f*3.6*s,hy+.4*s);ctx.lineTo(hx+f*1.4*s,hy+1*s);ctx.fill();
@@ -3840,17 +3851,20 @@ function tameDay(){const L=living().filter(h=>!h.away&&h.age>=10);if(!L.length)r
   // tame goats give milk; tame dogs breed tame
   const milk=G.animals.filter(a=>a.kind==='goat'&&a.tame&&a.age>=1).length;if(milk)G.stock.food=(G.stock.food||0)+milk*.6;
   for(const a of G.animals)if(a.kind==='dog')a.tame=1;}
+function legs4(a,wx,wy,s,hip,spread,col,lw,run){const far=rgb(mix(hex(col.length===7?col:'#555555'),[20,20,20],.35));
+  const lg=(ox,ph,c)=>{const sw=a.mv?Math.sin(a.walk+ph)*(run?2.6:1.5)*s:0,lift=a.mv?Math.max(0,Math.cos(a.walk+ph))*(run?1.6:.8)*s:0;ctx.strokeStyle=c;ctx.lineWidth=lw*s;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(wx+ox*s,wy-hip*s);ctx.lineTo(wx+ox*s+sw*.5,wy-hip*.5*s-lift*.4);ctx.lineTo(wx+ox*s+sw,wy-lift);ctx.stroke()};
+  lg(-spread*.7,Math.PI,far);lg(spread*1.25,0,far);lg(-spread*1.1,0,col);lg(spread*.85,Math.PI,col);ctx.lineCap='butt'}
 function lookAround(){for(const a of G.animals)if(!a.mv&&R()<.08)a.face=-a.face}
 function tameTick(){lookAround();for(const a of G.animals){if(!a.tame)continue;
   if(a.kind==='dog'){let o=byId(a.owner);if(!o||!o.alive||o.away){o=living().filter(h=>!h.away).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];a.owner=o?o.id:0}
     if(o){const d=Math.hypot(o.x-a.x,o.y-a.y);if(d>1.8){a.tx=o.x+(R()-.5)*1.2;a.ty=o.y+(R()-.5)*1.2}else if(R()<.2){a.tx=clamp(o.x+(R()-.5)*3,1,N-2);a.ty=clamp(o.y+(R()-.5)*3,1,N-2)}}}
   else if(a.pen){if(R()<.3){a.tx=a.pen.x+rr(.15,.85);a.ty=a.pen.y+rr(.15,.85)}}}}
 function drawTame(a,wx,wy,s,f,leg,rest,graze){
-  if(a.kind==='dog'){const c=a.id%2?'#8a6a48':'#5b4a3c',by=rest?2:4;if(!rest){ctx.strokeStyle=c;ctx.lineWidth=1.2*s;ctx.beginPath();for(const[ox,ph]of[[-2.6,1],[2.6,-1]]){ctx.moveTo(wx+ox*s,wy-3*s);ctx.lineTo(wx+ox*s+leg*ph*.8,wy)}ctx.stroke()}
+  if(a.kind==='dog'){const c=a.id%2?'#8a6a48':'#5b4a3c',by=rest?2:4;if(!rest)legs4(a,wx,wy,s,3.1,2.6,c,1.2,false)
     ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(wx,wy-by*s,4.2*s,2.1*s,0,0,7);ctx.fill();const hx=wx+f*4.4*s,hy=wy-(by+2.2)*s;ctx.beginPath();ctx.ellipse(hx,hy,1.9*s,1.5*s,0,0,7);ctx.fill();
     ctx.beginPath();ctx.moveTo(hx-f*.6*s,hy-1*s);ctx.lineTo(hx-f*.1*s,hy-3*s);ctx.lineTo(hx+f*.6*s,hy-1*s);ctx.fill();ctx.fillStyle='#e9dcc6';ctx.beginPath();ctx.ellipse(hx+f*1.4*s,hy+.5*s,.9*s,.6*s,0,0,7);ctx.fill();
     const wag=Math.sin(realTime*(a.mv?14:6)+a.id)*1.4;ctx.strokeStyle=c;ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(wx-f*4*s,wy-(by+.5)*s);ctx.quadraticCurveTo(wx-f*5.5*s,wy-(by+3)*s,wx-f*(5+wag*.3)*s,wy-(by+3.6+wag*.3)*s);ctx.stroke();return true}
-  if(a.kind==='goat'){const c=a.id%3?'#e8e2d6':'#9b8a74',by=rest?2.2:4.4;if(!rest){ctx.strokeStyle='#5e5040';ctx.lineWidth=1*s;ctx.beginPath();for(const[ox,ph]of[[-2.6,1],[2.6,-1]]){ctx.moveTo(wx+ox*s,wy-3*s);ctx.lineTo(wx+ox*s+leg*ph*.6,wy)}ctx.stroke()}
+  if(a.kind==='goat'){const c=a.id%3?'#e8e2d6':'#9b8a74',by=rest?2.2:4.4;if(!rest)legs4(a,wx,wy,s,3.2,2.6,'#5e5040',1,false)
     ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(wx,wy-by*s,4.4*s,2.5*s,0,0,7);ctx.fill();const hx=wx+f*(graze?4.6:4.2)*s,hy=wy-(graze?by-1:by+2.6)*s;ctx.beginPath();ctx.ellipse(hx,hy,1.7*s,1.3*s,graze?.5*f:0,0,7);ctx.fill();
     ctx.strokeStyle='#4a3f33';ctx.lineWidth=.8*s;ctx.beginPath();ctx.moveTo(hx-f*.3*s,hy-1*s);ctx.quadraticCurveTo(hx-f*2*s,hy-3.4*s,hx-f*2.6*s,hy-1.6*s);ctx.stroke();ctx.fillStyle='#d8cfbf';ctx.fillRect(hx+f*.6*s-.4,hy+1*s,.8,1.6*s);return true}
   return false}
@@ -4112,6 +4126,14 @@ function toggleHelp(force){let el=$('#helpOv');if(!el){el=document.createElement
   <tr><td><kbd>Esc</kbd></td><td>Close / cancel</td></tr><tr><td><kbd>M</kbd></td><td>Sound on / off</td></tr><tr><td><kbd>?</kbd></td><td>This help</td></tr></table><div class="hint" style="margin-top:8px">You can only write. Every word is kept in the Ledger.</div>`;$('#viewWrap').appendChild(el);el.onclick=()=>toggleHelp(false)}
   el.classList.toggle('hidden',force===undefined?!el.classList.contains('hidden'):!force)}
 
+/* ---------- first-time guide on the map (shown once, remembered) ---------- */
+function showGuide(force){let seen=false;try{seen=localStorage.getItem('genesis-guide')==='1'}catch(e){}if(seen&&!force)return;if($('#guide'))return;
+  const el=document.createElement('div');el.id='guide';el.className='glass';el.innerHTML=`<h3>Welcome, overseer</h3>
+  <p>Two people have just woken on this island knowing <b>nothing</b>: not water, not fire, not words. Everything they learn, they learn themselves.</p>
+  <ul><li>👆 <b>Tap a person</b> to see their thoughts, portrait, memories and beliefs.</li><li>✎ <b>Write</b> is the only thing you can do. They may read it, or not.</li>
+  <li>▶ <b>Speed buttons</b> on the map. Time waits while AI minds think.</li><li>🔔 <b>My People</b> has news about your people, like a diary.</li></ul>
+  <button class="btn" id="guideOk">Got it</button>`;$('#viewWrap').appendChild(el);$('#guideOk').onclick=()=>{el.remove();try{localStorage.setItem('genesis-guide','1')}catch(e){}}}
+
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
 $('#cfgPersona').innerHTML=personaOpts;$('#niPersona').innerHTML=personaOpts;
@@ -4180,7 +4202,7 @@ function beginGame(){
   WORLD.shape=setup.world;islands=setup.rows.map((r,i)=>createIsland({seed:i?HMix(base,i):base,glyph:gsel==='random'?keys[(base+i*2)%keys.length]:gsel,name:r.name.trim()||NAMES[i],owner:{type:r.owner,persona:r.persona}}));
   buildWorld(setup.world,base);
   for(const g of islands)withIsland(g,()=>ledger(`The simulation began · ${setup.mode==='coop'?'co-op online':'single-player'} · ${islands.length} island${islands.length>1?'s':''} on this machine.`));
-  started=true;$('#intro').remove();switchView(islands[0]);setSpeed(1,true);window._lastSpeed=1;saveGame();
+  started=true;$('#intro').remove();switchView(islands[0]);setSpeed(1,true);window._lastSpeed=1;saveGame();setTimeout(()=>showGuide(),900);
   if(setup.mode==='coop'){openTab('coop');if(innerWidth<=760)$('#panel').scrollIntoView({behavior:'smooth'});
     if(setup.role==='host')$('#hostBtn').click();else{$('#joinIn').focus();toast('Paste your friend’s invite code in the Co-op tab.')}}
 }
