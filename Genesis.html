@@ -267,6 +267,7 @@ canvas#view{touch-action:none}
 #worldSeg button.on{border-color:#34d399;background:rgba(52,211,153,.14)}#worldSeg i{font-style:normal;font-size:18px}#worldSeg b{font-size:13.5px}
 .kn.click,.chip.click{cursor:pointer}.chip.click:hover{filter:brightness(1.3)}.kn.click:hover{filter:brightness(1.15)}.hrec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.03)}.hrec h5{margin:0 0 4px;font-size:14px}.hrec .q{font-style:italic;color:#dff3ec;margin:6px 0}.hrec .m{font-size:12px;color:var(--dim);margin:2px 0}
 .timeline{max-height:46vh;overflow:auto;padding-right:4px}.tly{border-left:2px solid rgba(125,211,252,.25);margin-left:6px;padding:0 0 8px 12px}.tlyh{font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--dim);margin:2px 0 6px -20px;background:var(--bg,#0b1f1c);display:inline-block;padding:0 6px}.tle{display:flex;gap:8px;align-items:flex-start;position:relative;margin:0 0 7px;font-size:13px;line-height:1.35}.tle>i{position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%}.tic{width:18px;text-align:center}.tlt{font-size:11px;color:var(--dim)}
+.whatsnew{margin:0 auto 14px;max-width:560px;text-align:left;font-size:13px;color:var(--dim)}.whatsnew summary{cursor:pointer;color:#bfe9dc;font-weight:600;list-style:none;text-align:center}.whatsnew ul{margin:8px 0 0;padding-left:18px;line-height:1.5}.whatsnew b{color:#e6f6f1}
 </style>
 </head>
 <body>
@@ -420,13 +421,20 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v23 seasons fx+reflections+play</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v24 elders+mist+rainbows+speed</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
   <button class="hidden" id="delSaveBtn" style="display:block;margin:6px auto 0;background:none;border:0;color:#f87171;font-size:13px;text-decoration:underline;cursor:pointer">🗑 Delete saved world</button>
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
+  <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v24</b> · Elders teach the young and are mourned · lonely islands get newcomers · autumn morning mist, rainbows after rain · faster zoomed-out view</li>
+      <li><b>v23</b> · Falling leaves, spring petals, frost · reflections in calm water · children play · parents no longer leave children behind</li>
+      <li><b>v22</b> · Wolves become dogs · goats penned for milk · songs and stories in each island's own words · Chronicle timeline</li>
+      <li><b>v21</b> · Rolling shoreline waves · people act on beliefs · festivals · dialects</li>
+      <li><b>v20</b> · People form beliefs · each island invents its own language · rock paintings · water glints</li>
+      <li><b>v19</b> · Wells, pens, granaries, smokehouses appear on the map · sun and moon · geese · rare raids and peace</li></ul></details>
   <section class="step">
     <div class="stepT"><span class="num">1</span>How do you want to play?</div>
     <div class="seg2" id="modeSeg">
@@ -886,7 +894,7 @@ function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();elderDay();lonelyDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -1462,7 +1470,7 @@ function giveBirth(m){
   const n=living().length;if(n>=10)milestone('pop10','The family is ten strong');if(n>=25)milestone('pop25','A village of twenty-five');
 }
 function die(h,cause){
-  h.alive=false;h.task=null;h.path=[];h.diedAt=G.tick;h.deathCause=cause;
+  h.alive=false;h.task=null;h.path=[];h.diedAt=G.tick;h.deathCause=cause;if(typeof elderDeath==='function')queueMicrotask(()=>withIsland(G,()=>elderDeath(h)));
   const t=tileOf(h);G.graves.push({x:t%N,y:(t/N)|0,name:h.name,t:G.tick});
   log(`✝ ${h.name} died of ${cause}, aged ${Math.floor(h.age)}.`,'red',true);if(G.disc.burial&&living().length)log(`⚱️ They buried ${h.name} with flowers and songs.`,'',true);queueMicrotask(()=>withIsland(G,()=>mythMoment('death',h.name)));milestone('death','The first death: '+h.name);
   for(const o of living()){if((o.rel[h.id]||0)>20||o.children.includes(h.id)||h.children.includes(o.id)){const close=o.partner===h.id||o.children.includes(h.id);addThought(o,'death'+h.id,`${h.name} died`,(close?-25:-12)*(G.disc.burial?.7:1),close?8:4);addMem(o,`${h.name} is gone.`);think(o,`${h.name} isn't moving. Where did they go?`);addQ(o,`Where did ${h.name} go?`);addAware(o,3);o.mood-=25;
@@ -1577,7 +1585,7 @@ function renderTerrain(low){
     if(t===T.ROCK||t===T.HILL){if(hr(1)<.45){c.strokeStyle='rgba(40,40,40,.22)';c.lineWidth=.7;c.beginPath();const px=cx+(hr(2)-.5)*14,py=cyy+(hr(3)-.5)*6;c.moveTo(px-4,py);c.lineTo(px,py+1.5);c.lineTo(px+3,py-1);c.stroke()}}
   }
   const ms=performance.now()-t0;if(ms>900&&S>1)TERR_S=Math.max(1,S-.5);G._terrMs=ms;
-  renderMinimap();
+  if(terrainCv)terrainCv._mip=null;renderMinimap();
 }
 function lvlAt(x,y){return Math.max(0,hcAt(x,y))}
 
@@ -1662,7 +1670,7 @@ function draw(dt){
   gradeFrame(Wd,Hd);
   drawWorldLabels();
   if(isRaining()||isSnowing())drawRain(Wd,Hd,dt,isSnowing());
-  drawFog(Wd,Hd);
+  drawFog(Wd,Hd);drawMistAndRainbow(Wd,Hd);
   const cl=G.wx&&G.rules.weather?G.wx.cloud:0,dark=night*.58+cl*.1*(1-night)+(G.wx&&(G.wx.type==='storm'||G.wx.type==='blizzard')?.12:0);
   if(dark>0.01){ctx.fillStyle=`rgba(8,16,44,${dark})`;ctx.fillRect(0,0,Wd,Hd)}
   if(night>.15)drawFireflies(dt,night,es);
@@ -1691,17 +1699,19 @@ function drawStars(W,H,night){
   if(G.sig.stars){ctx.strokeStyle=`rgba(255,240,200,${night*.18})`;ctx.lineWidth=1;ctx.setLineDash([2,4]);
     for(const line of GLYPHS[G.glyph].lines){ctx.beginPath();line.forEach((p,k)=>{const x=cx+p[0]*sc,y=cy+p[1]*sc;k?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}ctx.setLineDash([])}
 }
+function waterView(){const W=cv.clientWidth||800,H=cv.clientHeight||600,ox0=terrainCv._x||0,oy0=terrainCv._y||0,m=20;return[(-view.x)/view.s-ox0-m,(-view.y)/view.s-oy0-m,(W-view.x)/view.s-ox0+m,(H-view.y)/view.s-oy0+m]}
 function drawWater(rain){
-  const t=realTime;ctx.lineWidth=1;
-  if(rain&&isRaining()&&waterCells.length){ctx.strokeStyle='rgba(230,245,255,.35)';for(let k=0;k<26;k++){const w=waterCells[(Math.random()*waterCells.length)|0],ph=(t*2+k)%1;ctx.beginPath();ctx.ellipse(w[0]+(k%5-2)*4,w[1]+(k%3-1)*2,1+ph*5,(1+ph*5)*.45,0,0,7);ctx.stroke()}}
-  for(const w of waterCells){const v=Math.sin(t*1.6+w[2]*.7+w[3]*.45)+Math.sin(t*.9-w[2]*.3+w[3]*.8)*.6;
-    if(v>.9){ctx.strokeStyle=`rgba(220,250,255,${(v-.9)*.35})`;ctx.beginPath();ctx.moveTo(w[0]-6,w[1]);ctx.quadraticCurveTo(w[0],w[1]-1.5,w[0]+6,w[1]);ctx.stroke()}
-    if(w[4]===T.STREAM&&iceOn())continue;
-    if(w[4]===T.STREAM){const fl=(t*1.2+w[2]*.5+w[3]*.5)%1;ctx.fillStyle='rgba(230,250,255,.35)';ctx.fillRect(w[0]-8+fl*16,w[1]-.5+fl*0,2,1)}}
-  {const storm=G.wx&&G.rules.weather?(G.wx.type==='storm'?1.8:G.wx.type==='rain'?1.3:1):1,step=LOWQ?2:1;ctx.lineCap='round';
-    for(let k=0;k<shoreEdges.length;k+=step){const e=shoreEdges[k],p=(t*.28*storm+e[4])%1,d=(1-p)*11*storm,a=Math.sin(p*Math.PI)*.4,x=e[0]+e[2]*(4-d),y=e[1]+e[3]*(2-d*.5),nx=-e[3],ny=e[2],L=7+e[4]*4;
-      ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=1+p*.8;ctx.beginPath();ctx.moveTo(x-nx*L,y-ny*L*.5);ctx.quadraticCurveTo(x+e[2]*2,y+e[3]*1.5,x+nx*L,y+ny*L*.5);ctx.stroke();
-      if(p>.85){ctx.fillStyle=`rgba(255,255,255,${(1-p)*2.5})`;ctx.fillRect(x+e[2]*3-1,y+e[3]*1.5-1,2,1.5)}}ctx.lineCap='butt'}
+  const t=realTime,[x0,y0,x1,y1]=waterView(),far=view.s<.9,vis=w=>w[0]>x0&&w[0]<x1&&w[1]>y0&&w[1]<y1;ctx.lineWidth=1;
+  if(rain&&isRaining()&&waterCells.length&&!far){ctx.strokeStyle='rgba(230,245,255,.35)';ctx.beginPath();for(let k=0;k<26;k++){const w=waterCells[(Math.random()*waterCells.length)|0],ph=(t*2+k)%1,rx=1+ph*5,cx=w[0]+(k%5-2)*4,cy=w[1]+(k%3-1)*2;ctx.moveTo(cx+rx,cy);ctx.ellipse(cx,cy,rx,rx*.45,0,0,7)}ctx.stroke()}
+  if(!far){const B=[[],[],[]],ice=iceOn();ctx.fillStyle='rgba(230,250,255,.35)';
+    for(const w of waterCells){if(!vis(w))continue;const v=Math.sin(t*1.6+w[2]*.7+w[3]*.45)+Math.sin(t*.9-w[2]*.3+w[3]*.8)*.6;if(v>.9)B[Math.min(2,Math.floor((v-.9)/.24))].push(w);
+      if(w[4]===T.STREAM&&!ice){const fl=(t*1.2+w[2]*.5+w[3]*.5)%1;ctx.fillRect(w[0]-8+fl*16,w[1]-.5,2,1)}}
+    for(let b=0;b<3;b++){if(!B[b].length)continue;ctx.strokeStyle=`rgba(220,250,255,${(b+.5)*.24*.35})`;ctx.beginPath();for(const w of B[b]){ctx.moveTo(w[0]-6,w[1]);ctx.quadraticCurveTo(w[0],w[1]-1.5,w[0]+6,w[1])}ctx.stroke()}}
+  {const storm=G.wx&&G.rules.weather?(G.wx.type==='storm'?1.8:G.wx.type==='rain'?1.3:1):1,step=LOWQ||far?(view.s<.5?4:2):1,FB=[[],[],[],[]];ctx.lineCap='round';
+    for(let k=0;k<shoreEdges.length;k+=step){const e=shoreEdges[k];if(!vis(e))continue;const p=(t*.28*storm+e[4])%1,a=Math.sin(p*Math.PI)*.4;FB[Math.min(3,Math.floor(a/.1))].push([e,p])}
+    for(let b=0;b<4;b++){if(!FB[b].length)continue;ctx.strokeStyle=`rgba(255,255,255,${(b+.5)*.1})`;ctx.lineWidth=far?1.6:1.4;ctx.beginPath();
+      for(const[e,p]of FB[b]){const d=(1-p)*11*storm,x=e[0]+e[2]*(4-d),y=e[1]+e[3]*(2-d*.5),nx=-e[3],ny=e[2],L=7+e[4]*4;ctx.moveTo(x-nx*L,y-ny*L*.5);ctx.quadraticCurveTo(x+e[2]*2,y+e[3]*1.5,x+nx*L,y+ny*L*.5)}ctx.stroke()}
+    ctx.lineCap='butt'}
   if(R2()<.03&&waterCells.length){const w=waterCells[(R2()*waterCells.length)|0];if(w[4]===T.WATER)for(let k=0;k<5;k++)particles.push({wx:w[0],wy:w[1],vx:rr2(-12,12),vy:rr2(-30,-12),life:.6,max:.6,c:'#e6faff',r:1.2,grav:70,screen:1})}
   drawWaterGlints();drawReflections();seasonFx();
 }
@@ -1837,6 +1847,9 @@ function sLine(x,y,h,w){const ex=x+SUN.ox*h,ey=y+SUN.oy*h,nx=-(ey-y),ny=ex-x,l=M
 function castShadows(objs){sunState();if(!SUN.on||SUN.alpha<.03)return;
   if(!shadowCv){shadowCv=document.createElement('canvas');sctx=shadowCv.getContext('2d')}
   const SW=Math.ceil(cv.width/2),SH=Math.ceil(cv.height/2);if(shadowCv.width!==SW||shadowCv.height!==SH){shadowCv.width=SW;shadowCv.height=SH}
+  const skey=view.s.toFixed(4)+'|'+view.x.toFixed(1)+'|'+view.y.toFixed(1)+'|'+SW,moving=objs.some(o=>o[1]===7||o[1]===8);
+  if(castShadows._k===skey&&realTime-(castShadows._t||0)<(view.s<.6?.6:.12)&&!(view.s>=.6&&moving)){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=SUN.alpha;ctx.drawImage(shadowCv,0,0,cv.width,cv.height);ctx.restore();return}
+  castShadows._k=skey;castShadows._t=realTime;
   sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,SW,SH);const k=dpr/2;sctx.setTransform(view.s*k,0,0,view.s*k,view.x*k,view.y*k);sctx.fillStyle='#000';
   for(const o of objs){const[wx,wy]=W2(o[3],o[4]),t=o[2];
     switch(o[1]){
@@ -2159,7 +2172,7 @@ function loop(now){
 }
 
 function moveHumans(dh){
-  for(const h of G.humans){if(!h.alive||!h.path.length)continue;const sp2=(h.age<12?2.2:h.age>60?2:3)*(G.type[tileOf(h)]===T.STREAM?.6:1)*(G.wx&&G.rules.weather?1-G.wx.snow*.3-(G.wx.type==='blizzard'?.25:G.wx.type==='storm'?.1:0):1);let bud=sp2*dh;
+  for(const h of G.humans){if(!h.alive||!h.path.length)continue;const sp2=(h.age<12?2.2:h.age>50?Math.max(1.6,3-(h.age-50)*.06):3)*(G.type[tileOf(h)]===T.STREAM?.6:1)*(G.wx&&G.rules.weather?1-G.wx.snow*.3-(G.wx.type==='blizzard'?.25:G.wx.type==='storm'?.1:0):1);let bud=sp2*dh;
     while(bud>0&&h.path.length){const[tx,ty]=h.path[0],gx=tx+.5,gy=ty+.5,dx=gx-h.x,dy=gy-h.y,d=Math.hypot(dx,dy);
       if(Math.abs(dx-dy)>.01)h.face=(dx-dy)>0?1:-1;
       if(d<=bud){h.x=gx;h.y=gy;bud-=d;h.path.shift();if(!isRemote(G)){const ti=Math.floor(gy)*N+Math.floor(gx);G.paths=G.paths||{};G.paths[ti]=Math.min(60,(G.paths[ti]||0)+1)}}else{h.x+=dx/d*bud;h.y+=dy/d*bud;bud=0}}
@@ -2908,7 +2921,8 @@ function renderLow(g){withIsland(g,()=>{ensureWorld();renderTerrain(true)})}
 function worldDepth(g){return g.wo.X+g.wo.Y+g.N}
 function drawWorldBack(lowMode){const list=islands.filter(g=>g.wo&&(lowMode||g!==viewI)).sort((a,b)=>worldDepth(a)-worldDepth(b));
   for(const g of list){if(!g._low){if(!window._lowBusy){window._lowBusy=1;setTimeout(()=>{renderLow(g);window._lowBusy=0},0)}continue}const L=g._low;ctx.drawImage(L.c,L.x,L.y,L.w,L.h)}
-  if(!lowMode&&terrainCv)ctx.drawImage(terrainCv,terrainCv._x,terrainCv._y,terrainCv._w,terrainCv._h)}
+  if(!lowMode&&terrainCv){let src=terrainCv;if(view.s*dpr<.7){const k=Math.max(.25,Math.min(.6,view.s*dpr*1.3));if(!terrainCv._mip||Math.abs(terrainCv._mip._k-k)>.12){const m=document.createElement('canvas');m.width=Math.max(1,Math.round(terrainCv.width*k));m.height=Math.max(1,Math.round(terrainCv.height*k));const mc=m.getContext('2d');mc.imageSmoothingQuality='high';mc.drawImage(terrainCv,0,0,m.width,m.height);m._k=k;terrainCv._mip=m}src=terrainCv._mip}
+    ctx.drawImage(src,terrainCv._x,terrainCv._y,terrainCv._w,terrainCv._h)}}
 let _focusT=0;
 function autoFocus(){if(realTime-_focusT<.4)return;_focusT=realTime;if(view.s<.3)return;
   const r=cv.getBoundingClientRect(),wx=(r.width/2-view.x)/view.s,wy=(r.height*.45-view.y)/view.s,X=(wy/(TH/2)+wx/(TW/2))/2,Y=(wy/(TH/2)-wx/(TW/2))/2;
@@ -3705,7 +3719,7 @@ function drawPaintings(f,P){const n=f.n||1,base=P(0,0,0);ctx.lineWidth=.8;const 
     else{for(let j=0;j<4;j++)ctx.fillRect(x-2+j*1.2,y-1+(j%2),.8,.8)}}}
 
 /* ---------- sunlight glints and moonlight on open water ---------- */
-function drawWaterGlints(){if(!waterCells.length||iceOn()||LOWQ)return;const dl=daylight(),night=dl<.3,t=realTime;if(G.wx&&G.rules.weather&&G.wx.cloud>.8)return;
+function drawWaterGlints(){if(!waterCells.length||iceOn()||LOWQ||view.s<.6)return;const dl=daylight(),night=dl<.3,t=realTime;if(G.wx&&G.rules.weather&&G.wx.cloud>.8)return;
   const step=Math.max(1,Math.floor(waterCells.length/220));ctx.save();ctx.globalCompositeOperation='lighter';
   for(let i=((Math.floor(Math.abs(t)*3)%step)+step)%step;i<waterCells.length;i+=step){const w=waterCells[i];if(!w||w[4]!==T.WATER)continue;const v=Math.sin(t*2.3+w[2]*1.7+w[3]*2.9);if(v<.86)continue;const a=(v-.86)/.14*(night?.35:.6);
     ctx.fillStyle=night?`rgba(190,210,255,${a})`:`rgba(255,250,225,${a})`;const x=w[0]+Math.sin(w[2]*12.9)*6,y=w[1]+Math.cos(w[3]*7.3)*3;ctx.fillRect(x-2.5,y-.4,5,.8);ctx.fillRect(x-.4,y-1.5,.8,3)}
@@ -3802,7 +3816,7 @@ function seasonFx(){if(LOWQ||!G.rules.weather||!G.trees.length)return;const d=do
   if((G.wx?G.wx.snow||0:0)>.2&&hr>=6&&hr<11&&R2()<.6){const x=(R2()*N)|0,y=(R2()*N)|0;if(walk(y*N+x)){const[wx,wy]=W2(x+R2(),y+R2());particles.push({screen:1,txt:'✦',wx,wy,vx:0,vy:0,life:.9,max:.9})}}}
 /* ---------- reflections of trees and huts in the water ---------- */
 let REFL={src:null,t:-9,list:[]};
-function drawReflections(){if(LOWQ||!waterCells.length)return;if(G.wx&&G.rules.weather&&(G.wx.type==='storm'||G.wx.type==='rain'))return;const t=realTime;
+function drawReflections(){if(LOWQ||!waterCells.length||view.s<.9)return;if(G.wx&&G.rules.weather&&(G.wx.type==='storm'||G.wx.type==='rain'))return;const t=realTime;
   if(REFL.src!==waterCells||t-REFL.t>2.5){REFL.src=waterCells;REFL.t=t;REFL.list=[];const hutAt=new Set(G.huts.filter(u=>u.done).map(u=>u.y*N+u.x));
     for(const w of waterCells){const x=w[2],y=w[3];let k=0,c=null;for(const[dx,dy]of[[-1,0],[0,-1],[-1,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0)continue;const i=Y*N+X;if(G.occ[i]===1){k++;c='20,60,40'}else if(hutAt.has(i)){k++;c='70,45,25'}}
       if(k)REFL.list.push([w[0],w[1],x,y,`rgba(${c},${.12+.05*k})`,w[4]])}}
@@ -3818,6 +3832,39 @@ function drawToy(o,wx,wy){for(let k=0;k<o.n;k++){ctx.fillStyle=k%2?'#a3a6a8':'#8
 /* ---------- animals in people's care ---------- */
 function careLine(){const d=G.animals.filter(a=>a.kind==='dog').length,g=G.animals.filter(a=>a.kind==='goat'&&a.tame).length;return d||g?` · ${d?'🐕 '+d+' dog'+(d>1?'s':''):''}${d&&g?' · ':''}${g?'🐐 '+g+' goat'+(g>1?'s':'')+' penned':''}`:''}
 function ownsChips(h){return G.animals.filter(a=>a.kind==='dog'&&a.owner===h.id).map(()=>'<span class="chip">🐕 their dog</span>').join('')}
+
+/* =====================================================================================
+   ELDERS — the old teach anyone who will listen, and are honoured; their passing is felt
+   ===================================================================================== */
+const isElder=h=>h.alive&&h.age>=50;
+function elderDay(){const L=living().filter(h=>!h.away);const E=L.filter(isElder);if(!E.length)return;
+  for(const e of E){if(!e.knows.language||R()>.4)continue;const pupil=L.filter(o=>o!==e&&o.age>=6&&o.age<35&&dist(o,e)<8).sort(()=>R()-.5)[0];if(!pupil)continue;
+    const ks=Object.keys(e.knows).filter(k=>!pupil.knows[k]&&KNOW[k]);if(ks.length&&R()<.5){const k=pick(ks);partLearn(pupil,k,e,.8,false);if(pupil.knows[k]){addMem(pupil,`Old ${e.name} showed me ${KNOW[k].name.toLowerCase()}.`);if(R()<.3)log(`👵 Old ${e.name} taught ${pupil.name} ${KNOW[k].name.toLowerCase()}.`,'',false)}}
+    else if(e.mem.length&&R()<.5){const m=pick(e.mem.slice(0,20));addMem(pupil,`${e.name} told me of the old days: “${m.text.slice(0,70)}”`)}
+    addThought(pupil,'elder'+e.id,`Listened to old ${e.name}`,3,2);addThought(e,'heard','The young still listen to me',4,2);pupil.rel[e.id]=Math.min(100,(pupil.rel[e.id]||0)+2)}
+  for(const o of L)if(!isElder(o)&&E.some(e=>dist(e,o)<10))addThought(o,'elders','Our elders are with us',2,1.2)}
+function elderDeath(h){if(h.age<50)return;const L=living();if(!L.length)return;const lost=Object.keys(h.knows).filter(k=>!L.some(o=>o.knows[k]));
+  for(const o of L){addThought(o,'lostelder'+h.id,`Old ${h.name} is gone`,-5,6);if(R()<.6)addMem(o,`Old ${h.name} has died. Who will remember the old ways now?`)}
+  log(`🕯 The oldest voice on ${placeName('island')||G.name} is quiet. ${h.name} lived ${Math.floor(h.age)} years${lost.length?`, and took the knowledge of ${lost.slice(0,3).map(k=>KNOW[k]?KNOW[k].name.toLowerCase():k).join(', ')} with them`:''}.`,'',true)}
+
+/* =====================================================================================
+   LONELY ISLANDS — when only close kin are left, people from a known island may come
+   ===================================================================================== */
+function canPair(L){const A=L.filter(h=>h.age>=15&&h.age<45);return A.some(a=>A.some(b=>a.sex!==b.sex&&!isKin(a,b)))}
+function lonelyDay(){if(isRemote(G)||isWild(G))return;const L=living();if(!L.length||L.length>5||canPair(L)||R()>.012)return;
+  const K=G.known||{},from=islands.filter(o=>o!==G&&!isRemote(o)&&!isWild(o)&&(K[o.id]||(o.known&&o.known[G.id]))&&o.humans.filter(x=>x.alive&&!x.away).length>=6)[0];if(!from)return;
+  const need=L.some(h=>h.sex==='M'&&h.age>=15)?'F':L.some(h=>h.sex==='F'&&h.age>=15)?'M':null;
+  const cand=from.humans.filter(x=>x.alive&&!x.away&&!x.partner&&x.age>=16&&x.age<32&&(!need||x.sex===need)&&!(x.children||[]).some(c=>{const k=from.humans.find(y=>y.id===c);return k&&k.alive&&k.age<14})).sort((a,b)=>b.tr.curiosity-a.tr.curiosity)[0];if(!cand)return;
+  const me=G;log(`⛵ ${cand.name} of ${from.name} heard that ${me.name} had grown quiet, and set out to join them.`,'gold',true);withIsland(from,()=>migrate(cand,from,me));
+  milestone('newblood_'+from.id,`A newcomer from ${from.name} joined ${me.name}`)}
+/* ---------- weather visuals: morning mist in autumn, rainbows after rain ---------- */
+let RAINBOW={was:false,t:-99};
+function drawMistAndRainbow(Wd,Hd){if(!G.rules.weather||!G.wx)return;const hr=hourOf()+frac,raining=isRaining();
+  if(RAINBOW.was&&!raining&&daylight()>.5&&G.wx.cloud<.85)RAINBOW.t=realTime;RAINBOW.was=raining;
+  const ra=realTime-RAINBOW.t;if(ra>=0&&ra<30&&!LOWQ){const a=Math.sin(Math.min(1,ra/30)*Math.PI)*.22,cx=Wd*.68,cy=Hd*.72,R0=Math.min(Wd,Hd)*.62;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=Math.max(4,R0*.018);
+    ['255,60,60','255,150,40','255,230,70','90,220,110','70,150,255','150,90,230'].forEach((c,i)=>{ctx.strokeStyle=`rgba(${c},${a})`;ctx.beginPath();ctx.arc(cx,cy,R0-i*ctx.lineWidth,Math.PI*1.08,Math.PI*1.92);ctx.stroke()});ctx.restore()}
+  if(seasonOf()===2&&hr>=4.5&&hr<9.5&&G.wx.type!=='fog'&&!LOWQ){const a=Math.sin((hr-4.5)/5*Math.PI)*.22;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+    for(let k=0;k<4;k++){const y=Hd*(.3+.17*k),x=((realTime*5*(k%2?1:-1)+k*300)%(Wd+600)+Wd+600)%(Wd+600)-300,r=Wd*.45,g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,`rgba(232,238,240,${a})`);g.addColorStop(1,'rgba(232,238,240,0)');ctx.save();ctx.translate(x,y);ctx.scale(1,.28);ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore()}ctx.restore()}}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
