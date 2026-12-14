@@ -30,11 +30,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;min-height:
 canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 canvas#view.place{cursor:crosshair}
 .glass{background:rgba(8,30,34,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px}
-#topLeft{position:absolute;left:14px;top:14px;padding:9px 14px;pointer-events:none;max-width:300px}
+#mapCol{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}#mapCol>#viewWrap{flex:1}
+#topLeft{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:9px 14px}
+#writeFab{position:absolute;right:14px;bottom:14px;z-index:4;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;color:#d8fff1;cursor:pointer;border:1px solid rgba(110,231,183,.35);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#writeFab:hover{filter:brightness(1.2)}#writeClose{padding:7px 10px}
 #topLeft .lbl{font-weight:800;font-size:13px;color:#cfeee4}
-#wName{font-size:18px;font-weight:800;margin-top:1px}
-#clock{color:var(--dim);font-size:12px;font-weight:600;margin-top:2px}
-#eco{font-size:11.5px;color:#cfe7df;margin-top:4px;display:flex;gap:9px;flex-wrap:wrap}#eco span.low{color:#fca5a5}
+#wName{font-size:17px;font-weight:800}
+#clock{color:var(--dim);font-size:12.5px;font-weight:600}
+#eco{font-size:12px;color:#cfe7df;display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}#eco span.low{color:#fca5a5}
 #weatherTag{display:inline-block;margin-left:6px}
 #minimapWrap{position:absolute;right:14px;top:14px;padding:6px}
 #minimap{display:block;width:150px;height:150px;border-radius:9px;cursor:pointer;image-rendering:pixelated}
@@ -45,7 +48,7 @@ canvas#view.place{cursor:crosshair}
 @keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 #placeHint{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);padding:8px 14px;font-weight:700;color:var(--cyan)}
 .hidden{display:none!important}
-#inspector{position:absolute;left:14px;bottom:92px;width:330px;max-height:calc(100% - 200px);overflow:auto;padding:12px 14px}
+#inspector{position:absolute;left:14px;bottom:14px;width:330px;max-height:calc(100% - 200px);overflow:auto;padding:12px 14px}
 #inspector h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
 #inspector .sub{color:var(--dim);font-size:12px}
 #inspector .x{margin-left:auto;background:none;border:0;color:var(--dim);cursor:pointer;font-size:16px}
@@ -232,16 +235,16 @@ canvas#view{touch-action:none}
  .brand{padding:5px 10px 5px 6px}.brand .ic{width:30px;height:30px}.brand b{font-size:15px}.brand small{font-size:9px}
  .stats{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  .stat .k{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
- #toasts{top:auto;bottom:140px;width:92%}.toast{font-size:13px;padding:7px 12px}
+ #toasts{left:50%;top:10px;bottom:auto;width:92%}.toast{font-size:13px;padding:7px 12px}
  #eco{font-size:11px;gap:7px}
  .stat{min-width:0;padding:6px 8px}.stat .v{font-size:16px}.stat .k{font-size:8.5px;letter-spacing:.06em}
  main{grid-template-columns:1fr;display:flex;flex-direction:column}
- #viewWrap{height:68vh;min-height:420px;flex:none}
+ #viewWrap{height:70vh;min-height:420px;flex:none}#mapCol{gap:6px}
  aside#panel{min-height:60vh}
  #tabs button{flex:0 0 auto;padding:10px 11px}
  #minimapWrap{display:none}
- #topLeft{left:8px;top:8px;padding:6px 10px}#topLeft .lbl{display:none}#wName{font-size:14px}#clock{font-size:11px}
- #inspector{left:8px;right:8px;width:auto;bottom:124px;max-height:50%}
+ #topLeft{padding:7px 10px;gap:3px 10px}#wName{font-size:15px}#clock{font-size:11.5px}#eco{margin-left:0;width:100%;font-size:11.5px;gap:8px}#writeFab{right:10px;bottom:10px;padding:9px 14px}
+ #inspector{left:8px;right:8px;width:auto;bottom:62px;max-height:55%}
  #writeBar{left:8px;right:8px;bottom:8px;padding:7px;gap:6px}
  #writeRow{flex-wrap:wrap;gap:6px}#writeRow .tag,#charCount{display:none}
  #writeTarget{max-width:none;flex:1 1 auto}#writeText{flex:1 1 100%;order:3;font-size:16px}#writeBtn{order:2}
@@ -253,6 +256,7 @@ canvas#view{touch-action:none}
 @media (max-width:1200px){main{grid-template-columns:minmax(0,1fr) 340px}.stat{min-width:92px}h1{font-size:20px}}
 #worldSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#worldSeg button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;text-align:left;cursor:pointer}
 #worldSeg button.on{border-color:#34d399;background:rgba(52,211,153,.14)}#worldSeg i{font-style:normal;font-size:18px}#worldSeg b{font-size:13.5px}
+.kn.click{cursor:pointer}.kn.click:hover{filter:brightness(1.15)}.hrec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.03)}.hrec h5{margin:0 0 4px;font-size:14px}.hrec .q{font-style:italic;color:#dff3ec;margin:6px 0}.hrec .m{font-size:12px;color:var(--dim);margin:2px 0}
 </style>
 </head>
 <body>
@@ -272,14 +276,16 @@ canvas#view{touch-action:none}
 </header>
 <div class="isles" id="islandBar"></div>
 <main>
+  <div id="mapCol">
+  <div id="topLeft" class="glass"><div id="wName">New world</div><div id="clock">—</div><div id="eco"></div></div>
   <section id="viewWrap">
     <canvas id="view"></canvas>
-    <div id="topLeft" class="glass"><div class="lbl">Island preview</div><div id="wName">New world</div><div id="clock">—</div><div id="eco"></div></div>
+    <button id="writeFab" class="glass" title="Write to your people">✎ <span>Write</span></button>
     <div id="minimapWrap" class="glass"><canvas id="minimap" width="74" height="74"></canvas><div id="miniLbl">FROM ABOVE</div></div>
     <div id="toasts"></div>
     <div id="placeHint" class="glass hidden">Click the island where the stone should rise · <kbd>Esc</kbd> to cancel</div>
     <div id="inspector" class="glass hidden"></div>
-    <div id="writeBar" class="glass">
+    <div id="writeBar" class="glass hidden">
       <div id="writeRow">
         <span class="tag">✎ WRITE · TEXT ONLY</span>
         <select id="writeTarget"></select>
@@ -287,11 +293,13 @@ canvas#view{touch-action:none}
         <span id="charCount">0/140</span>
         <button class="btn primary" id="writeBtn">Write</button>
         <button class="btn" id="createBtn" title="Creation tools: place people, trees, animals">✦ Create</button>
+        <button class="btn" id="writeClose" title="Close">✕</button>
       </div>
       <div id="quick"></div>
       <div id="palette" class="hidden"></div>
     </div>
   </section>
+  </div>
   <aside id="panel">
     <nav id="tabs">
       <button data-tab="world" class="on">World</button>
@@ -389,6 +397,7 @@ canvas#view{touch-action:none}
   <div class="sec">WORLD RULES</div><div class="rules" id="niRules"></div>
   <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" id="niCancel">Cancel</button><button class="btn primary" id="niCreate">Create island</button></div>
 </div></div>
+<div id="histBox" class="hidden" style="position:fixed;inset:0;z-index:9000;background:rgba(2,10,14,.75);overflow:auto;padding:16px"><div style="max-width:560px;margin:20px auto;background:#0d2329;border:1px solid #2b5a5f;border-radius:18px;padding:16px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><b style="font-size:18px" id="histTitle">📜 History</b><button class="btn small" id="histClose">Done</button></div><div id="histBody"></div></div></div>
 <div id="settingsBox" class="hidden" style="position:fixed;inset:0;z-index:9000;background:rgba(2,10,14,.75);overflow:auto;padding:16px">
   <div style="max-width:460px;margin:20px auto;background:#0d2329;border:1px solid #2b5a5f;border-radius:18px;padding:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:18px">⚙ Settings</b><button class="btn small" id="closeSettings">Done</button></div>
@@ -399,7 +408,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v12 world+actions</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v13 history+looks</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -421,7 +430,8 @@ canvas#view{touch-action:none}
   <section class="step">
     <div class="stepT"><span class="num">2</span>Your islands<span class="cnt"><span id="iCount">1</span> of 6</span></div>
     <div id="iRows"></div>
-    <button class="addIsle" id="iPlus">＋ Add another island</button>
+    <button class="addIsle" id="iPlus">＋ Add an island with its own people, run by an AI god</button>
+    <div class="hint" style="margin:6px 2px 0">Want an AI god next to you? Add an island here: it gets its own humans and an AI overseer. The wild lands in step 3 have no people at all.</div>
   </section>
 
   <section class="step" id="worldStep">
@@ -502,8 +512,8 @@ const GLYPHS={
 };
 const KNOW={
   freshwater:{name:'Fresh water',icon:'💧',req:[],desc:'Running river water quenches thirst; the big water burns. Found by tasting, then remembered and shared.'},
-  foraging:{name:'Foraging',icon:'🫐',req:[],desc:'Knowing which plants give food and where they grow, instead of finding fruit only by chance.'},
-  language:{name:'Language',icon:'💬',req:[],desc:'Words instead of grunts. Makes teaching and sharing far faster.'},
+  foraging:{name:'Foraging',icon:'🫐',req:[],ins:'These red berries are sweet and nothing bad happened. I will remember which bushes give them.',desc:'Knowing which plants give food and where they grow, instead of finding fruit only by chance.'},
+  language:{name:'Language',icon:'💬',req:[],ins:'Each time I make this sound, they look at the fire. The sound MEANS fire.',desc:'Words instead of grunts. Makes teaching and sharing far faster.'},
   tools:{name:'Stone tools',icon:'🪨',req:[],desc:'Sharp stones, struck from rock. Needed for shelter and fishing.'},
   fire:{name:'Fire',icon:'🔥',req:[],desc:'Campfires for warmth, light and gathering at night.'},
   shelter:{name:'Shelter',icon:'🛖',req:['tools'],desc:'Huts that keep out winter nights.'},
@@ -767,7 +777,21 @@ function addAware(h,v){h.awareness=clamp(h.awareness+v*(v>0?(1-h.awareness/108):
 function addFaith(h,v){h.faith=clamp(h.faith+(v>0?v*(1-h.faith/115):v),0,100)}
 function addMem(h,text){h.mem.unshift({t:G.tick,text});if(h.mem.length>40)h.mem.pop()}
 function addQ(h,q){if(!h.questions.includes(q)){h.questions.unshift(q);if(h.questions.length>6)h.questions.pop()}}
-function think(h,t){h.thought=t}
+function think(h,t){h.thought=t;if(h._discId){const r=(G.discHist||[]).find(x=>x.id===h._discId);if(r&&!r.insight&&G.tick-r.t<=1)r.insight=t;h._discId=0}}
+const ACT_PAST={experiment:'trying things with what lay around',chop:'cutting down a tree',sticks:'gathering sticks',quarry:'breaking stone',dig:'digging into the ground',hunt:'hunting',fish:'fishing at the shore',boatfish:'fishing from a boat',
+  fiber:'gathering plant fibre',weave:'weaving',farm:'tending a garden',replant:'planting a tree',build:'building a home',construct:'building with the others',idea:'imagining something new',smelt:'melting rock in the fire',stargaze:'lying on their back watching the stars',
+  ponder:'sitting and thinking',talk:'talking with someone',teach:'teaching a child',study:'studying the glowing stone',write:'scratching marks in the sand',explore:'exploring',climb:'climbing the high ground',stream:'following the stream',drink:'drinking at the stream',eat:'eating',sleep:'sleeping',pray:'praying',harvest:'gathering food for winter'};
+function recordDiscovery(h,key,re,how){G.discHist=G.discHist||[];const t=tileOf(h),ty=G.type[t];
+  const place=(ty===T.SAND?'on the sand by the sea':ty===T.FOREST?'among the trees':ty===T.HILL||ty===T.ROCK?'up on the rocky high ground':ty===T.STREAM?'in the stream':isShore(t)?'at the water\'s edge':'in the open grass')+(G.huts.some(u=>Math.hypot(u.x-h.x,u.y-h.y)<3)?', near home':'');
+  const rec={id:(G.discHist.length+1)*1000+Math.floor(R()*999),key,by:h.name,hid:h.id,t:G.tick,island:G.name,kind:G.kind||'home',age:Math.floor(h.age),re,how:how==='discovered'?'':how,
+    act:h.task?h.task.kind:(h._act||''),place,season:SEASONS[effSeason()],weather:typeof weatherWords==='function'?weatherWords():'',hour:hourOf(),
+    around:(typeof seeList==='function'?seeList(h):[]).filter(x=>!/^far across/.test(x)).slice(0,4),knew:Object.keys(h.knows).filter(k=>k!==key&&KNOW[k]).map(k=>KNOW[k].name),mem:h.mem.slice(0,3).map(m=>m.text),insight:'',story:''};
+  G.discHist.push(rec);h._discId=rec.id;const prior=h.thought;queueMicrotask(()=>{if(!rec.insight)rec.insight=KNOW[key].ins||(prior&&prior!=='…'&&key==='freshwater'?prior:'');h._discId=0});
+  if(mindActive()&&h.age>=5){const g=G,lang=h.knows.language;
+    MIND.q.push({g,hid:h.id,kind:'story',t:G.tick,tries:0,
+      sys:`You are ${h.name}, a curious early human on an island. A moment ago you discovered something for the very first time, and nobody taught you. Tell how it happened in the first person, in 2 to 4 short sentences: what you were doing, what you noticed, what you tried, and what you felt. Use only ideas you could know.${lang?'':' You have no words yet, so describe it as raw senses and feelings, not explanations.'} Reply JSON only: {"story":"..."}`,
+      user:`What you discovered: ${KNOW[key].name} (${KNOW[key].desc})\nWhat you were doing: ${ACT_PAST[rec.act]||'nothing special'}, ${place}.\nTime: ${rec.season}, ${rec.hour}:00, ${rec.weather}.\nAround you: ${rec.around.join('; ')||'nothing special'}.\nWhat you already knew: ${rec.knew.join(', ')||'nothing'}.\nRecent memories: ${rec.mem.join(' / ')||'none'}.\nThe thought you had: ${h.thought}`,
+      apply:(h2,j)=>{if(j&&j.story){const r=(G.discHist||[]).find(x=>x.id===rec.id);if(r)r.story=String(j.story).slice(0,600)}}});mindPump()}}
 function say(h,text,secs=4,delay=0){h.bubble={text,start:realTime+delay,end:realTime+delay+secs}}
 function emote(h,e,secs=2.5){h.emote={e,end:realTime+secs}}
 function toast(text,gold){const el=document.createElement('div');el.className='toast'+(gold?' gold':'');el.textContent=text;$('#toasts').appendChild(el);
@@ -1088,7 +1112,7 @@ function taskWork(h,hr){
 
 /* ---------------- results of choices ---------------- */
 function finishTask(h){
-  const tk=h.task,d=tk.data,k=tk.kind;h.task=null;const cu=h.tr.curiosity,t=tileOf(h),tx=t%N,ty=(t/N)|0;
+  const tk=h.task,d=tk.data,k=tk.kind;h.task=null;h._act=k;const cu=h.tr.curiosity,t=tileOf(h),tx=t%N,ty=(t/N)|0;
   switch(k){
     case 'eat':{const b=G.bushes.find(b=>b.y*N+b.x===d.i);if(b&&b.fruit>0){if(!h.knows.foraging&&R()<.3)learn(h,'foraging','discovered');b.fruit--;h.hunger=Math.max(0,h.hunger-38);emote(h,'♥',1.5);
       for(let n=0;n<3;n++)spawnP(b.x+.5,b.y+.5,4,{vx:rr(-8,8),vy:rr(-20,-8),life:.6,c:'#e33',r:1.4})}else think(h,'Someone already took the fruit.');break}
@@ -1100,8 +1124,8 @@ function finishTask(h){
       if(fresh>8&&R()<.3)addMem(h,'I walked somewhere new.');
       if(h.knows.tools&&G.animals.some(a=>Math.hypot(a.x-h.x,a.y-h.y)<4)&&tryLearn(h,'hunting',.08))think(h,'A sharpened stick, thrown hard… I could catch a deer!');break}
     case 'experiment':{const w=d.what;
-      if(w==='rock'){spark(h);if(h.knows.tools&&tryLearn(h,'masonry',.05))think(h,'Stones fit together like a wall…');else if(tryLearn(h,'tools',.13))think(h,'If I hit it just right, the edge is SHARP!');else if(tryLearn(h,'counting',.07))think(h,'One stone, two stones… three. They have a “how many”.');else think(h,'Nothing yet. Again.')}
-      if(w==='wood'){spark(h);if(h.knows.counting&&h.knows.tools&&tryLearn(h,'wheel',.05))think(h,'A round log rolls the load for us. What if it turned on a stick?');else if(tryLearn(h,'fire',h.knows.tools?.1:.045))think(h,'Heat… smoke… it\'s ALIVE and it\'s warm!');else if(tryLearn(h,'shelter',effSeason()===3?.2:.08))think(h,'If I lean branches together and cover them… a wall against the wind!');else think(h,'My hands are hot but nothing happens.')}
+      if(w==='rock'){spark(h);if(h.knows.tools&&tryLearn(h,'masonry',.05))think(h,'Stones fit together like a wall…');else if(tryLearn(h,'tools',.13))think(h,'If I hit it just right, the edge is SHARP!');else if(!h.knows.fire&&G.trees.length&&tryLearn(h,'fire',.035))think(h,'Two stones struck hard spat a spark into the dry grass… it smokes… it BURNS!');else if(tryLearn(h,'counting',.07))think(h,'One stone, two stones… three. They have a “how many”.');else think(h,'Nothing yet. Again.')}
+      if(w==='wood'){spark(h);if(h.knows.counting&&h.knows.tools&&tryLearn(h,'wheel',.05))think(h,'A round log rolls the load for us. What if it turned on a stick?');else if(G.kind==='volcanic'&&tryLearn(h,'fire',.12))think(h,'The black rock here is hot inside. A stick pushed into the crack came out burning!');else if(tryLearn(h,'fire',h.knows.tools?.1:.045))think(h,'I rubbed the sticks until my hands burned… heat… smoke… it\'s ALIVE and it\'s warm!');else if(!h.knows.tools&&tryLearn(h,'tools',.05))think(h,'The branch snapped and left a sharp point. It cuts!');else if(tryLearn(h,'shelter',effSeason()===3?.2:.08))think(h,'If I lean branches together and cover them… a wall against the wind!');else think(h,'My hands are hot but nothing happens.')}
       if(w==='craft'){const S=G.stock;
         if(S.clay>0&&h.knows.fire&&tryLearn(h,'pottery',.12))think(h,'Clay, baked in the fire, becomes hard as stone!');
         else if(S.ore>0&&G.structs.some(s=>s.done&&(s.purpose==='kiln'||s.purpose==='furnace'))&&tryLearn(h,'metallurgy',.12))think(h,'The streaked rock melted in the kiln… and came out as shining metal!');
@@ -1113,7 +1137,7 @@ function finishTask(h){
         else if(h.knows.masonry&&h.knows.mathematics&&tryLearn(h,'architecture',.06))think(h,'An arch carries the weight to the ground. We could build anything!');
         else think(h,'Not yet. But I am close to something.')}
       if(w==='plant'){G.stock.fiber+=1;if(tryLearn(h,'weaving',.07))think(h,'Twisted fibres make a cord stronger than any vine!');else if(tryLearn(h,'medicine',.09))think(h,'Boiled, these leaves take the pain away.');else if(tryLearn(h,'farming',.08))think(h,'Seeds… if I bury them, will a bush grow?');else think(h,'Bitter. Don\'t eat that one.')}
-      if(w==='water'){splash(h.x,h.y);if(h.knows.tools&&h.knows.weaving&&tryLearn(h,'boats',.07))think(h,'Wood floats. Lashed together, it could carry me!');else if(h.knows.boats&&h.knows.astronomy&&tryLearn(h,'sailing',.05))think(h,'Cloth catches the wind… and the stars could tell us the way!');else if(tryLearn(h,'fishing',.12))think(h,'With a sharp stick I can catch the swimmers!');else{addAware(h,.3);think(h,'The water tastes of salt. The river water doesn\'t. Why?')}}
+      if(w==='water'){splash(h.x,h.y);if(h.knows.tools&&h.knows.weaving&&tryLearn(h,'boats',.07))think(h,'Wood floats. Lashed together, it could carry me!');else if(G.type[tileOf(h)]!==T.SAND&&h.knows.tools&&tryLearn(h,'boats',.04))think(h,'I sat on a fallen log in the stream and it carried me along! A bigger log could carry more.');else if(h.knows.boats&&h.knows.astronomy&&tryLearn(h,'sailing',.05))think(h,'Cloth catches the wind… and the stars could tell us the way!');else if(tryLearn(h,'fishing',.12))think(h,'With a sharp stick I can catch the swimmers!');else{addAware(h,.3);think(h,'The water tastes of salt. The river water doesn\'t. Why?')}}
       h.mood=Math.min(100,h.mood+2);break}
     case 'climb':{
       if(!h.climbed){h.climbed=true;addAware(h,5);addMem(h,'I climbed to the top of the world.');addQ(h,'Why does the land just… end?');
@@ -1190,7 +1214,7 @@ function tryLearn(h,key,ch){
   if(R()<ch*tierMult*(G.lost&&G.lost[key]?2:1)*(.55+h.tr.curiosity*.6)*(1+h.awareness/160)){learn(h,key,'discovered');return true}return false}
 function learn(h,key,how){
   if(h.knows[key])return;h.knows[key]=true;addMem(h,how==='discovered'?`I discovered ${KNOW[key].name.toLowerCase()}!`:`I learned ${KNOW[key].name.toLowerCase()} (${how}).`);
-  if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);
+  if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};recordDiscovery(h,key,!!re,how);log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);
     if(key==='language')for(const o of living())if(o!==h&&dist(o,h)<4)learn(o,'language','invented together')}
   if(key==='writing'&&!G.milestones.writing)milestone('writing',`${h.name} can write. They may answer you now.`);
 }
@@ -1437,11 +1461,13 @@ function buildHeights(g){
   // gentle organic undulation on land so slopes are never perfectly regular
   for(let cy=0;cy<=N;cy++)for(let cx=0;cx<=N;cx++){const c=cy*H1+cx;if(C[c]>.4)C[c]+=(vnoise(cx*.45,cy*.45,g.seed+311)-.5)*.5}
   g._hc=C;
-  const Lc=new Float32Array(H1*H1),lx=-.66,ly=-.22,lz=.71,k=ZH/22.6;
+  const Sl=new Float32Array(H1*H1),Lc=new Float32Array(H1*H1),lx=-.66,ly=-.22,lz=.71,k=ZH/22.6;
   for(let cy=0;cy<=N;cy++)for(let cx=0;cx<=N;cx++){const h=(X,Y)=>Math.max(0,C[clamp(Y,0,N)*H1+clamp(X,0,N)]);
     const dx=(h(cx+1,cy)-h(cx-1,cy))/2*k,dy=(h(cx,cy+1)-h(cx,cy-1))/2*k,len=Math.hypot(dx,dy,1);
-    Lc[cy*H1+cx]=(-dx*lx-dy*ly+lz)/len}
-  g._lc=Lc;
+    Lc[cy*H1+cx]=(-dx*lx-dy*ly+lz)/len;Sl[cy*H1+cx]=Math.hypot(dx,dy)}
+  for(let cy=0;cy<=N;cy++)for(let cx=0;cx<=N;cx++){let sm=0,n=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=cx+dx,Y=cy+dy;if(X<0||Y<0||X>N||Y>N)continue;sm+=Math.max(0,C[Y*H1+X]);n++}
+    const c=cy*H1+cx;Lc[c]*=clamp(1-(sm/n-Math.max(0,C[c]))*.2,.66,1.05)}
+  g._lc=Lc;g._sl=Sl;
 }
 function hcAt(x,y){const C=G._hc;if(!C)return G.lvl[clamp(Math.floor(y),0,N-1)*N+clamp(Math.floor(x),0,N-1)];
   x=clamp(x,0,N-.0001);y=clamp(y,0,N-.0001);const X=x|0,Y=y|0,u=x-X,v=y-Y,c=Y*H1+X;
@@ -1455,7 +1481,7 @@ function renderTerrain(low){
   const CV=low?(G._lowC||(G._lowC=document.createElement('canvas'))):(terrainCv||(terrainCv=document.createElement('canvas')));
   const W=Math.ceil(TWW*S),Hh=Math.ceil(THH*S);CV.width=W;CV.height=Hh;
   if(!low){ox=WP[0];oy=WP[1];terrainCv._w=TWW;terrainCv._h=THH;terrainCv._x=WP[0]-cox;terrainCv._y=WP[1]-coy}
-  buildHeights(G);const C=G._hc,Lc=G._lc;
+  buildHeights(G);const C=G._hc,Lc=G._lc,SL=G._sl;
   // per-tile colour, stream mask
   const cr=new Float32Array(N*N),cg=new Float32Array(N*N),cb=new Float32Array(N*N),sm=new Float32Array(N*N);
   for(let i=0;i<N*N;i++){const[c,f]=topColor(i,season);cr[i]=c[0]*f;cg[i]=c[1]*f;cb[i]=c[2]*f;sm[i]=G.type[i]===T.STREAM?1:0}
@@ -1466,10 +1492,11 @@ function renderTerrain(low){
     return A[i]*(1-u)*(1-v)+A[i2]*u*(1-v)+A[i3]*(1-u)*v+A[i4]*u*v};
   const shade=(wx,wy,px,py)=>{
     const X=Math.min(N-1,wx|0),Y=Math.min(N-1,wy|0),u=wx-X,v=wy-Y,c=Y*H1+X,a=(1-u)*(1-v),b=u*(1-v),e=(1-u)*v,f=u*v;
-    const h=C[c]*a+C[c+1]*b+C[c+H1]*e+C[c+H1+1]*f,L=Lc[c]*a+Lc[c+1]*b+Lc[c+H1]*e+Lc[c+H1+1]*f;
+    const h=C[c]*a+C[c+1]*b+C[c+H1]*e+C[c+H1+1]*f,L=Lc[c]*a+Lc[c+1]*b+Lc[c+H1]*e+Lc[c+H1+1]*f,slp=SL[c]*a+SL[c+1]*b+SL[c+H1]*e+SL[c+H1+1]*f;
     const wi=((Math.min(WG-1,(wy*4)|0))*WG+Math.min(WG-1,(wx*4)|0))*2,sx=wx-.5+wig[wi],sy=wy-.5+wig[wi+1];
-    const gr=1+(((px*7919+py*104729)^(px*31))%97/97-.5)*.05;let r,g,bl,al=255;
+    const hq=((px>>1)*73856093^(py>>1)*19349663)>>>0,gr=1+((hq%997)/997-.5)*.075+(((px*7919+py*104729)^(px*31))%97/97-.5)*.035;let r,g,bl,al=255;
     if(h<0){const dep=-h,k=clamp(dep/2.4,0,1);r=lerp(shal[0],deepC[0],k);g=lerp(shal[1],deepC[1],k);bl=lerp(shal[2],deepC[2],k);
+      if(dep<.9){const ck=Math.sin(wx*7+wig[wi]*9)*Math.sin(wy*7+wig[wi+1]*9);if(ck>.35){const m=(ck-.35)*.22*(1-dep/.9);r=lerp(r,230,m);g=lerp(g,250,m);bl=lerp(bl,250,m)}}
       if(dep<.07){const m=(.07-dep)/.07*.55;r=lerp(r,235,m);g=lerp(g,248,m);bl=lerp(bl,250,m)}
       if(dep>2.2)al=255*clamp(1-(dep-2.2)/1.3,0,1)}
     else{const m=bil(sm,sx,sy);
@@ -1480,7 +1507,8 @@ function renderTerrain(low){
         if(m>.32){const k=(m-.32)/.18*.35;r=lerp(r,sand[0]*.8,k);g=lerp(g,sand[1]*.8,k);bl=lerp(bl,sand[2]*.8,k)}
         if(h<.12){const k=(.12-h)/.12;r=lerp(r,sand[0],k);g=lerp(g,sand[1],k);bl=lerp(bl,sand[2],k);if(h<.05){r*=.86;g*=.84;bl*=.8}}
         if(SNOW>0){const n=wig[wi]*1.6+wig[wi+1],cov=clamp((SNOW*(1+h*.06)-.08+n*.35-(L-.75)*.5)*2.2,0,1);if(cov>0){r=lerp(r,244,cov);g=lerp(g,248,cov);bl=lerp(bl,252,cov);if(L<.7){bl+=6*cov}}}
-        const lt=(.6+L*.58)*gr;r*=lt;g*=lt;bl*=lt}}
+        if(slp>.5&&SNOW<.5){const k=clamp((slp-.5)*1.4,0,.7);r=lerp(r,132,k);g=lerp(g,118,k);bl=lerp(bl,100,k)}
+        const lt=(.6+L*.58)*gr;r*=lt;g*=lt;bl*=lt;const lum=r*.3+g*.59+bl*.11;r=lum+(r-lum)*1.14;g=lum+(g-lum)*1.14;bl=lum+(bl-lum)*1.14}}
     const o=(py*W+px)*4;d[o]=r>255?255:r;d[o+1]=g>255?255:g;d[o+2]=bl>255?255:bl;d[o+3]=al};
   const P=(cx,cy)=>{const h=Math.max(0,C[cy*H1+cx]);return[(cox+(cx-cy)*TW/2)*S,(coy+(cx+cy)*TH/2-h*ZH)*S,cx,cy]};
   const tri=(A,B,Cc)=>{const minX=Math.max(0,Math.floor(Math.min(A[0],B[0],Cc[0]))),maxX=Math.min(W-1,Math.ceil(Math.max(A[0],B[0],Cc[0]))),minY=Math.max(0,Math.floor(Math.min(A[1],B[1],Cc[1]))),maxY=Math.min(Hh-1,Math.ceil(Math.max(A[1],B[1],Cc[1])));
@@ -1539,7 +1567,7 @@ function screenToTile(mx,my){
    ===================================================================================== */
 const cv=$('#view'),ctx=cv.getContext('2d');let dpr=1;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=r.width*dpr|0;cv.height=r.height*dpr|0}
-function fitView(){const r=cv.getBoundingClientRect(),wb=($('#writeBar').offsetHeight||70)+24;const s=Math.min(r.width/terrainCv._w,(r.height-wb)/terrainCv._h)*1.04;
+function fitView(){const r=cv.getBoundingClientRect(),wb=($('#writeBar').classList.contains('hidden')?0:$('#writeBar').offsetHeight)+24;const s=Math.min(r.width/terrainCv._w,(r.height-wb)/terrainCv._h)*1.04;
   view.s=s;view.x=(r.width-terrainCv._w*s)/2-(terrainCv._x||0)*s;view.y=(r.height-wb-terrainCv._h*s)/2+6-(terrainCv._y||0)*s}
 
 function spawnP(x,y,z,o){if(G!==viewI)return;particles.push(Object.assign({x,y,z,vx:0,vy:0,life:1,max:o.life||1,c:'#fff',r:1.5},o,{life:o.life||1}))}
@@ -1590,6 +1618,7 @@ function draw(dt){
   ctx.save();ctx.translate(terrainCv._x||0,terrainCv._y||0);drawBirds(dt,dl);drawClouds(dt,rain);ctx.restore();
   // screen space: weather, night, lights, labels
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  gradeFrame(Wd,Hd);
   drawWorldLabels();
   if(isRaining()||isSnowing())drawRain(Wd,Hd,dt,isSnowing());
   drawFog(Wd,Hd);
@@ -1678,6 +1707,8 @@ function sprite(key,w,h,ax,ay,fn){let s=SPR.get(key);if(s)return s;if(SPR.size>7
   const c=document.createElement('canvas');c.width=Math.ceil(w*SS);c.height=Math.ceil(h*SS);const x=c.getContext('2d');x.setTransform(SS,0,0,SS,ax*SS,ay*SS);fn(x);
   s={c,w,h,ax,ay};SPR.set(key,s);return s}
 function blit(s,wx,wy,skew){ctx.drawImage(s.c,wx-s.ax+(skew?skew*s.h*.35:0),wy-s.ay,s.w,s.h)}
+function crownLight(x,s,top,bot){x.save();x.globalCompositeOperation='source-atop';let g=x.createLinearGradient(0,top*s,0,bot*s);g.addColorStop(0,'rgba(255,236,190,.14)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,12,6,.32)');x.fillStyle=g;x.fillRect(-30*s,top*s-10,60*s,(bot-top)*s+12);
+  g=x.createLinearGradient(-14*s,0,14*s,0);g.addColorStop(0,'rgba(255,240,200,.12)');g.addColorStop(1,'rgba(0,0,0,.12)');x.fillStyle=g;x.fillRect(-30*s,top*s-10,60*s,(bot-top)*s+12);x.restore()}
 function sphere(x,cx,cy,r,c,hl=1.38,dk=.6){const g=x.createRadialGradient(cx-r*.38,cy-r*.45,r*.08,cx,cy,r);g.addColorStop(0,rgb(c,hl));g.addColorStop(.55,rgb(c,1));g.addColorStop(1,rgb(c,dk));x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
 function hgrad(x,x0,x1,c,a=1.25,b=.62){const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,rgb(c,a));g.addColorStop(.45,rgb(c,1));g.addColorStop(1,rgb(c,b));return g}
 function srand(seed){let s=seed>>>0||1;return()=>{s=Math.imul(s^(s>>>15),2246822507)>>>0;s=Math.imul(s^(s>>>13),3266489909)>>>0;return((s^(s>>>16))>>>0)/4294967296}}
@@ -1690,7 +1721,7 @@ function drawTree(t,wx,wy,es){
     const sp=sprite('stump',10,9,5,7,x=>{x.fillStyle=hgrad(x,-3,3,hex('#6b4428'));x.beginPath();x.moveTo(-3,0);x.lineTo(-2.6,-4);x.lineTo(2.6,-4);x.lineTo(3,0);x.closePath();x.fill();
       x.fillStyle='#d2ab74';x.beginPath();x.ellipse(0,-4,2.7,1.25,0,0,7);x.fill();x.strokeStyle='rgba(110,70,40,.55)';x.lineWidth=.35;for(const r of[.7,1.4,2.1]){x.beginPath();x.ellipse(0,-4,r,r*.46,0,0,7);x.stroke()}});
     blit(sp,wx,wy);if(snowAmt()>.25){ctx.fillStyle='rgba(248,252,255,.9)';ctx.beginPath();ctx.ellipse(wx,wy-4,2.8,1.2,0,0,7);ctx.fill()}ctx.globalAlpha=1;return}
-  const gr=clamp(.32+.68*t.age/3,.32,1),s=q(t.s*gr,10),sw=Math.sin(realTime*1.3+t.ph)*(G.wx?.4+G.wx.wind*1.6:.8),v=(t.x*7+t.y*13)%3,sn=q(snowAmt(),3);
+  const gr=clamp(.32+.68*t.age/3,.32,1),s=q(t.s*gr*TREE_SCALE,10),sw=Math.sin(realTime*1.3+t.ph)*(G.wx?.4+G.wx.wind*1.6:.8),v=(t.x*7+t.y*13)%3,sn=q(snowAmt(),3);
   shadow(wx,wy,5*s,2.2*s,.22);
   if(t.kind==='pine'){const wi=q(winterness(),2);
     const sp=sprite(`p|${s}|${v}|${sn}|${wi}`,30*s+8,46*s+8,15*s+4,46*s+4,x=>{const R=srand(v*97+7);
@@ -1700,6 +1731,7 @@ function drawTree(t,wx,wy,es){
         if(k>0){x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.ellipse(0,b+2.5,w*.95,2.6*s,0,0,7);x.fill()}
         x.fillStyle=hgrad(x,-w,w,c,1.3,.58);x.beginPath();x.moveTo(-w,b);const n=6;for(let j=1;j<=n;j++){const px=-w+2*w*j/n;x.lineTo(px-w/n,b+(j%2?2.2:.6)*s);x.lineTo(px,b+(R()*.8)*s)}x.lineTo(0,top);x.closePath();x.fill();
         x.strokeStyle=rgb(c,.62);x.lineWidth=.45;for(let j=0;j<4;j++){const px=(R()-.5)*w*1.2;x.beginPath();x.moveTo(px*.3,top+5*s);x.lineTo(px,b);x.stroke()}
+        if(k===3)crownLight(x,s,-36,-5);
         if(sn>0){x.fillStyle='rgba(248,252,255,.95)';x.beginPath();x.moveTo(-w*(.35+sn*.45),top+(8+sn*3)*s);x.lineTo(0,top+.5);x.lineTo(w*(.15+sn*.3),top+(6+sn*2)*s);x.quadraticCurveTo(0,top+(9+sn*2)*s,-w*(.35+sn*.45),top+(8+sn*3)*s);x.fill()}}});
     blit(sp,wx,wy,sw*.03);return}
   if(t.kind==='oak'){const st=treeState(t),lf=q(st.leaf,5),fa=q(st.fall,4),ac=(t.x*31+t.y*17)%AUTUMN.length,fresh=doyF()<9&&doyF()>1?1:0;
@@ -1712,7 +1744,8 @@ function drawTree(t,wx,wy,es){
         for(const[dx,dy,r,f]of lobes)sphere(x,(dx+(R()-.5)*2)*s,(dy+(R()-.5)*2)*s,r*s*rs,mix(col,[0,0,0],1-f>0?(1-f)*.6:0));
         for(let k=0;k<26*lf;k++){const a=R()*6.28,d=R()*10*s,px=Math.cos(a)*d,py=-21*s+Math.sin(a)*d*.8;x.fillStyle=R()<.5?rgb(col,.72):rgb(col,1.3);x.beginPath();x.arc(px,py,.75*s,0,7);x.fill()}
         if(st.bloom){for(let k=0;k<16;k++){x.fillStyle=R()<.5?'#ffd3e6':'#fff6fb';x.beginPath();x.arc((R()-.5)*20*s,-14*s-R()*16*s,.9*s,0,7);x.fill()}}
-        x.globalAlpha=1;if(sn>0&&lf>.3){x.fillStyle='rgba(248,252,255,.92)';for(const[dx,dy,r]of[[0,-27,8.5],[-6,-20,7.5],[6,-21,7.5]]){x.beginPath();x.ellipse(dx*s,(dy-r*.55)*s,r*s*.8*rs,r*s*.32*(.5+sn),0,Math.PI,0);x.fill()}}}
+        x.globalAlpha=1;crownLight(x,s,-27,-8);
+        if(sn>0&&lf>.3){x.fillStyle='rgba(248,252,255,.92)';for(const[dx,dy,r]of[[0,-27,8.5],[-6,-20,7.5],[6,-21,7.5]]){x.beginPath();x.ellipse(dx*s,(dy-r*.55)*s,r*s*.8*rs,r*s*.32*(.5+sn),0,Math.PI,0);x.fill()}}}
       else if(sn>0){x.strokeStyle='rgba(248,252,255,.9)';x.lineWidth=.9*s;for(const[bx,by]of br){x.beginPath();x.moveTo(bx*.5*s,(by*.6-5)*s);x.lineTo(bx*s,(by-.6)*s);x.stroke()}}});
     blit(sp,wx,wy,sw*.035);
     if(st.fall>.3&&st.leaf>.05&&st.leaf<.95&&R2()<.004)spawnP(t.x+.5,t.y+.5,22*s,{vx:rr2(-6,6)+(G.wx?G.wx.wind*14:0),vy:rr2(2,8),life:2.8,c:rgb(AUTUMN[ac]),r:1.4,leaf:1});return}
@@ -1761,15 +1794,15 @@ function castShadows(objs){sunState();if(!SUN.on||SUN.alpha<.03)return;
   sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,SW,SH);const k=dpr/2;sctx.setTransform(view.s*k,0,0,view.s*k,view.x*k,view.y*k);sctx.fillStyle='#000';
   for(const o of objs){const[wx,wy]=W2(o[3],o[4]),t=o[2];
     switch(o[1]){
-      case 0:{if(t.stump){sBlob(wx,wy,3,3);break}const s=t.s*clamp(.32+.68*t.age/3,.32,1);
+      case 0:{if(t.stump){sBlob(wx,wy,3,3);break}const s=t.s*clamp(.32+.68*t.age/3,.32,1)*TREE_SCALE;
         if(t.kind==='pine'){sLine(wx,wy,30*s,5*s);sBlob(wx,wy,14*s,8*s);sBlob(wx,wy,24*s,5*s)}
         else if(t.kind==='oak'){const st=treeState(t);sLine(wx,wy,13*s,2.6*s);if(st.leaf>.15){sBlob(wx,wy,21*s,10*s*(.5+.5*st.leaf),6*s*(.5+.5*st.leaf))}else{for(const k of[-.5,0,.5])sLine(wx+k*4*s,wy,24*s,.9*s)}}
         else{sLine(wx,wy,19*s,1.8*s);sBlob(wx,wy,20*s,9*s,4*s)}break}
       case 1:sBlob(wx,wy,4,5.5,3);break;
       case 2:sBlob(wx,wy,2.5*t.s,5*t.s,2.6*t.s);break;
       case 3:{if(!t.done)break;const sz=Math.max(.92,(t.design||{}).size||1);sBlob(wx,wy+2,9*sz,15*sz,7*sz);sBlob(wx,wy+2,3*sz,15*sz,7*sz);break}
-      case 7:{if(t.task&&(t.task.kind==='sleep'||t.task.kind==='stargaze')&&!t.path.length)break;const s=t.age<16?.5+.5*Math.min(1,t.age/16):1;sLine(wx,wy,17*s,3.8*s);sBlob(wx,wy,15*s,2.6*s,2*s);break}
-      case 8:{const s=t.kind==='deer'?1:.55;sBlob(wx,wy,5*s,6*s,2.6*s);break}
+      case 7:{if(t.task&&(t.task.kind==='sleep'||t.task.kind==='stargaze')&&!t.path.length)break;const s=(t.age<16?.5+.5*Math.min(1,t.age/16):1)*HUMAN_SCALE;sLine(wx,wy,17*s,3.8*s);sBlob(wx,wy,15*s,2.6*s,2*s);break}
+      case 8:{const s=t.kind==='deer'?.8:.42;sBlob(wx,wy,5*s,6*s,2.6*s);break}
       case 9:{if(t.away)break;const hh=(t.h||10)*(t.done?1:Math.max(.15,t.prog||0));const P0=[[-t.w/2,-t.d/2],[t.w/2,-t.d/2],[t.w/2,t.d/2],[-t.w/2,t.d/2]].map(([a,b])=>isoP(wx,wy,a,b,0));
         const P1=P0.map(([x,y])=>[x+SUN.ox*hh,y+SUN.oy*hh]);sctx.beginPath();const all=P0.concat(P1);const hull=convexHull(all);hull.forEach((p,i)=>i?sctx.lineTo(p[0],p[1]):sctx.moveTo(p[0],p[1]));sctx.closePath();sctx.fill();break}
     }}
@@ -1777,6 +1810,15 @@ function castShadows(objs){sunState();if(!SUN.on||SUN.alpha<.03)return;
 function convexHull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
   for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
   up.pop();lo.pop();return lo.concat(up)}
+/* ---------- colour grading ---------- */
+let VIG=null;
+function gradeFrame(Wd,Hd){const dl=daylight(),hr=hourOf()+frac,low=dl>0?clamp(1-Math.abs(hr-12.5)/6.2,0,1):0,warm=1-low;
+  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(dl>.02){ctx.globalCompositeOperation='soft-light';const cl=G.wx&&G.rules.weather?G.wx.cloud:0;ctx.fillStyle=`rgba(255,${Math.round(150+70*low)},${Math.round(70+110*low)},${(.1+.22*warm)*dl*(1-cl*.6)})`;ctx.fillRect(0,0,Wd,Hd)}
+  ctx.globalCompositeOperation='source-over';
+  if(!VIG||VIG.w!==Wd||VIG.h!==Hd){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(Wd/4));c.height=Math.max(1,Math.round(Hd/4));const x=c.getContext('2d');
+    const g=x.createRadialGradient(c.width/2,c.height*.46,Math.min(c.width,c.height)*.35,c.width/2,c.height*.46,Math.hypot(c.width,c.height)*.62);g.addColorStop(0,'rgba(0,10,14,0)');g.addColorStop(1,'rgba(0,10,14,.38)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);VIG={c,w:Wd,h:Hd}}
+  ctx.drawImage(VIG.c,0,0,Wd,Hd);ctx.restore()}
 /* ---------- weather in the sky ---------- */
 function drawFog(Wd,Hd){const w=G.wx;if(!w||w.type!=='fog'||!G.rules.weather)return;ctx.fillStyle='rgba(214,224,228,.34)';ctx.fillRect(0,0,Wd,Hd);
   for(let k=0;k<7;k++){const x=((realTime*8*(k%3+1)+k*260)%(Wd+500))-250,y=Hd*(.15+.12*k)%Hd,r=180+k*30;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(230,236,240,.35)');g.addColorStop(1,'rgba(230,236,240,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}}
@@ -1890,7 +1932,7 @@ function drawFire(f,wx,wy){
   if(R2()<.2)particles.push({wx,wy:wy-6,vx:rr2(-10,10),vy:rr2(-40,-20),life:.6,max:.6,c:'#ffc04d',r:.9,glow:1,screen:1});
 }
 function drawAnimal(a,wx,wy){
-  const k=a.kind==='deer'?1:.55,yg=a.age<1?.65:1,s=k*yg,f=a.face,run=a.mv&&a.flee&&G.tick<=a.flee,leg=a.mv?Math.sin(a.walk)*(run?2.8:1.6)*s:0;
+  const k=a.kind==='deer'?.8:.42,yg=a.age<1?.65:1,s=k*yg,f=a.face,run=a.mv&&a.flee&&G.tick<=a.flee,leg=a.mv?Math.sin(a.walk)*(run?2.8:1.6)*s:0;
   const night=daylight()<.25,rest=!a.mv&&night,graze=!a.mv&&!night&&((realTime*.25+a.id*1.7)%5)<3.2;
   shadow(wx,wy,5*s,2*s,.2);
   if(a.kind==='deer'){const body='#9a6a3e',dark='#6e4a2a',by=rest?3.2:run?7:6;
@@ -1970,9 +2012,10 @@ function drawMark(m,wx,wy){
   }else{ctx.strokeStyle='rgba(90,60,30,.55)';ctx.lineWidth=.8;ctx.beginPath();
     for(let k=0;k<6;k++){const x=wx-8+k*3,y=wy-1+((k%2)?1:-1);ctx.moveTo(x,y-1.5);ctx.lineTo(x+2,y+1.5)}ctx.stroke()}
 }
+const HUMAN_SCALE=.72,TREE_SCALE=1.45;
 function drawHuman(h,wx,wy){
   if(h.task&&h.task.kind==='boatfish'&&!h.path.length){const v=G.structs.find(s=>s.id===h.task.data.vid);if(v){const q=W2(v.x+.5,v.y+.5);wx=q[0];wy=q[1]-3}}
-  const s=h.age<16?.5+.5*Math.min(1,h.age/16):1,acting=h.task&&!h.path.length,k=acting?h.task.kind:'walk';
+  const s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*HUMAN_SCALE,acting=h.task&&!h.path.length,k=acting?h.task.kind:'walk';
   const moving=isRemote(G)?!!h._mv:(h.path.length>0&&SPEEDS[speedIdx]>0),ph=h.walk,sw=moving?Math.sin(ph)*2.6*s:0;
   const skin=SKIN[h.look.skin],hair=h.age>58?hex('#cfcfcf'):HAIR[h.look.hair],cloth=CLOTH[h.look.cloth];
   if(selected===h.id){ctx.strokeStyle=`rgba(110,231,183,${.6+.3*Math.sin(realTime*4)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(wx,wy,9*s,4*s,0,0,7);ctx.stroke()}
@@ -2126,13 +2169,13 @@ function updateUI(force){
       ${h.alive?`<div class="minib">${bar(h.faith,'#f6c76b')}${bar(h.awareness,'#7dd3fc')}${bar(h.health,'#6ee7b7')}</div>`:''}</div></div>`}).join('')+'</div>';
   }
   if(tab==='know'){
-    const ag=G.age||0;$('#knowList').innerHTML=`<div class="hint" style="margin:0 0 6px">${AGE_ICON[ag]} <b style="color:#ffe7b8">${AGES[ag]}</b> · ${Object.keys(G.disc).length}/${Object.keys(KNOW).length} discoveries · ${(G.structs||[]).filter(s=>s.done).length} structures built</div>`+Object.entries(KNOW).sort((a,b)=>a[1].tier-b[1].tier).map(([k,K],idx,arr)=>{const hdr=idx===0||arr[idx-1][1].tier!==K.tier?`<div class="sec" style="margin-top:12px">${AGE_ICON[K.tier]} ${AGES[K.tier].toUpperCase()}</div>`:'';return hdr+(()=>{const d=G.disc[k],n=L.filter(h=>h.knows[k]).length;
-      return`<div class="kn ${d?'got':''}"><div class="ico">${K.icon}</div><div><b>${K.name}</b><div class="d">${K.desc}${K.req.length?' Needs: '+K.req.map(r=>KNOW[r].name).join(', ')+'.':''}</div></div><div class="who">${d?esc(d.by)+'<br>'+dateStr(d.t)+'<br>'+n+'/'+L.length+' know':(G.lost&&G.lost[k]?'<span style="color:#f87171">lost</span>':'—')}</div></div>`})()}).join('')+((G.structs||[]).length?`<div class="sec" style="margin-top:14px">🏛 THEIR STRUCTURES</div>`+G.structs.map(st=>`<div class="kn got"><div class="ico">${{shelter:'🏠',storage:'🧺',kiln:'🏺',furnace:'🔥',workshop:'🔨',crossing:'🌉',harbor:'⚓',vessel:'🛶',lookout:'🗼',observatory:'🔭',shrine:'⛩',monument:'✴️',mill:'⚙️',windmill:'🌬',engine:'🚂',light:'💡',folly:'🗿'}[st.purpose]||'🏗'}</div><div><b>${esc(st.name)}</b><div class="d">A ${matNoun(st).replace(/^an? /,'')} ${WHY[st.purpose]}${st.done?'':' · '+Math.round(st.prog*100)+'% built'}</div></div><div class="who">${esc(st.byName||'')}<br>${dateStr(st.started||0)}</div></div>`).join(''):'');
+    const ag=G.age||0;$('#knowList').innerHTML=`<button class="btn small" id="histAll" style="margin:0 0 8px">📜 History of every discovery, all islands</button><div class="hint" style="margin:0 0 6px">${AGE_ICON[ag]} <b style="color:#ffe7b8">${AGES[ag]}</b> · ${Object.keys(G.disc).length}/${Object.keys(KNOW).length} discoveries · ${(G.structs||[]).filter(s=>s.done).length} structures built</div>`+Object.entries(KNOW).sort((a,b)=>a[1].tier-b[1].tier).map(([k,K],idx,arr)=>{const hdr=idx===0||arr[idx-1][1].tier!==K.tier?`<div class="sec" style="margin-top:12px">${AGE_ICON[K.tier]} ${AGES[K.tier].toUpperCase()}</div>`:'';return hdr+(()=>{const d=G.disc[k],n=L.filter(h=>h.knows[k]).length;
+      return`<div class="kn ${d?'got click':''}" ${d?`data-hist="${k}"`:''}><div class="ico">${K.icon}</div><div><b>${K.name}</b><div class="d">${K.desc}${K.req.length?' Needs: '+K.req.map(r=>KNOW[r].name).join(', ')+'.':''}</div></div><div class="who">${d?esc(d.by)+'<br>'+dateStr(d.t)+'<br>'+n+'/'+L.length+' know<br><span style="color:#7dd3fc">📜 story</span>':(G.lost&&G.lost[k]?'<span style="color:#f87171">lost</span>':'—')}</div></div>`})()}).join('')+((G.structs||[]).length?`<div class="sec" style="margin-top:14px">🏛 THEIR STRUCTURES</div>`+G.structs.map(st=>`<div class="kn got"><div class="ico">${{shelter:'🏠',storage:'🧺',kiln:'🏺',furnace:'🔥',workshop:'🔨',crossing:'🌉',harbor:'⚓',vessel:'🛶',lookout:'🗼',observatory:'🔭',shrine:'⛩',monument:'✴️',mill:'⚙️',windmill:'🌬',engine:'🚂',light:'💡',folly:'🗿'}[st.purpose]||'🏗'}</div><div><b>${esc(st.name)}</b><div class="d">A ${matNoun(st).replace(/^an? /,'')} ${WHY[st.purpose]}${st.done?'':' · '+Math.round(st.prog*100)+'% built'}</div></div><div class="who">${esc(st.byName||'')}<br>${dateStr(st.started||0)}</div></div>`).join(''):'');
     const s=G.sig,lit=L.filter(h=>h.literacy>.5).length;
     $('#sigCard').innerHTML=`<h4>THE SIGNATURE</h4><div style="display:flex;gap:12px;align-items:center"><canvas id="sigCv" width="90" height="90" style="background:#06141c;border-radius:10px;flex:none"></canvas>
       <div style="font-size:12.5px"><div>✨ In the stars: <b>${s.stars?esc(s.stars.by)+' · '+dateStr(s.stars.t):'unnoticed'}</b></div><div>〰 In the rivers: <b>${s.river?esc(s.river.by)+' · '+dateStr(s.river.t):'unnoticed'}</b></div>
       <div>☉ Same hand: <b>${s.realized?esc(s.realized.by)+' · '+dateStr(s.realized.t):'not yet'}</b></div><div style="margin-top:4px;color:var(--dim)">${L.filter(h=>h.sig.realized).length} of ${L.length} believe the world is signed · ${lit} can read.</div></div></div>`;
-    const sc=$('#sigCv').getContext('2d');sc.strokeStyle='#ffeec2';sc.lineWidth=2;for(const line of GLYPHS[G.glyph].lines){sc.beginPath();line.forEach((p,k)=>{const x=45+p[0]*34,y=45+p[1]*34;k?sc.lineTo(x,y):sc.moveTo(x,y)});sc.stroke()}
+    const sc=$('#sigCv').getContext('2d');sc.strokeStyle='#ffeec2';sc.lineWidth=2;for(const line of(GLYPHS[G.glyph]||{lines:[]}).lines){sc.beginPath();line.forEach((p,k)=>{const x=45+p[0]*34,y=45+p[1]*34;k?sc.lineTo(x,y):sc.moveTo(x,y)});sc.stroke()}
   }
   if(tab==='chron'){drawChart();$('#logList').innerHTML=G.log.slice(0,160).map(e=>`<div class="e ${e.cls}"><span class="t">${dateStr(e.t)}</span><span>${esc(e.text)}</span></div>`).join('')}
   if(tab==='ledger')$('#ledgerList').innerHTML=G.ledger.map(e=>`<div class="e"><span class="t">${dateStr(e.t)}<br>${esc(e.real)}</span><span><b style="color:var(--mint)">${esc(e.by||'')}</b> ${esc(e.text)}</span></div>`).join('')||'<div class="hint">Nothing yet.</div>';
@@ -2217,9 +2260,11 @@ function doWrite(){
   if(!canWrite(G)){toast(isWild(G)?'No one lives here yet. There is no one to read your words.':isRemote(G)?'Covenant: only this island’s own god may write here.':'An AI god oversees this island. Set the overseer to “You + AI” to write.');return}
   const tg=$('#writeTarget').value;
   if(tg==='place'){placing=txt;$('#placeHint').classList.remove('hidden');cv.classList.add('place');return}
-  godWrite(txt,tg);$('#writeText').value='';$('#charCount').textContent='0/140';dirtyUI=true;
+  godWrite(txt,tg);$('#writeText').value='';$('#charCount').textContent='0/140';dirtyUI=true;openWrite(false);
 }
 $('#writeBtn').onclick=doWrite;
+function openWrite(on){$('#writeBar').classList.toggle('hidden',!on);$('#writeFab').classList.toggle('hidden',on);if(on&&!$('#writeText').disabled)setTimeout(()=>$('#writeText').focus(),50)}
+$('#writeFab').onclick=()=>openWrite(true);$('#writeClose').onclick=()=>{openWrite(false);if(!$('#palette').classList.contains('hidden'))closeCreate()};
 $('#writeText').addEventListener('input',e=>$('#charCount').textContent=e.target.value.length+'/140');
 $('#quick').innerHTML=QUICK.map(q=>`<button>${esc(q)}</button>`).join('');
 $('#quick').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){$('#writeText').value=e.target.textContent;$('#charCount').textContent=e.target.textContent.length+'/140';$('#writeText').focus()}});
@@ -2760,7 +2805,7 @@ function ensureWorld(){let k=0;for(const g of islands)if(!g.wo){if(!islands.some
 const WILD_NAMES={forest:['Greenhollow','Pinecrest','Deepwood','Mossvale','Thornwick'],rocky:['Ironhold','Stonebrook','Greycliff','Highcrag','Flintmoor'],volcanic:['Ashmount','Cinderfell','Emberrock','Blackfire'],
   sandy:['Coralis','Sunreef','Saltreach','Palmspit','Driftsand'],meadow:['Amberlee','Wildmere','Clovermead','Sunfall','Brightfield'],continent:['The Great Land','The Long Shore','The Mainland']};
 const WORLD_SHAPES={none:{label:'Just my islands',icon:'🏝',desc:'Only your inhabited islands.'},
-  archipelago:{label:'Archipelago',icon:'🏝🏝',desc:'6–8 wild islands close by, many in sight of each other.'},
+  archipelago:{label:'Archipelago',icon:'🏝🏝',desc:'6–8 wild, empty islands close by, many in sight of each other. Your people can sail to them.'},
   continent:{label:'Continent nearby',icon:'🗺',desc:'A great land a short sail away, plus small isles.'},
   scattered:{label:'Scattered far',icon:'🌊',desc:'A few wild islands far over the horizon.'}};
 function wildPlan(shape,rng){const pk=a=>a[Math.floor(rng()*a.length)];const out=[];
@@ -2790,7 +2835,7 @@ function autoFocus(){if(realTime-_focusT<.4)return;_focusT=realTime;if(view.s<.3
   if(best&&best!==viewI&&bd<1.05)switchView(best,true)}
 function fitWorld(){ensureWorld();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const g of islands){if(!g.wo)continue;const[cx,cy]=islandCenterW(g),R0=landR(g)+3;
     for(const[a,b]of[[cx-R0,cy-R0],[cx+R0,cy-R0],[cx-R0,cy+R0],[cx+R0,cy+R0]]){const[px,py]=wpx(a,b);x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py-60);y1=Math.max(y1,py)}}
-  const r=cv.getBoundingClientRect(),wb=($('#writeBar').offsetHeight||70)+24,s=Math.min(r.width/(x1-x0),(r.height-wb)/(y1-y0))*.92;
+  const r=cv.getBoundingClientRect(),wb=($('#writeBar').classList.contains('hidden')?0:$('#writeBar').offsetHeight)+24,s=Math.min(r.width/(x1-x0),(r.height-wb)/(y1-y0))*.92;
   view.s=clamp(s,.04,5);view.x=r.width/2-(x0+x1)/2*view.s;view.y=(r.height-wb)/2-(y0+y1)/2*view.s}
 function drawWorldLabels(){if(view.s>.5)return;const a=clamp((.5-view.s)/.2,0,1);ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';
   for(const g of islands){if(!g.wo)continue;const[cx,cy]=islandCenterW(g),[px,py]=wpx(cx,cy),sx=view.x+px*view.s,sy=view.y+(py-landR(g)*TH*.9)*view.s,pop=living2(g);
@@ -2995,7 +3040,7 @@ function mindPump(){
   if(MIND.q.length)setTimeout(mindPump,1500)}
 function logAll(t){for(const g of islands)if(!isRemote(g))withIsland(g,()=>log(t,'cyan'))}
 function finishJob(job,j,p){const g=job.g;if(!islands.includes(g))return;
-  withIsland(g,()=>{const h=G.humans.find(x=>x.id===job.hid);if(!h)return;h.mindPending=null;if(!h.alive)return;h.mindBy=p?p.name:'';
+  withIsland(g,()=>{const h=G.humans.find(x=>x.id===job.hid);if(!h)return;if(job.kind!=='story'){h.mindPending=null;if(!h.alive)return;h.mindBy=p?p.name:''}
     try{job.apply(h,j)}catch(e){console.warn(e)}})}
 function mindBlocked(g){if(!mindActive()||!MIND.q.length&&!g.humans.some(h=>h.mindPending))return false;
   if(MIND.cfg.whenOut==='instinct'&&allOut())return false;
@@ -3241,6 +3286,19 @@ function drawProj(p){const u=1-p.life/p.max,x=lerp(p.x0,p.x1,u),y=lerp(p.y0,p.y1
   const L=p.proj==='arrow'?7:11;ctx.strokeStyle=p.proj==='arrow'?'#8a6a45':'#7a5230';ctx.lineWidth=p.proj==='arrow'?.7:1.1;ctx.beginPath();ctx.moveTo(x-Math.cos(ang)*L,y-Math.sin(ang)*L);ctx.lineTo(x,y);ctx.stroke();
   ctx.fillStyle='#9aa0a6';ctx.beginPath();ctx.arc(x,y,.9,0,7);ctx.fill()}
 
+function histRecords(key){const out=[];for(const g of islands)for(const r of g.discHist||[])if(!key||r.key===key)out.push(r);return out.sort((a,b)=>a.t-b.t)}
+function openHistory(key){const L=histRecords(key),K=key&&KNOW[key];$('#histTitle').textContent=K?`📜 ${K.icon} ${K.name}: how it was found`:'📜 Every discovery';
+  const body=L.length?L.map(r=>{const KK=KNOW[r.key]||{icon:'?',name:r.key};return`<div class="hrec"><h5>${KK.icon} ${K?'':esc(KK.name)+' · '}${esc(r.island)} ${r.re?'<span style="color:#fbbf24">(rediscovered)</span>':''}</h5>
+    <div class="m">${esc(r.by)}, aged ${r.age} · ${dateStr(r.t)} · ${esc(r.season||'')}, ${r.hour??''}:00</div>
+    ${r.story?`<div class="q">“${esc(r.story)}”<div class="m" style="font-style:normal">— in ${esc(r.by)}'s own words</div></div>`:r.insight?`<div class="q">“${esc(r.insight)}”</div>`:''}
+    <div class="m"><b>How:</b> ${r.how?esc(r.how):`while ${esc(ACT_PAST[r.act]||'going about the day')}, ${esc(r.place)}`}.</div>
+    ${r.weather?`<div class="m"><b>Conditions:</b> ${esc(r.weather)}.</div>`:''}
+    ${r.around&&r.around.length?`<div class="m"><b>Around them:</b> ${esc(r.around.join('; '))}.</div>`:''}
+    <div class="m"><b>Already knew:</b> ${r.knew&&r.knew.length?esc(r.knew.join(', ')):'nothing at all'}.</div></div>`}).join('')
+    :'<div class="hint">No one has worked this out on its own yet. Knowledge that arrives by teaching or trade has no discovery story.</div>';
+  const islandsWith=new Set(L.map(r=>r.island)).size;$('#histBody').innerHTML=(K&&L.length>1?`<div class="hint" style="margin-bottom:8px">Found independently ${L.length} times on ${islandsWith} island${islandsWith>1?'s':''}.</div>`:'')+body;$('#histBox').classList.remove('hidden')}
+$('#histClose').onclick=()=>$('#histBox').classList.add('hidden');$('#histBox').onclick=e=>{if(e.target.id==='histBox')$('#histBox').classList.add('hidden')};
+document.addEventListener('click',e=>{const k=e.target.closest('[data-hist]');if(k){openHistory(k.dataset.hist);return}if(e.target.closest('#histAll'))openHistory(null)});
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
 $('#cfgPersona').innerHTML=personaOpts;$('#niPersona').innerHTML=personaOpts;
@@ -3283,7 +3341,7 @@ function renderRows(){
   const n=setup.rows.length,ais=setup.rows.filter(r=>r.owner!=='me').length;
   $('#beginHint').textContent=setup.mode==='coop'
     ?(setup.role==='host'?'Next: you\'ll get an invite code to send to a friend.':'Next: paste the invite code your friend sent you.')
-    :`${n} island${n>1?'s':''} · ${ais?ais+' with an AI god':'just you'} · ${WORLD_SHAPES[setup.world].label.toLowerCase()}`;
+    :`${n} inhabited island${n>1?'s':''}${ais?' · '+ais+' run by an AI god':' · no AI gods'}${setup.rows.every(r=>r.owner==='ai')?' · you can only watch':''} · ${WORLD_SHAPES[setup.world].label.toLowerCase()}${setup.world!=='none'?' (wild, empty)':''}`;
   $('#worldSeg').innerHTML=Object.entries(WORLD_SHAPES).map(([k,w])=>`<button type="button" class="${setup.world===k?'on':''}" data-w="${k}"><i>${w.icon}</i><b>${w.label}</b></button>`).join('');$('#worldDesc').textContent=WORLD_SHAPES[setup.world].desc;
   $('#beginBtn').textContent=setup.mode==='coop'?(setup.role==='host'?'Create world & invite friends':'Create world & join'):'Let there be a world';
 }
