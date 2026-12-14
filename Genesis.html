@@ -296,6 +296,8 @@ canvas#view{touch-action:none}
 #guide{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));padding:14px 16px;border-radius:16px;z-index:15;font-size:13.5px;line-height:1.45}#guide h3{margin:0 0 6px;font-size:16px}#guide p{margin:0 0 6px}#guide ul{margin:0 0 10px;padding-left:4px;list-style:none}#guide li{margin:3px 0}#guide .btn{width:100%}
 .ccard img.mini{width:30px;height:30px;border-radius:9px;margin-right:6px;border:1px solid rgba(110,231,183,.3);flex:none}.ccard .top{display:flex;align-items:center}.ccard .face{font-size:13px;margin-right:4px}
 #lapseImg{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:12px;border:1px solid var(--line);background:#0d4f72;display:block}.lapseCap{font-size:12.5px;margin:8px 0;line-height:1.45}
+.langTog{margin-left:auto;display:flex;gap:4px}.langTog button{font-size:11px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:#14463f;color:#bfe9da;cursor:pointer}.langTog button.on{background:linear-gradient(180deg,#34d399,#119b72);color:#032}
+.talkList{max-height:44vh;overflow:auto}.tl{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.tl .tt{float:right;font-size:11px;color:var(--dim)}.tl .to{color:var(--dim);font-weight:400}.tl .tx{margin-top:2px;color:#e6f6f1}.tl .tx.nat{font-style:italic;letter-spacing:.02em;color:#ffe9b8;word-break:break-word}.tl.song .tx{color:#c4b5fd}
 </style>
 </head>
 <body>
@@ -397,7 +399,7 @@ canvas#view{touch-action:none}
         <div class="rulecard"><div class="num">04</div><div><b id="sigTitle">THE SIGNATURE · ???</b><span>Hidden in the stars and the rivers. Not a message. Not a commandment. A pattern that shouldn't be there.</span><span id="sigStatus" style="margin-top:4px;font-weight:700;color:#7a5a20"></span></div></div>
       </div>
     </div>
-    <div class="tab" id="tab-people"><div id="colony"></div><div id="alerts"></div><div id="letters"></div><div id="prayers"></div><div id="peopleList"></div></div>
+    <div class="tab" id="tab-people"><div id="colony"></div><div id="alerts"></div><div id="talk"></div><div id="letters"></div><div id="prayers"></div><div id="peopleList"></div></div>
     <div class="tab" id="tab-know"><div id="sigCard" class="card"></div><div class="card"><h4>DISCOVERIES</h4><div id="knowList"></div></div></div>
     <div class="tab" id="tab-chron">
       <div class="card"><h4>TIME-LAPSE</h4><div id="lapse" class="lapse"></div></div>
@@ -451,7 +453,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v31 animation+village+time-lapse</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v32 free minds+their tongue</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -459,6 +461,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v32</b> · AI minds are no longer given a list of actions: they decide in their own words and the world interprets it · your keys first, the on-device mind only if both run out · minds can invent words · a Conversations transcript in My People with an English / Their tongue switch (their own script once they write)</li>
       <li><b>v31</b> · Rivers visibly flow downhill · reflections of people at the water's edge, wakes behind boats · village paths link homes, fires and wells · tilled fields · a potter's wheel, an anvil with glowing metal · natural walking with arm swing and bob · new poses for campfire, healing, climbing, play, thinking, studying, the stream · a time-lapse of your island in the Chronicle · parents keep babies warm</li>
       <li><b>v30</b> · First-time guide on the map · wet sand at the waterline, pebbles, moss, spring flowers, autumn leaf litter · boars, wolves, dogs and goats walk on four legs</li>
       <li><b>v29</b> · Optional ambient sound (🔈 on the map: wind, birds, crickets, waves, rain, fire crackle) · keyboard help with ? · settings card folds away on phones · deer walk on four legs and look around</li>
@@ -1007,11 +1010,12 @@ function decide(h,hr){
     if(h.age>=2){const t0=tileOf(h);if((h.thirst||0)>60&&goTask(h,'drink',i=>cheb(i,t0)<=4&&freshShore(i),1,{},300))return;
       if(h.hunger>60&&goTask(h,'eat',i=>cheb(i,t0)<=4&&G.occ[i]===2&&G.bushes.find(b=>b.y*N+b.x===i&&b.fruit>0),1,{},300))return}}
   if(h.age<5){const p=h.parents.map(byId).find(isAlive);if(p){if(dist(h,p)>1.6){const pt=tileOf(p);if(goTask(h,'follow',i=>cheb(i,pt)<=1,1,{},400))return}
-    if(night&&h.energy<90){stayTask(h,'sleep',3);return}stayTask(h,'play',1);if(R()<.2)say(h,pick(['Ooh!','Look!','Why?','Hehe']));return}}
+    if(night&&h.energy<90){if(h.age<2&&dist(h,p)>.8){const pt=tileOf(p);if(goTask(h,'follow',i=>i===pt,1,{},300))return}stayTask(h,'sleep',3);return}stayTask(h,'play',1);if(R()<.2)say(h,pick(['Ooh!','Look!','Why?','Hehe']));return}}
   const ai=mindActive()&&h.age>=5;
   if(ai&&h.energy<4){think(h,'I can\'t keep my eyes open…');stayTask(h,'sleep',4);return}
   if(!ai&&G.rules.hunger&&(h.thirst||0)>80&&drinkTask(h))return;
-  if(G.rules.hunger&&h.age>=14&&h.hunger<90&&(h.thirst||0)<90){const kid=living().filter(k=>k.age<5&&!k.away&&((k.thirst||0)>55||k.hunger>55)&&dist(k,h)<18&&(h.children.includes(k.id)||!k.parents.map(byId).some(p=>p&&p.alive&&!p.away&&p!==h&&dist(p,k)<18&&p.hunger<90&&(p.thirst||0)<90))).sort((a,b)=>dist(a,h)-dist(b,h))[0];
+  if(ai&&h.age>=14&&!h._cryAsked&&kidsCrying(h)){h._cryAsked=G.tick;h.mindReason='you hear a child crying';if(h.plan)h.plan.length=0}if(ai&&h._cryAsked&&G.tick-h._cryAsked>12)h._cryAsked=0;
+  if(!ai&&G.rules.hunger&&h.age>=14&&h.hunger<90&&(h.thirst||0)<90){const kid=living().filter(k=>k.age<5&&!k.away&&((k.thirst||0)>55||k.hunger>55)&&dist(k,h)<18&&(h.children.includes(k.id)||!k.parents.map(byId).some(p=>p&&p.alive&&!p.away&&p!==h&&dist(p,k)<18&&p.hunger<90&&(p.thirst||0)<90))).sort((a,b)=>dist(a,h)-dist(b,h))[0];
     if(kid){const kt=tileOf(kid);if(goTask(h,'tend',i=>cheb(i,kt)<=1,1,{kid:kid.id},1500)){think(h,kid.name+' is crying. I am coming.');return}}}
   if(!ai&&((night&&h.energy<85)||h.energy<16)){sleepTask(h);return}
   if(!ai&&G.rules.hunger&&(h.thirst||0)>50&&drinkTask(h))return;
@@ -1108,7 +1112,7 @@ function startActivity(h,k,hr){
       const opts=[];if(near(3,8)>=0)opts.push('rock');if(near(1,5)>=0)opts.push('wood');if(near(2,6)>=0)opts.push('plant');
       if(bfs(tx,ty,i=>isShore(i),500))opts.push('water');
       if((G.stock.clay>0&&h.knows.fire)||G.stock.ore>0||G.stock.metal>0||(h.knows.counting&&h.knows.writing))opts.push('craft','craft');if(!opts.length)return false;
-      const what=pick(opts);
+      const pref=h._expWhat;h._expWhat=null;const what=pref&&opts.includes(pref)?pref:pick(opts);
       if(what==='craft'){stayTask(h,'experiment',2,{what});think(h,pick(['What if I put this in the fire?','I wonder what these can become.','There must be a better way to do this.']));return true}
       const goal=what==='rock'?i=>cheb(i,near(3,8))===1:what==='wood'?i=>cheb(i,near(1,5))===1:what==='plant'?i=>cheb(i,near(2,6))===1:i=>isShore(i);
       if(goTask(h,'experiment',goal,2,{what},1500)){think(h,{rock:'What happens if I strike this stone with another?',wood:'These dry sticks… what if I rub them together?',plant:'These leaves smell strange. What do they do?',water:'Something moves under the water.'}[what]);return true}
@@ -1233,7 +1237,7 @@ function finishTask(h){
       else if(!h.task)think(h,h.sig.stars?'The shape is still there. It never changes.':'One day I will understand the lights.');
       addAware(h,.15);break}
     case 'makefire':{if(!G.occ[d.i]||G.occ[d.i]===0){G.fires.push({x:d.i%N,y:(d.i/N)|0,fuel:10})}stayTask(h,'campfire',2);milestone('campfire','The first campfire is lit');break}
-    case 'campfire':{h.mood=Math.min(100,h.mood+4);if(!mindActive()&&R()<.3){const t=islandSpeech(h,R()<.55?'song':'story');if(t)say(h,t,5)}if(R()<.35){const o=living().find(o=>o!==h&&dist(o,h)<3);if(o)converse(h,o)}break}
+    case 'campfire':{h.mood=Math.min(100,h.mood+4);if(!mindActive()&&R()<.3){const md=R()<.55?'song':'story',t=islandSpeech(h,md);if(t){say(h,t,5);talkLog(h,null,t,md)}}if(R()<.35){const o=living().find(o=>o!==h&&dist(o,h)<3);if(o)converse(h,o)}break}
     case 'construct':finishConstruct(h,d);break;
     case 'dig':{if(G.lvl[d.i]>1)digAt(h,d.i,d.goal);if(G.stock.clay>0&&h.knows.fire&&tryLearn(h,'pottery',.08))think(h,'The clay went into the fire soft and came out hard as stone!');break}
     case 'smelt':{if(G.stock.ore>=2&&G.stock.wood>=2){G.stock.ore-=2;G.stock.wood-=2;G.stock.metal+=1;spark(h);think(h,'Bright metal, poured from rock!');milestone('metal',`${h.name} smelted the first metal`)}break}
@@ -1326,7 +1330,7 @@ function converse(a,b){
   if(a.sex!==b.sex&&a.age>=17&&b.age>=17&&!a.partner&&!b.partner&&(a.rel[b.id]||0)>=55&&(b.rel[a.id]||0)>=55&&!isKin(a,b)){
     a.partner=b.id;b.partner=a.id;addThought(a,'chose',`Chose ${b.name}`,12,5);addThought(b,'chose',`Chose ${a.name}`,12,5);log(`💞 ${a.name} and ${b.name} chose each other.`,'gold',true);addMem(a,'I chose '+b.name+'.');addMem(b,'I chose '+a.name+'.');milestone('pair','The first bond: '+a.name+' & '+b.name);
     const hu=ownHut(a)||ownHut(b);if(hu){for(const x of[a,b])if(!hu.owners.includes(x.id))hu.owners.push(x.id)}emote(a,'♥');emote(b,'♥')}
-  say(a,chatLine(a,b),3.6);say(b,chatLine(b,a),3.6,1.6);
+  {const la=chatLine(a,b),lb=chatLine(b,a);say(a,la,3.6);say(b,lb,3.6,1.6);talkLog(a,b,la);talkLog(b,a,lb)}
 }
 function isKin(a,b){return a.parents.includes(b.id)||b.parents.includes(a.id)||a.parents.some(p=>b.parents.includes(p))}
 function chatLine(h,o){
@@ -2207,7 +2211,7 @@ function drawLabels(){
       ctx.fillStyle=selected===h.id?'rgba(110,231,183,.9)':'rgba(5,25,28,.6)';roundRectS(sx-w/2,sy-24,w,15,7);ctx.fill();ctx.fillStyle=selected===h.id?'#03241a':'#e8f6f1';ctx.fillText(nm,sx,sy-16.5)}
     if(h.emote&&h.emote.end>realTime){ctx.font='bold 15px Segoe UI,system-ui,sans-serif';ctx.fillStyle={'!':'#ffd166','?':'#7dd3fc','♥':'#ff6b8a','✦':'#ffe39a'}[h.emote.e]||'#fff';ctx.fillText(h.emote.e,sx+12,sy-8-Math.sin(realTime*5)*2)}
     const b=h.bubble;if(b&&realTime>=b.start&&realTime<b.end){const a=Math.min(1,(b.end-realTime)*2,(realTime-b.start)*4);
-      ctx.font='12px Segoe UI,system-ui,sans-serif';const lines=wrap(b.text,190);const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+16,hh=lines.length*15+10;
+      ctx.font='12px Segoe UI,system-ui,sans-serif';const lines=wrap(shownSpeech(G,h,b.text),190);const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+16,hh=lines.length*15+10;
       const bx=sx-w/2,by=sy-34-hh;if(used.some(r=>bx<r[0]+r[2]+4&&bx+w+4>r[0]&&by<r[1]+r[3]+4&&by+hh+4>r[1])&&h.id!==selected)continue;used.push([bx,by,w,hh]);ctx.globalAlpha=a;ctx.fillStyle='rgba(250,253,252,.95)';roundRectS(bx,by,w,hh,9);ctx.fill();
       ctx.beginPath();ctx.moveTo(sx-5,by+hh-1);ctx.lineTo(sx,by+hh+7);ctx.lineTo(sx+5,by+hh-1);ctx.fill();
       ctx.fillStyle='#173230';lines.forEach((l,k)=>ctx.fillText(l,sx,by+12+k*15));ctx.globalAlpha=1}}
@@ -3139,6 +3143,7 @@ const MIND_KEY='genesis.minds.v1';
 const MIND={cfg:{enabled:true,groq:'',gemini:'',geminiModel:'gemini-flash-latest',openrouter:'',orModel:'openrouter/free',chromeAI:true,device:false,whenOut:'wait'},
   q:[],busy:0,stats:{calls:0,fail:0,today:'',byProv:{}},prov:{},status:'',lastProv:'',chrome:null,web:null,webLoading:false,notice:''};
 try{Object.assign(MIND.cfg,JSON.parse(localStorage.getItem(MIND_KEY)||'{}'))}catch(e){}
+if(!MIND.cfg.devDefault32){MIND.cfg.devDefault32=1;if(navigator.gpu)MIND.cfg.device=true;try{localStorage.setItem(MIND_KEY,JSON.stringify(MIND.cfg))}catch(e){}}
 try{if(self.LanguageModel)LanguageModel.availability().then(a=>{MIND.chromeOK=a==='available';dirtyUI=true}).catch(()=>{})}catch(e){}
 function mindIDB(fn){try{const r=indexedDB.open('genesis-settings',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{try{fn(r.result.transaction('kv','readwrite').objectStore('kv'))}catch(e){}}}catch(e){}}
 function saveMindCfg(){const j=JSON.stringify(MIND.cfg);try{localStorage.setItem(MIND_KEY,j);localStorage.setItem(MIND_KEY+'.backup',j)}catch(e){}mindIDB(st=>st.put(j,MIND_KEY))}
@@ -3153,7 +3158,7 @@ function mindProviders(){const c=MIND.cfg,L=[];
   if(c.gemini)L.push({id:'gemini',name:'Gemini · '+c.geminiModel,kind:'openai',url:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',key:c.gemini,model:c.geminiModel,rpm:9,tpm:200000});
   if(c.openrouter)L.push({id:'openrouter',name:'OpenRouter · free',kind:'openai',url:'https://openrouter.ai/api/v1/chat/completions',key:c.openrouter,model:c.orModel,rpm:16,tpm:1e9});
   if(c.chromeAI&&MIND.chromeOK)L.push({id:'chrome',name:'Chrome built-in AI',kind:'chrome',rpm:60,conc:1});
-  if(c.device)L.push({id:'webllm',name:'On-device model',kind:'webllm',rpm:600,conc:1});
+  if(c.device&&(c.groq||c.gemini||c.openrouter||c.deviceAlone))L.push({id:'webllm',name:'On-device model',kind:'webllm',rpm:600,conc:1});
   return L}
 function pst(id){return MIND.prov[id]||(MIND.prov[id]={netFails:0,cool:0,reqs:[],toks:[],busy:0,bad:false,dropExtra:false,msg:''})}
 function mindConfigured(){return MIND.cfg.enabled&&mindProviders().some(p=>!pst(p.id).bad)}
@@ -3203,7 +3208,8 @@ function parseMind(t){if(!t)return null;t=String(t).replace(/<think>[\s\S]*?<\/t
 /* queue: one request per person at a time */
 function mindAsk(g,h,kind,sys,user,apply){if(h.mindPending)return;h.mindPending=kind;h.mindAsked=g.tick;MIND.q.push({g,hid:h.id,kind,sys,user,apply,t:g.tick,tries:0});mindPump()}
 function mindPump(){
-  while(MIND.q.length){const L=mindProviders().filter(provReady);if(!L.length)break;const p=L[0];const job=MIND.q.shift();
+  while(MIND.q.length){const L=mindProviders().filter(provReady);if(!L.length)break;const p=L[0];
+    if((p.kind==='webllm'||p.kind==='chrome')&&mindProviders().some(q=>q.kind!=='webllm'&&q.kind!=='chrome'&&!pst(q.id).bad&&pst(q.id).cool<=Date.now()))break;const job=MIND.q.shift();
     const today=new Date().toISOString().slice(0,10);if(MIND.stats.today!==today){MIND.stats.today=today;MIND.stats.calls=0;MIND.stats.byProv={}}
     callProvider(p,job.sys,job.user).then(txt=>{const j=parseMind(txt);if(!j)throw new Error('unreadable');
         MIND.stats.calls++;MIND.stats.byProv[p.name]=(MIND.stats.byProv[p.name]||0)+1;
@@ -3262,15 +3268,34 @@ const ACT_DESC={explore:'walk somewhere you have not been',experiment:'try thing
   replant:'plant a young tree',hunt:'hunt an animal',repair:'repair your home',construct:'help build what the others are building',idea:'imagine something new to build',dig:'dig into the ground',smelt:'melt the shining rock',
   fiber:'gather plant fibre',heal:'care for someone who is sick or hurt',weave:'weave fibre into clothing to keep warm',boatfish:'take the boat out to fish',voyage:'take the boat across the water to the far land (or to find out what is beyond)',harvest:'store food for winter',drink:'drink water',eat:'find and eat food',sleep:'sleep',rest:'rest where you are',
   tend:'go to your crying child and feed them',study:'go and study the glowing stone',makefire:'try to make fire'};
+const INTENT=[[/\b(rub|strike|bang|knock|grind|scrape|spin)\b/,'experiment'],[/\b(drink|sip|thirst|quench)/,'drink'],[/\b(eat|berr|fruit|food|hungry|forage|nibble)/,'eat'],[/\b(sleep|nap|lie down to rest|close my eyes)/,'sleep'],
+  [/\b(feed|comfort|my (child|baby|son|daughter)|the baby|crying)/,'tend'],[/\b(teach|show (my|the) (child|young))/,'teach'],[/\b(heal|tend (the|her|his) wound|bandage|care for)/,'heal'],
+  [/\b(write|scratch|marks in the sand|answer the stone|reply)/,'write'],[/\b(sit by the fire|warm .* (by|at) the fire|by the fire)/,'campfire'],[/\b(fire|flame|spark|ember|burn|smoke)/,'makefire'],
+  [/\b(sail|cross the water|far land|beyond the water|across the sea|voyage)/,'voyage'],[/\bboat\b.*\bfish|fish\b.*\bboat/,'boatfish'],[/\b(fish|catch .* (in|from) the water|spear .* water)/,'fish'],[/\b(hunt|deer|rabbit|boar|stalk|chase (the|an) animal)/,'hunt'],
+  [/\b(help .* build|help them build|work on the)/,'construct'],[/\b(build|shelter|hut|home|house|roof|walls|den|lean-to|keep (the )?rain off|pile .* against|cover (me|us|myself))/,'build'],[/\b(repair|fix (my|the) (home|hut|roof))/,'repair'],
+  [/\b(chop|cut (down )?(a |the )?tree|fell)/,'chop'],[/\b(gather|collect|pick up) .*(stick|branch|twig|wood)|\b(kindling|firewood)/,'sticks'],[/\b(quarry|boulder|break .*stone|chip .*rock)/,'quarry'],
+  [/\b(imagine|design|plan (a|something)|new kind of)/,'idea'],[/\b(plant|sow|seed|garden|grow)/,'farm'],[/\b(sapling|young tree|replant)/,'replant'],[/\b(dig|hole|clay|mud|earth)/,'dig'],[/\b(smelt|melt|ore|shining rock|metal)/,'smelt'],
+  [/\b(fibre|fiber|grass for|vines|reeds)/,'fiber'],[/\b(weave|cloth|clothing|wrap myself)/,'weave'],[/\b(store|stockpile|save food|for winter)/,'harvest'],[/\b(pray|kneel|maker|whoever made|the one who writes)/,'pray'],
+  [/\b(study|glowing stone|read|the marks)/,'study'],[/\b(star|sky|moon|lights above|watch the dark)/,'stargaze'],
+  [/\b(climb|peak|hill|mountain|high ground|up high)/,'climb'],[/\b(stream|river|follow the water|running water)/,'stream'],[/\b(talk|speak|say|tell|sing|hum|hug|be with|visit|sit with|sit close|beside|play with|ask|listen to|greet|touch .* hand)/,'talk'],
+  [/\b(wander|walk along|look(ing)? for|search|explore|scout)/,'explore'],[/\b(hit|sharpen|combine|mix|shape|press|bend|tie|test|try|touch|taste|smell|pick up|stone|rock|shell|bone|leaf|leaves|stick|branch)/,'experiment'],
+  [/\b(rest|sit still|wait|stay)/,'rest'],[/\b(think|wonder|ponder|remember|sit and)/,'ponder'],[/\b(walk|go|follow|see|run|look)/,'explore']];
+function intentToAction(h,said,opts){const t=' '+String(said).toLowerCase()+' ',bare=t.trim();if(opts.includes(bare))return bare;
+  h._expWhat=/\b(stick|wood|branch|twig)/.test(t)?'wood':/\b(stone|rock|flint|pebble)/.test(t)?'rock':/\b(leaf|leaves|plant|root|berr|flower)/.test(t)?'plant':/\b(water|wet)/.test(t)?'water':null;
+  const who=living().find(o=>o!==h&&t.includes(' '+o.name.toLowerCase()));if(who&&!/\b(feed|teach|heal|hunt|bandage)/.test(t)&&/\b(with|to|near|close|beside|hug|hum|sing|talk|tell|ask|sit|play|visit|greet|show)/.test(t)&&opts.includes('talk'))return'talk';for(const[re,a]of INTENT){if(!re.test(t))continue;let k=a;if(k==='makefire'&&!opts.includes('makefire'))k=opts.includes('campfire')&&/\b(sit|warm)/.test(t)?'campfire':'experiment';if(opts.includes(k))return k}
+  return /\b(go|walk|look)/.test(t)?'explore':'ponder'}
+function kidsCrying(h){const K=living().filter(k=>k.age<5&&!k.away&&((k.thirst||0)>55||k.hunger>55)&&dist(k,h)<18&&(h.children.includes(k.id)||!k.parents.map(byId).some(p=>p&&p.alive&&!p.away&&p!==h&&dist(p,k)<18)));
+  return K.length?'YOU HEAR: '+K.map(k=>`${k.name}${h.children.includes(k.id)?' (your child)':''} crying, ${(k.thirst||0)>k.hunger?'mouth dry':'belly empty'}`).join('; ')+'\n':''}
 function mindOptions(h,keys){const S=new Set(keys);['explore','experiment','ponder','rest','sleep','drink','eat'].forEach(k=>S.add(k));if(h.social<100&&living().length>1)S.add('talk');
   if(unreadMark(h,10))S.add('study');if(h.children.map(byId).some(k=>isAlive(k)&&k.age<5))S.add('tend');if(healTarget(h))S.add('heal');if(h.knows.fire&&!G.fires.some(f=>Math.hypot(f.x-h.x,f.y-h.y)<6))S.add('makefire');
+  for(const k of['campfire','stargaze','pray','write','fish','hunt','climb','stream','build','farm','sticks','chop','quarry','dig','fiber','weave','smelt','harvest','construct','idea','repair','replant','boatfish','voyage','teach'])S.add(k);
   return[...S].filter(k=>ACT_DESC[k])}
 function mindSystem(h){const lang=h.knows.language;
   return`You are the private inner mind of ${h.name}, one human living on an island. You woke here with no memory of any before. Nobody tells you what to do: every choice is your own.
 You know ONLY what is listed under YOU KNOW, what you can see now, and what you remember. You have never heard of farming, metal, writing, gods, science or anything you have not personally learned here. Do not use knowledge you have not earned.
 You are deeply, restlessly curious about everything. Your body is real: if you never drink, eat, sleep or keep warm you will die.
 ${lang?'You can speak with words.':'You have NO language yet. Anything you "say" must be sounds or gestures only (like "Hm!", "Ba?", pointing), never real words.'}
-Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"do":"<action id from the list>","why":"under 9 words","with":"<a person's name, only for talk>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters","belief":"only if something has truly changed how you see the world: a new belief under 12 words, else empty"}. Your beliefs are yours and may be wrong. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
+Nobody will give you a list of things to do. Decide for yourself, in your own words, what you will try next. Your body can walk, look, listen, touch, smell, taste, pick things up and carry them, strike and rub things together, dig, climb, swim a little, make sounds, rest and sleep. Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"try":"what you will do, in your own plain words (under 14 words)","why":"under 9 words","with":"<a person's name if it involves someone>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters","belief":"only if something has truly changed how you see the world: a new belief under 12 words, else empty","newword":"only if you invent a word for something: {\"word\":\"your made-up word\",\"means\":\"one English word\"}, else empty"}. Your beliefs are yours and may be wrong. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
 function mindUser(h,opts,reason){const hr=hourOf(),part=hr<5?'deep night':hr<8?'dawn':hr<12?'morning':hr<17?'afternoon':hr<21?'evening':'night';
   const mem=h.mem.slice(0,7).map(m=>'- '+m.text).join('\n')||'- nothing yet';
   const kk=Object.keys(h.knows),core=kk.filter(k=>!KNOW[k].minor),mn=kk.filter(k=>KNOW[k].minor);const kn=(core.concat(mn.slice(-10)).map(k=>KNOW[k].name.toLowerCase()).join(', ')+(mn.length>10?` and ${mn.length-10} other small skills`:''))||'nothing — you must find out everything by trying';
@@ -3284,29 +3309,29 @@ ${seeList(h).map(s=>'- '+s).join('\n')||'- nothing special'}
 YOU REMEMBER (newest first):
 ${mem}
 YOU KNOW: ${kn}.
-${(h.beliefs||[]).length?'YOU BELIEVE: '+h.beliefs.map(b=>b.text).join(' / ')+'\n':''}${h.knows.language&&G.lex&&Object.keys(G.lex).length?'WORDS YOUR PEOPLE USE (use them when you speak): '+Object.entries(G.lex).slice(0,14).map(([c,e])=>e.w+'='+c).join(', ')+'\n':''}${h.questions.length?'YOU WONDER: '+h.questions.slice(0,3).join(' / ')+'\n':''}${rel?'PEOPLE: '+rel+'\n':''}${h.homeDesign?'':''}ACTIONS YOU CAN TAKE NOW (use the id):
-${opts.map(k=>{const tn=toolName(h,k);return`${k}: ${ACT_DESC[k]}${tn?' (with '+(tn==='bare hands'||tn==='hands'?'your bare hands':'your '+tn)+')':''}`}).join('\n')}`}
+${(h.beliefs||[]).length?'YOU BELIEVE: '+h.beliefs.map(b=>b.text).join(' / ')+'\n':''}${h.knows.language&&G.lex&&Object.keys(G.lex).length?'WORDS YOUR PEOPLE HAVE MADE: '+Object.entries(G.lex).slice(0,16).map(([c,e])=>e.w+'='+c).join(', ')+' (write anything you say in plain English; your people hear it in their own tongue)\n':''}${h.questions.length?'YOU WONDER: '+h.questions.slice(0,3).join(' / ')+'\n':''}${rel?'PEOPLE: '+rel+'\n':''}${kidsCrying(h)}${h.lastTries&&h.lastTries.length?'WHAT HAPPENED WHEN YOU LAST TRIED THINGS: '+h.lastTries.slice(-4).join(' / ')+'\n':''}IN YOUR HANDS: ${h.knows.tools&&toolName(h,'chop')&&toolName(h,'chop')!=='bare hands'?'a '+toolName(h,'chop')+' you made':'nothing but your bare hands'}.\nWhat will you try now?`}
 
 function mindDecide(h,hr,keys){
   if(h.plan&&h.plan.length&&G.tick-(h.planAt||0)<18){while(h.plan.length){const st=h.plan.shift();if(runStep(h,st,hr))return}}
   if(h.mindPending){stayTask(h,'think',1);return}
   const opts=mindOptions(h,keys),reason=h.mindReason||'';h.mindReason='';const g=G;
   mindAsk(g,h,'plan',mindSystem(h),mindUser(h,opts,reason),(h2,j)=>{
-    const steps=(j&&Array.isArray(j.plan)?j.plan:[]).filter(s=>s&&typeof s.do==='string').map(s=>({do:s.do.trim().toLowerCase().split(/[\s:(]/)[0],why:String(s.why||'').slice(0,80),with:String(s.with||'').slice(0,30)})).filter(s=>opts.includes(s.do)).slice(0,6);
+    const steps=(j&&Array.isArray(j.plan)?j.plan:[]).filter(s=>s&&(typeof s.try==='string'||typeof s.do==='string')).map(s=>{const said=String(s.try||s.do).slice(0,120),act=intentToAction(h2,said,opts);return{do:act,said,ew:h2._expWhat,why:String(s.why||'').slice(0,80),with:String(s.with||'').slice(0,30)}}).slice(0,6);
     h2.plan=steps.length?steps:[{do:'explore',why:'I could not decide'}];h2.planAt=G.tick;
     if(j&&j.thought)think(h2,String(j.thought).slice(0,160));
     if(j&&j.say&&String(j.say).trim()){h2.sayQ=[String(j.say).slice(0,110)]}
     if(j&&j.write)h2.writeText=String(j.write).slice(0,60);
     if(j&&j.belief&&String(j.belief).trim().length>4)addBelief(h2,String(j.belief).trim().slice(0,90),'own mind');
-    h2.lastPlan=h2.plan.map(s=>s.do+(s.why?' — '+s.why:'')).join(' · ')});
+    if(j&&j.newword&&typeof j.newword==='object'&&h2.knows.language){const w=String(j.newword.word||'').toLowerCase().replace(/[^a-z\u00C0-\u024F'-]/g,'').slice(0,12),m=String(j.newword.means||'').toLowerCase().replace(/[^a-z]/g,'').slice(0,14);if(w.length>=2&&m.length>=2){G.lex=G.lex||{};const c=CONCEPT_OF[m]||m;if(!G.lex[c]||G.lex[c].src!=='mind'){G.lex[c]={w,by:h2.name,t:G.tick,src:'mind'};log(`🗣 ${h2.name} made up a word: “${w}” means ${m}.`,'',true)}}}
+    h2.lastPlan=h2.plan.map(s=>(s.said||s.do)+(s.why?' — '+s.why:'')).join(' · ')});
   think(h,h.thought&&h.thought!=='…'?h.thought:'…');stayTask(h,'think',1)}
-function runStep(h,st,hr){const k=st.do;if(st.why)h.stepWhy=st.why;
+function runStep(h,st,hr){const k=st.do;if(st.why)h.stepWhy=st.why;if(st.ew)h._expWhat=st.ew;if(st.said){h.trying=st.said;h.lastTries=(h.lastTries||[]).concat(st.said).slice(-6)}
   switch(k){
     case 'drink':return drinkTask(h);
     case 'eat':return foodTask(h);
     case 'sleep':sleepTask(h);return true;
     case 'rest':stayTask(h,'idle',2);return true;
-    case 'tend':{const kid=h.children.map(byId).find(x=>isAlive(x)&&x.age<5);if(!kid)return false;const kt=tileOf(kid);return goTask(h,'tend',i=>cheb(i,kt)<=1,1,{kid:kid.id},1500)}
+    case 'tend':{const kid=h.children.map(byId).find(x=>isAlive(x)&&x.age<5&&((x.thirst||0)>40||x.hunger>40))||living().find(x=>x.age<5&&!x.away&&dist(x,h)<18&&((x.thirst||0)>55||x.hunger>55))||h.children.map(byId).find(x=>isAlive(x)&&x.age<5);if(!kid)return false;const kt=tileOf(kid);return goTask(h,'tend',i=>cheb(i,kt)<=1,1,{kid:kid.id},1500)}
     case 'study':{const mk=unreadMark(h,10);if(!mk)return false;const mt=mk.y*N+mk.x;return goTask(h,'study',i=>cheb(i,mt)===1,2,{mark:mk.id},900)}
     case 'talk':{const o=st.with&&living().find(x=>x!==h&&x.name.toLowerCase()===st.with.toLowerCase());if(o&&!o.away){const ot=tileOf(o);if(goTask(h,'talk',i=>cheb(i,ot)<=1,2,{w:o.id},2500))return true}return startActivity(h,'talk',hr)}
     case 'build':if(!h.homeDesign&&!h.mindPending){requestHome(h);h.plan.unshift(st);stayTask(h,'think',2);think(h,'What could a home be? Let me picture it…');return true}return startActivity(h,'build',hr);
@@ -3349,7 +3374,7 @@ function mindCardHTML(){const c=MIND.cfg,L=mindProviders(),now=Date.now();
 function MIND_lastId(){const L=mindProviders();const p=L.find(p=>p.name===MIND.lastProv);return p?p.id:''}
 function wireMindCard(){const el=$('#mindCard');if(!el)return;el.innerHTML=mindCardHTML();const c0=MIND.cfg;
   const set=(id,k,ev='change',f=v=>v)=>{const e=$(id);if(e)e.addEventListener(ev,()=>{MIND.cfg[k]=f(e.type==='checkbox'?e.checked:e.value.trim());for(const s of Object.values(MIND.prov)){s.bad=false;s.cool=0;s.netFails=0}saveMindCfg();refreshMindStatus()})};
-  set('#mOn','enabled');set('#mGroq','groq');set('#mGem','gemini');set('#mGemM','geminiModel');set('#mOR','openrouter');set('#mChrome','chromeAI');set('#mDev','device');set('#mOut','whenOut');
+  set('#mOn','enabled');set('#mGroq','groq');set('#mGem','gemini');set('#mGemM','geminiModel');set('#mOR','openrouter');set('#mChrome','chromeAI');set('#mDev','device');{const d=$('#mDev');if(d)d.addEventListener('change',()=>{MIND.cfg.deviceAlone=d.checked;saveMindCfg()})}set('#mOut','whenOut');
   const km=$('#mKeyMsg'),gi=$('#mGroq');const chk=v=>{if(!v){km.textContent='';refreshMindLabels();return}if(!/^gsk_/.test(v)){km.textContent='That doesn\'t look like a Groq key: they start with gsk_.';km.style.color='#fca5a5';return}
     km.textContent='Checking the key with Groq…';km.style.color='';checkGroqKey(v).then(([ok,m])=>{km.textContent=m;km.style.color=ok?'#6ee7b7':'#fca5a5';refreshMindStatus();refreshMindLabels()})};
   if(gi){gi.addEventListener('paste',()=>setTimeout(()=>{gi.dispatchEvent(new Event('change'))},30));gi.addEventListener('change',()=>chk(gi.value.trim()))}
@@ -3502,6 +3527,7 @@ function renderMyPeople(L){const all=G.humans.filter(h=>h.alive),fam=new Set(all
   const pend=(G.prayers||[]).filter(p=>!p.answered&&!p.expired).length;if(pend)add('ok',`🙏 <div><b>${pend} prayer${pend>1?'s':''} waiting</b> for an answer (in writing).</div>`);
   $('#alerts').innerHTML=A.length?`<div class="card"><h4>ALERTS</h4>${A.join('')}</div>`:'';
   const LT=(G.letters||[]).filter(l=>LFILT==='all'||l.cat===LFILT).slice(0,60),cats=[['all','All'],['death','🖤'],['birth','💗'],['discovery','✨'],['voyage','⛵'],['trade','⚖️'],['weather','🌦'],['build','🏗'],['danger','⚠️']];
+  $('#talk').innerHTML=renderTalk();
   $('#letters').innerHTML=`<div class="card"><h4>NOTIFICATIONS ${unreadLetters()?'· '+unreadLetters()+' new':''}</h4><div class="lfilt">${cats.map(([k,l])=>`<button data-lf="${k}" class="${LFILT===k?'on':''}">${l}</button>`).join('')}<button data-lf="read">✓ Mark all read</button></div>
     ${LT.map(l=>`<div class="letter ${l.read?'':'unread'} ${l.hid||l.key?'click':''} ${l.hid?'person':''}" ${l.hid?`data-id="${l.hid}"`:l.key?`data-hist="${l.key}"`:''}><span>${l.ic}</span><div style="flex:1">${esc(l.text.replace(/^★ /,''))}</div><span class="lt">${dateStr(l.t)}</span></div>`).join('')||'<div class="hint">Nothing yet.</div>'}</div>`;
   if(document.querySelector('#tab-people.on')&&document.visibilityState==='visible')setTimeout(()=>{for(const l of G.letters||[])l.read=true;updateBell()},2500)}
@@ -3887,10 +3913,10 @@ function drawTame(a,wx,wy,s,f,leg,rest,graze){
 /* =====================================================================================
    ISLAND SPEECH — songs, stories and greetings in each island's own words
    ===================================================================================== */
-function islandSpeech(h,mode){if(!h.knows.language||!G.lex)return null;const w=c=>wordFor(G,c);const have=LEX_CONCEPTS.map(c=>c[0]).filter(c=>w(c));if(have.length<4)return null;const any=()=>w(pick(have)),cap=t=>t[0].toUpperCase()+t.slice(1);
-  if(mode==='song'){const a=any(),b=any();return`♪ ${cap(a)} ${b}, ${b} ${a}… ${w('sun')||any()}-${w('song')||'la'}! ♪`}
-  if(mode==='story'){const sky=w('sky')||any(),fire=w('fire')||any();return pick([`Long ago, ${fire} fell from the ${sky}…`,`The first ones woke by the ${w('sea')||any()}, and ${w('god')||'someone'} watched.`,`${cap(w('stranger')||any())} came over the ${w('sea')||'water'} with ${w('food')||any()}…`])}
-  return pick([`${cap(w('hello')||any())}! ${cap(w('food')||any())}?`,`${cap(w('yes')||any())}, ${w('friend')||any()}.`,`${cap(any())}! ${cap(any())}!`])}
+function islandSpeech(h,mode){if(!h.knows.language||!G.lex)return null;const have=Object.keys(G.lex).filter(c=>!['yes','no','hello'].includes(c));if(have.length<3)return null;const any=()=>pick(have),cap=t=>t[0].toUpperCase()+t.slice(1);
+  if(mode==='song'){const a=any(),b=any();return`♪ ${cap(a)} and ${b}, ${b} and ${a}… sing, sing! ♪`}
+  if(mode==='story'){return pick([`Long ago, fire fell from the sky…`,`The first ones woke by the sea, and someone watched.`,`A stranger came over the water with food…`,`The ${any()} was here before us, and will be after.`])}
+  return pick([`Hello! Food?`,`Yes, friend.`,`${cap(any())}! Look, ${any()}!`,`Come, the ${any()}…`])}
 
 /* =====================================================================================
    TIMELINE — the big moments of an island, kept for the Chronicle
@@ -4206,7 +4232,39 @@ document.addEventListener('input',e=>{if(e.target.id==='lapseSlider')lapseShow(+
 document.addEventListener('click',e=>{if(e.target.id!=='lapsePlay')return;if(LAPSE.play){clearInterval(LAPSE.play);LAPSE.play=null;lapseShow(LAPSE.i);return}
   const L=G.lapse||[];if(!L.length)return;if(LAPSE.i<0||LAPSE.i>=L.length-1)LAPSE.i=0;LAPSE.play=setInterval(()=>{const n=(G.lapse||[]).length;if(LAPSE.i>=n-1){clearInterval(LAPSE.play);LAPSE.play=null;lapseShow(n-1);return}lapseShow(LAPSE.i+1)},380);lapseShow(LAPSE.i)});
 /* ---------- infants are kept warm by a parent's body and drawn to the fire ---------- */
-function infantWarm(h){if(h.age>=2)return false;return h.parents.map(byId).some(p=>p&&p.alive&&!p.away&&dist(p,h)<1.6)}
+function infantWarm(h){if(h.age>=2)return false;return h.parents.map(byId).some(p=>p&&p.alive&&!p.away&&dist(p,h)<2.6)}
+
+/* =====================================================================================
+   THEIR OWN TONGUE — everything is said in English underneath (so you can follow it),
+   and can be shown the way it sounds and looks to them: their coined words, a stable
+   sound-system per island, and their own script once they can write.
+   ===================================================================================== */
+let LANGVIEW='en';try{LANGVIEW=localStorage.getItem('genesis-langview')||'en'}catch(e){}
+const CONCEPT_OF={water:'water',drink:'water',fire:'fire',flame:'fire',food:'food',eat:'food',berries:'food',berry:'food',friend:'friend',home:'home',hut:'home',sun:'sun',moon:'moon',tree:'tree',trees:'tree',stone:'stone',rock:'stone',
+  child:'child',baby:'child',kid:'child',death:'death',dead:'death',die:'death',sky:'sky',sea:'sea',spear:'spear',boat:'boat',seed:'seed',clay:'clay',metal:'metal',song:'song',sing:'song',god:'god',maker:'god',yes:'yes',no:'no',hello:'hello',hi:'hello',stranger:'stranger'};
+function phonemes(g){if(g._ph)return g._ph;const r=mulberry32(((g.seed>>>0)^0x51A7)+3),allC=['k','t','m','n','r','s','v','l','h','d','sh','th','b','y','g','p','z','f','w','ch','q'],allV=['a','e','i','o','u','ae','ai','ou','ei','aa','y'];
+  const C=allC.filter(()=>r()<.55).slice(0,9),V=allV.filter(()=>r()<.6).slice(0,6);if(C.length<4)C.push('k','n','t','r');if(V.length<3)V.push('a','i','o');g._ph={C,V,end:r()<.5,dbl:r()<.3};return g._ph}
+function nativeWord(g,w){const key=w.toLowerCase();const c=CONCEPT_OF[key]||key;if(g.lex&&g.lex[c])return g.lex[c].w;
+  let hsh=2166136261;for(const ch of key+':'+(g.seed>>>0)){hsh^=ch.charCodeAt(0);hsh=Math.imul(hsh,16777619)}const r=mulberry32(hsh>>>0),P=phonemes(g),n=Math.max(1,Math.min(3,Math.round(key.length/3.2)));
+  let out='';for(let i=0;i<n;i++)out+=P.C[Math.floor(r()*P.C.length)]+P.V[Math.floor(r()*P.V.length)];if(P.end&&r()<.4)out+=P.C[Math.floor(r()*P.C.length)];if(P.dbl&&r()<.2)out+=out.slice(-1);return out}
+const SCRIPTS={runes:'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ',marks:'∴⌇⟟⊹⋔⌓⍋⍙⍜⎔⏃⏁⏚⟒⟓⊑⊐⊏⋉⋊⌐⌙◬◭',dots:'⠁⠃⠉⠙⠑⠋⠛⠓⠊⠚⠅⠇⠍⠝⠕⠏⠟⠗⠎⠞⠥⠧⠺⠭⠽⠵',numbers:'0123456789'};
+function scriptOf(g){if(!(g.disc&&g.disc.writing))return null;if(g.script)return g.script;const by=(g.humans||[]).find(h=>h.name===(g.disc.writing.by||''));const t=by&&by.tr?by.tr:{curiosity:.5,skeptic:.5,kindness:.5};
+  g.script=t.skeptic>.65?'numbers':t.curiosity>.75?'marks':t.kindness>.7?'dots':'runes';return g.script}
+function writeIn(g,word){const sc=scriptOf(g);if(!sc)return word;const A=SCRIPTS[sc];if(sc==='numbers'){let o='';for(const ch of word)o+=((ch.charCodeAt(0)*7+(g.seed%13))%97).toString().padStart(2,'0')+'·';return o.slice(0,-1)}
+  let o='';for(const ch of word)o+=A[(ch.charCodeAt(0)*31+(g.seed>>>3))%A.length];return o}
+const NATIVE_CACHE=new Map();
+function toNative(g,text){if(!text)return text;const k=g.id+'|'+(g.disc&&g.disc.writing?1:0)+'|'+Object.keys(g.lex||{}).length+'|'+text;if(NATIVE_CACHE.has(k))return NATIVE_CACHE.get(k);
+  const names=new Set((g.humans||[]).map(h=>h.name.toLowerCase()));
+  const out=text.replace(/[A-Za-z']+/g,w=>{if(names.has(w.toLowerCase()))return w;const nw=nativeWord(g,w.replace(/'/g,''));const cased=w[0]===w[0].toUpperCase()?nw[0].toUpperCase()+nw.slice(1):nw;return writeIn(g,cased)});
+  NATIVE_CACHE.set(k,out);if(NATIVE_CACHE.size>3000)NATIVE_CACHE.clear();return out}
+function shownSpeech(g,h,text){return LANGVIEW==='native'&&h&&h.knows&&h.knows.language&&g?toNative(g,text):text}
+/* ---------- the transcript ---------- */
+function talkLog(a,b,text,kind){if(!text||!a)return;G.talk=G.talk||[];G.talk.push({t:G.tick,a:a.name,b:b?b.name:null,text:String(text).slice(0,160),lang:!!(a.knows&&a.knows.language),k:kind||''});if(G.talk.length>300)G.talk.splice(0,G.talk.length-300)}
+function renderTalk(){const T=(G.talk||[]).slice(-70).reverse();const sc=scriptOf(G);
+  return`<div class="card"><h4 style="display:flex;align-items:center;gap:8px">CONVERSATIONS<span class="langTog"><button data-lang="en" class="${LANGVIEW==='en'?'on':''}">English</button><button data-lang="native" class="${LANGVIEW==='native'?'on':''}">Their tongue</button></span></h4>
+  <div class="hint" style="margin:-2px 0 8px">${LANGVIEW==='native'?(G.disc.language?`How it sounds to them${sc?`, written in their own ${sc==='numbers'?'number-script':sc==='dots'?'dot-script':sc==='marks'?'marks':'runes'}`:' (they have no writing yet, so this is how it sounds)'}. Words they made up themselves are kept exactly as they coined them.`:'They have no words yet: only sounds and gestures.'):'Shown in English so you can follow it. Switch to hear it the way they do.'}</div>
+  <div class="talkList">${T.map(e=>{const sp=G.humans.find(h=>h.name===e.a);const txt=LANGVIEW==='native'&&e.lang?toNative(G,e.text):e.text;return`<div class="tl ${e.k}"><span class="tt">${dateStr(e.t)}</span><b>${esc(e.a)}</b>${e.b?` <span class="to">→ ${esc(e.b)}</span>`:''}${e.k==='song'?' <span class="to">sings</span>':e.k==='story'?' <span class="to">tells</span>':''}<div class="tx ${LANGVIEW==='native'&&e.lang?'nat':''}">${esc(txt)}</div></div>`}).join('')||'<div class="hint">No one has spoken yet.</div>'}</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;LANGVIEW=b.dataset.lang;try{localStorage.setItem('genesis-langview',LANGVIEW)}catch(_){}dirtyUI=true;if(typeof renderMyPeople==='function'){const el=$('#talk');if(el)el.innerHTML=renderTalk()}});
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
