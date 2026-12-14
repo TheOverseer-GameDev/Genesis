@@ -418,7 +418,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v18 wildlife+illness+culture</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v19 fixtures+sky+rivalry</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -882,7 +882,7 @@ function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -1240,7 +1240,7 @@ function tryLearn(h,key,ch){
 function learn(h,key,how){
   if(h.knows[key])return;h.knows[key]=true;addMem(h,how==='discovered'?`I discovered ${KNOW[key].name.toLowerCase()}!`:`I learned ${KNOW[key].name.toLowerCase()} (${how}).`);
   if(how==='discovered')addThought(h,'disc'+key,`Discovered ${KNOW[key].name.toLowerCase()}`,6,2);
-  if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};recordDiscovery(h,key,!!re,how);log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);
+  if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};recordDiscovery(h,key,!!re,how);if(FIX_FROM[key])queueMicrotask(()=>withIsland(G,()=>placeFixture(h,key)));log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);
     if(key==='language')for(const o of living())if(o!==h&&dist(o,h)<4)learn(o,'language','invented together')}
   if(key==='astronomy')mythMoment('stars');if(key==='fire')queueMicrotask(()=>withIsland(G,()=>mythMoment('fire')));
   if(key==='writing'&&!G.milestones.writing)milestone('writing',`${h.name} can write. They may answer you now.`);
@@ -1615,6 +1615,7 @@ function draw(dt){
   for(let x=(view.x%gs);x<Wd;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,Hd);ctx.stroke()}
   for(let y=(view.y%gs);y<Hd;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(Wd,y);ctx.stroke()}}
   if(night>.05&&!rain&&!(G.wx&&G.rules.weather&&G.wx.cloud>.6))drawStars(Wd,Hd,night);
+  drawSkyBodies(Wd,Hd);
   // world
   ctx.setTransform(view.s*dpr,0,0,view.s*dpr,view.x*dpr,view.y*dpr);
   const lowMode=view.s<.3;autoFocus();
@@ -1627,6 +1628,7 @@ function draw(dt){
   for(const t of G.trees){const X=t.x+.5+t.ox,Y=t.y+.5+t.oy;if(inV(X,Y))objs.push([X+Y,0,t,X,Y])}
   for(const b of G.bushes){const X=b.x+.5+b.ox,Y=b.y+.5+b.oy;if(inV(X,Y))objs.push([X+Y,1,b,X,Y])}
   for(const a of G.animals){if(inV(a.x,a.y))objs.push([a.x+a.y,8,a,a.x,a.y])}
+  for(const f of G.fixtures||[])if(inV(f.x+.5,f.y+.5))objs.push([f.x+f.y+.4,10,f,f.x+.5,f.y+.5]);
   for(const st of G.structs||[]){if(st.away)continue;const X=st.x+st.w/2,Y=st.y+st.d/2;objs.push([X+Y+(st.purpose==='monument'||st.purpose==='crossing'?-.6:.2),9,st,X,Y])}
   for(const k of G.rocks){const X=k.x+.5+k.ox,Y=k.y+.5+k.oy;if(inV(X,Y))objs.push([X+Y,2,k,X,Y])}
   for(const u of G.huts)objs.push([u.x+u.y+1,3,u,u.x+.5,u.y+.5]);
@@ -1640,13 +1642,14 @@ function draw(dt){
   lights=[];bubbleQ=[];
   for(const o of objs){const[wx,wy]=W2(o[3],o[4]);
     switch(o[1]){case 0:drawTree(o[2],wx,wy,es);break;case 1:drawBush(o[2],wx,wy,es);break;case 2:drawRock(o[2],wx,wy,es);break;
-      case 3:drawHut(o[2],wx,wy,es);break;case 4:drawFire(o[2],wx,wy);break;case 5:drawGrave(o[2],wx,wy);break;case 6:drawMark(o[2],wx,wy);break;case 8:drawAnimal(o[2],wx,wy);break;case 9:drawStruct(o[2],wx,wy,es);break;case 7:drawHuman(o[2],wx,wy);break}}
+      case 3:drawHut(o[2],wx,wy,es);break;case 4:drawFire(o[2],wx,wy);break;case 5:drawGrave(o[2],wx,wy);break;case 6:drawMark(o[2],wx,wy);break;case 8:drawAnimal(o[2],wx,wy);break;case 10:drawFixture(o[2],wx,wy);break;case 9:drawStruct(o[2],wx,wy,es);break;case 7:drawHuman(o[2],wx,wy);break}}
   drawParticles(dt);
   drawFireflies(dl);
   drawBoats();
   ctx.save();ctx.translate(terrainCv._x||0,terrainCv._y||0);drawBirds(dt,dl);drawClouds(dt,rain);ctx.restore();
   // screen space: weather, night, lights, labels
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawGeese(Wd,Hd,dt);
   gradeFrame(Wd,Hd);
   drawWorldLabels();
   if(isRaining()||isSnowing())drawRain(Wd,Hd,dt,isSnowing());
@@ -3553,6 +3556,74 @@ function openFamily(){const all=[...G.humans].sort((a,b)=>bornT(a)-bornT(b)),gen
   $('#histBody').innerHTML=nameCard()+Object.keys(gens).sort((a,b)=>a-b).map(g=>`<div class="sec">${+g===0?'THE FIRST PEOPLE':'GENERATION '+(+g+1)}</div><div class="chips" style="margin-bottom:8px">${gens[g].map(h=>`<span class="chip click" data-legend="${h.id}" style="${h.alive?'':'opacity:.6'}">${h.sex==='M'?'♂':'♀'} ${esc(h.name)}${h.partner&&byId(h.partner)?' ⚭ '+esc(byId(h.partner).name):''}${h.alive?'':' ✝'}</span>`).join('')}</div>`).join('')+myths+`<div id="legendBox"></div>`;
   $('#histBox').classList.remove('hidden')}
 document.addEventListener('click',e=>{const l=e.target.closest('[data-legend]');if(l){const h=byId(+l.dataset.legend);if(h){$('#legendBox').innerHTML=legendOf(h);$('#legendBox').scrollIntoView({behavior:'smooth',block:'nearest'})}}if(e.target.closest('#famBtn'))openFamily()});
+
+/* =====================================================================================
+   FIXTURES — small things people build once they know how: wells, pens, granaries,
+   drying racks, fish weirs, smokehouses, hives, scarecrows, ovens, rock paintings
+   ===================================================================================== */
+const FIX_FROM={wells:'well',c_well2:'well',cisterns:'cistern',fencing:'pen',c_fenceherd:'pen',herding:'pen',granary2:'granary',c_seedbank:'granary',drying:'rack',smokefish:'rack',c_smokehouse:'smokehouse',
+  fishweir:'weir',c_tidetrap:'weir',beekeeping:'hive',scarecrow:'scarecrow',oven:'oven',c_paint:'painting',firepit:'stonering',burial:'cairn',sundial:'sundial',c_lookout:'lookout'};
+const FIX_NAME={well:'a well',cistern:'a rain catcher',pen:'an animal pen',granary:'a raised granary',rack:'a drying rack',smokehouse:'a smokehouse',weir:'a fish weir',hive:'a beehive',scarecrow:'a scarecrow',oven:'a clay oven',painting:'paintings on the rock',stonering:'a stone fire ring',cairn:'a memorial cairn',sundial:'a sundial',lookout:'a lookout post'};
+function placeFixture(h,key){const kind=FIX_FROM[key];if(!kind)return;G.fixtures=G.fixtures||[];if(G.fixtures.filter(f=>f.kind===kind).length>=(kind==='pen'||kind==='rack'?2:1))return;
+  const hut=ownHut(h),bx=hut?hut.x:Math.floor(h.x),by=hut?hut.y:Math.floor(h.y),taken=new Set(G.fixtures.map(f=>f.y*N+f.x));let best=-1,bd=1e9;
+  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){const X=bx+dx,Y=by+dy;if(X<1||Y<1||X>=N-1||Y>=N-1)continue;const i=Y*N+X,d=Math.abs(dx)+Math.abs(dy)+R();
+    const ok=kind==='weir'?G.type[i]===T.STREAM:kind==='painting'?G.rocks.some(r=>r.x===X&&r.y===Y):(walk(i)&&!G.occ[i]&&G.type[i]!==T.STREAM&&!taken.has(i)&&!G.huts.some(u=>u.x===X&&u.y===Y)&&d>1.5);
+    if(ok&&d<bd){bd=d;best=i}}
+  if(best<0&&kind==='weir'){for(let i=0;i<N*N;i++)if(G.type[i]===T.STREAM&&!taken.has(i)){best=i;break}}
+  if(best<0)return;G.fixtures.push({kind,x:best%N,y:(best/N)|0,by:h.name,t:G.tick,seed:G.tick%97});log(`🏗 ${h.name} made ${FIX_NAME[kind]}.`,'',true)}
+function drawFixture(f,wx,wy){const P=(x,y,z)=>isoP(wx,wy,x,y,z),wood='#8a5f38',dw='#6b4428',s=snowy();shadow(wx,wy,8,3.5,.18);
+  switch(f.kind){
+    case 'well':case 'cistern':{const r=.3,[rx,ry]=[r*TW/2*1.414,r*TH/2*1.414],c=P(0,0,0);ctx.fillStyle='#8f9396';ctx.beginPath();ctx.ellipse(c[0],c[1]-3,rx,ry,0,0,7);ctx.fill();ctx.fillRect(c[0]-rx,c[1]-3,rx*2,3);ctx.fillStyle='#7a7e81';ctx.beginPath();ctx.ellipse(c[0],c[1],rx,ry,0,0,Math.PI);ctx.fill();
+      ctx.fillStyle=f.kind==='well'?'#1f4f63':'#3b7d93';ctx.beginPath();ctx.ellipse(c[0],c[1]-3,rx*.7,ry*.7,0,0,7);ctx.fill();if(f.kind==='well'){ctx.strokeStyle=dw;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(c[0]-rx,c[1]-3);ctx.lineTo(c[0]-rx,c[1]-14);ctx.lineTo(c[0]+rx,c[1]-14);ctx.lineTo(c[0]+rx,c[1]-3);ctx.stroke();ctx.strokeStyle='#d6c49a';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(c[0],c[1]-14);ctx.lineTo(c[0],c[1]-7);ctx.stroke()}break}
+    case 'pen':{const a=.46;ctx.strokeStyle=wood;ctx.lineWidth=1;for(const[x0,y0,x1,y1]of[[-a,-a,a,-a],[a,-a,a,a],[a,a,-a,a],[-a,a,-a,-a]]){for(const z of[2,4]){const p=P(x0,y0,z),q=P(x1,y1,z);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}for(let k=0;k<=3;k++){const p=P(lerp(x0,x1,k/3),lerp(y0,y1,k/3),0),q=P(lerp(x0,x1,k/3),lerp(y0,y1,k/3),5);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}}
+      for(let k=0;k<3;k++){const ph=(f.seed+k*31)%7,p=P(-.2+k*.2+Math.sin(realTime*.3+ph)*.05,(k%2?.15:-.1),0);ctx.fillStyle=s?'#e9ecef':'#f1ede4';ctx.beginPath();ctx.ellipse(p[0],p[1]-3,3.2,2.2,0,0,7);ctx.fill();ctx.fillStyle='#3a3a3a';ctx.beginPath();ctx.ellipse(p[0]+2.6,p[1]-3.6,1.2,1,0,0,7);ctx.fill()}break}
+    case 'granary':{for(const[x,y]of[[-.25,-.25],[.25,-.25],[.25,.25],[-.25,.25]]){const p=P(x,y,0),q=P(x,y,6);ctx.strokeStyle=dw;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}
+      const a=.3;poly([P(-a,a,6),P(a,a,6),P(a,a,13),P(-a,a,13)],'#c49a5f');poly([P(a,a,6),P(a,-a,6),P(a,-a,13),P(a,a,13)],'#9c7544');const t=P(0,0,21);poly([P(-a-.06,a+.06,13),P(a+.06,a+.06,13),[t[0],t[1]]],s?'#eef3f3':'#d8b45a');poly([P(a+.06,a+.06,13),P(a+.06,-a-.06,13),[t[0],t[1]]],s?'#cfd8d8':'#b38f3c');break}
+    case 'rack':{const p0=P(-.35,0,0),p1=P(.35,0,0),q0=P(-.35,0,9),q1=P(.35,0,9);ctx.strokeStyle=dw;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.lineTo(p1[0],p1[1]);ctx.stroke();
+      for(let k=0;k<4;k++){const x=lerp(q0[0],q1[0],(k+.5)/4),y=lerp(q0[1],q1[1],(k+.5)/4);ctx.fillStyle=k%2?'#b5653f':'#a9b0a0';ctx.beginPath();ctx.ellipse(x,y+3,1.4,3,0,0,7);ctx.fill()}break}
+    case 'smokehouse':{const a=.32;poly([P(-a,a,0),P(a,a,0),P(a,a,8),P(-a,a,8)],'#7a5a3a');poly([P(a,a,0),P(a,-a,0),P(a,-a,8),P(a,a,8)],'#5e4429');const t=P(0,0,14);poly([P(-a-.05,a+.05,8),P(a+.05,a+.05,8),[t[0],t[1]]],s?'#eef3f3':'#6e5a3e');poly([P(a+.05,a+.05,8),P(a+.05,-a-.05,8),[t[0],t[1]]],s?'#cfd8d8':'#584630');
+      if(R2()<.04)particles.push({screen:1,wx:t[0],wy:t[1],vx:rr2(-3,3),vy:rr2(-12,-7),life:2.2,max:2.2,c:'rgba(200,200,210,',r:1.8,smoke:1});break}
+    case 'weir':{ctx.strokeStyle=dw;ctx.lineWidth=1.3;for(let k=-3;k<=3;k++){const p=P(k*.13,(k%2)*.12,0),q=P(k*.13,(k%2)*.12,5);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}break}
+    case 'hive':{const p=P(0,0,0);ctx.fillStyle='#c9a45a';for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(p[0],p[1]-3-k*3.2,4.6-k*1.1,2.2,0,0,7);ctx.fill()}ctx.fillStyle='#3b2a14';ctx.fillRect(p[0]-1,p[1]-3,2,1.6);if(daylight()>.4&&seasonOf()<=1)for(let k=0;k<3;k++){const a=realTime*3+k*2;ctx.fillStyle='#2b2b2b';ctx.fillRect(p[0]+Math.cos(a)*6,p[1]-9+Math.sin(a*1.3)*3,1,1)}break}
+    case 'scarecrow':{const p=P(0,0,0);ctx.strokeStyle=dw;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-16);ctx.moveTo(p[0]-6,p[1]-11);ctx.lineTo(p[0]+6,p[1]-11);ctx.stroke();ctx.fillStyle='#b98f4f';ctx.beginPath();ctx.arc(p[0],p[1]-17,2.6,0,7);ctx.fill();ctx.fillStyle='#8a4b3a';ctx.fillRect(p[0]-3,p[1]-11,6,5);break}
+    case 'oven':{const p=P(0,0,0);const g=ctx.createRadialGradient(p[0]-3,p[1]-9,1,p[0],p[1]-5,8);g.addColorStop(0,'#d19a6a');g.addColorStop(1,'#8e5c36');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p[0],p[1],7,3.4,0,0,Math.PI);ctx.ellipse(p[0],p[1],7,9,0,Math.PI,0);ctx.fill();
+      const lit=hourOf()>=6&&hourOf()<=19&&R2()<.5;ctx.fillStyle=lit?'#ffb347':'#2a1a10';ctx.beginPath();ctx.ellipse(p[0]+2,p[1]-2,2.2,2.6,0,Math.PI,0);ctx.fill();if(lit)lights.push([p[0]+2,p[1]-3,14,'255,170,70',.4]);break}
+    case 'painting':{const p=P(0,0,0);ctx.strokeStyle='rgba(170,60,40,.85)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p[0]-3,p[1]-6);ctx.lineTo(p[0]-1,p[1]-8);ctx.lineTo(p[0]+1,p[1]-6);ctx.moveTo(p[0]-1,p[1]-8);ctx.lineTo(p[0]-1,p[1]-4);ctx.moveTo(p[0]+3,p[1]-7);ctx.arc(p[0]+3,p[1]-7,1.2,0,7);ctx.stroke();break}
+    case 'stonering':{for(let k=0;k<8;k++){const a=k/8*Math.PI*2,p=P(Math.cos(a)*.28,Math.sin(a)*.28,0);ctx.fillStyle='#8f9396';ctx.beginPath();ctx.ellipse(p[0],p[1]-1,2,1.4,0,0,7);ctx.fill()}break}
+    case 'cairn':{const p=P(0,0,0);for(let k=0;k<5;k++){ctx.fillStyle=k%2?'#9a9ea1':'#83878a';ctx.beginPath();ctx.ellipse(p[0]+(k%2?1:-1)*.6,p[1]-1-k*2.4,4-k*.6,1.8,0,0,7);ctx.fill()}break}
+    case 'sundial':{const p=P(0,0,0);ctx.fillStyle='#a9acae';ctx.beginPath();ctx.ellipse(p[0],p[1]-1,6,2.8,0,0,7);ctx.fill();ctx.strokeStyle='#4a4a4a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p[0],p[1]-1);ctx.lineTo(p[0]+2,p[1]-6);ctx.stroke();break}
+    case 'lookout':{const p=P(0,0,0);ctx.strokeStyle=dw;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p[0]-4,p[1]);ctx.lineTo(p[0]-2,p[1]-20);ctx.moveTo(p[0]+4,p[1]);ctx.lineTo(p[0]+2,p[1]-20);ctx.stroke();ctx.fillStyle=wood;ctx.fillRect(p[0]-5,p[1]-22,10,3);break}
+  }}
+
+/* ---------- migrating geese, seasonal ---------- */
+let GEESE=null;
+function drawGeese(Wd,Hd,dt){if(!G.rules.weather)return;const d=doyF(),mig=(d>17&&d<22)||(d>1&&d<5);if(!GEESE&&mig&&daylight()>.4&&R2()<.002){const south=d>10;GEESE={x:south?-60:Wd+60,y:rr2(Hd*.1,Hd*.35),vx:(south?1:-1)*rr2(45,70),vy:(south?1:-1)*rr2(8,16),t:0,n:9}}
+  if(!GEESE)return;const g=GEESE;g.x+=g.vx*dt;g.y+=g.vy*dt;g.t+=dt;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='rgba(30,30,35,.7)';ctx.lineWidth=1.2;const dir=Math.sign(g.vx);
+  for(let k=0;k<g.n;k++){const row=Math.ceil(k/2),side=k%2?1:-1,x=g.x-dir*row*11,y=g.y+side*row*7-dir*row*1.5,f=Math.sin(g.t*8+k)*2.5;ctx.beginPath();ctx.moveTo(x-5,y-f);ctx.lineTo(x,y);ctx.lineTo(x+5,y-f);ctx.stroke()}
+  ctx.restore();if(g.x<-200||g.x>Wd+200)GEESE=null}
+
+/* ---------- sun and moon in the sky ---------- */
+function drawSkyBodies(Wd,Hd){const dl=daylight(),hr=hourOf()+frac;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(dl>.05&&!(G.wx&&G.rules.weather&&G.wx.cloud>.75)){const u=clamp((hr-5.5)/14,0,1),x=lerp(Wd*.06,Wd*.94,u),y=Hd*.12+Math.pow((u-.5)*2,2)*Hd*.2,low=1-Math.sin(u*Math.PI);
+    const g=ctx.createRadialGradient(x,y,0,x,y,Hd*.55);g.addColorStop(0,`rgba(255,${Math.round(240-60*low)},${Math.round(200-110*low)},${.22*(1-(G.wx?G.wx.cloud:0)*.7)})`);g.addColorStop(1,'rgba(255,200,120,0)');ctx.globalCompositeOperation='screen';ctx.fillStyle=g;ctx.fillRect(0,0,Wd,Hd);
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(255,${Math.round(250-50*low)},${Math.round(225-100*low)},.92)`;ctx.beginPath();ctx.arc(x,y,9+low*3,0,7);ctx.fill()}
+  if(dl<.35){const ph=((dayOf()%8)/8),u=clamp(((hr+24-18)%24)/12,0,1),x=lerp(Wd*.92,Wd*.08,u),y=Hd*.1+Math.pow((u-.5)*2,2)*Hd*.16,a=(1-dl/.35)*(G.wx&&G.wx.cloud>.75?.25:.9);
+    const g=ctx.createRadialGradient(x,y,0,x,y,60);g.addColorStop(0,`rgba(210,225,255,${.18*a})`);g.addColorStop(1,'rgba(210,225,255,0)');ctx.fillStyle=g;ctx.fillRect(x-60,y-60,120,120);
+    ctx.fillStyle=`rgba(236,240,250,${a})`;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();const sh=Math.cos(ph*Math.PI*2)*8;ctx.fillStyle=`rgba(8,18,30,${a*.92})`;ctx.beginPath();ctx.arc(x+sh,y-1,8,0,7);ctx.fill()}
+  ctx.restore()}
+
+/* ---------- rivalry between settlements (rare) ---------- */
+function islRel(a,b){a.rels=a.rels||{};return a.rels[b.id]??0}
+function setRel(a,b,v){a.rels=a.rels||{};b.rels=b.rels||{};a.rels[b.id]=clamp(v,-100,100);b.rels[a.id]=clamp(v,-100,100)}
+function rivalryDay(){if(isRemote(G)||isWild(G))return;const L=living();if(L.length<3)return;const K=G.known||{};
+  const others=islands.filter(o=>o!==G&&!isRemote(o)&&!isWild(o)&&K[o.id]&&K[o.id].visited&&living2(o)>=3);if(!others.length)return;
+  for(const o of others){const r=islRel(G,o);if((K[o.id].trade||0)>0&&r<40&&R()<.05)setRel(G,o,r+4)}
+  const starving=(G.stock.food||0)<2&&L.filter(h=>h.hunger>70).length>=L.length/2,boat=G.structs.some(s=>s.done&&s.purpose==='vessel'&&!s.away);
+  if(starving&&boat&&R()<.02){const o=others.filter(o=>(o.stock.food||0)>15&&islRel(G,o)<30).sort((a,b)=>(b.stock.food||0)-(a.stock.food||0))[0];if(!o)return;
+    const took=Math.min(o.stock.food-5,10+L.length*2);o.stock.food-=took;G.stock.food=(G.stock.food||0)+took;setRel(G,o,islRel(G,o)-40);
+    log(`⚔️ Hungry and desperate, people from ${G.name} sailed to ${o.name} and took ${took} food by force.`,'red',true);
+    const nm=G.name;withIsland(o,()=>{log(`⚔️ Raiders from ${nm} came by boat and took ${took} food.`,'red',true);for(const h of living()){addThought(h,'raided','Our food was stolen',-8,4);addMem(h,`People from ${nm} came and took our food.`);if(R()<.15){h.health-=rr(5,15);h.cause='a raid'}}});return}
+  for(const o of others){const r=islRel(G,o);if(r<-25&&R()<.03){setRel(G,o,15);log(`🕊 Envoys from ${G.name} and ${o.name} met and made peace. Gifts were exchanged.`,'gold',true);{const nm=G.name;withIsland(o,()=>log(`🕊 ${nm} and ${o.name} made peace.`,'gold',true))}}}}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
