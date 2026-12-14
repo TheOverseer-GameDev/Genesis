@@ -266,6 +266,7 @@ canvas#view{touch-action:none}
 #worldSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#worldSeg button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;text-align:left;cursor:pointer}
 #worldSeg button.on{border-color:#34d399;background:rgba(52,211,153,.14)}#worldSeg i{font-style:normal;font-size:18px}#worldSeg b{font-size:13.5px}
 .kn.click,.chip.click{cursor:pointer}.chip.click:hover{filter:brightness(1.3)}.kn.click:hover{filter:brightness(1.15)}.hrec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.03)}.hrec h5{margin:0 0 4px;font-size:14px}.hrec .q{font-style:italic;color:#dff3ec;margin:6px 0}.hrec .m{font-size:12px;color:var(--dim);margin:2px 0}
+.timeline{max-height:46vh;overflow:auto;padding-right:4px}.tly{border-left:2px solid rgba(125,211,252,.25);margin-left:6px;padding:0 0 8px 12px}.tlyh{font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--dim);margin:2px 0 6px -20px;background:var(--bg,#0b1f1c);display:inline-block;padding:0 6px}.tle{display:flex;gap:8px;align-items:flex-start;position:relative;margin:0 0 7px;font-size:13px;line-height:1.35}.tle>i{position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%}.tic{width:18px;text-align:center}.tlt{font-size:11px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -369,6 +370,7 @@ canvas#view{touch-action:none}
     <div class="tab" id="tab-people"><div id="colony"></div><div id="alerts"></div><div id="letters"></div><div id="prayers"></div><div id="peopleList"></div></div>
     <div class="tab" id="tab-know"><div id="sigCard" class="card"></div><div class="card"><h4>DISCOVERIES</h4><div id="knowList"></div></div></div>
     <div class="tab" id="tab-chron">
+      <div class="card"><h4>TIMELINE</h4><div id="timeline" class="timeline"></div></div>
       <div class="card"><h4>HISTORY</h4><canvas id="chart"></canvas>
         <div class="legend"><span><i style="background:#f6c76b"></i>Faith</span><span><i style="background:#7dd3fc"></i>Awareness</span><span><i style="background:#6ee7b7"></i>Population</span></div></div>
       <div class="log" id="logList"></div>
@@ -418,7 +420,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v21 waves+customs+dialects</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v22 dogs+goats+timeline</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -781,6 +783,7 @@ function daylight(){const hr=hourOf()+(isRemote(G)?(G._frac||0):frac);
    LOGGING · LEDGER · MILESTONES
    ===================================================================================== */
 function log(text,cls='',toastIt=false){G.log.unshift({t:G.tick,text,cls});if(G.log.length>400)G.log.pop();
+  if(typeof TL_RE!=='undefined'&&TL_RE.test(text)){const sp=text.indexOf(' '),ic=sp>0&&sp<4?text.slice(0,sp):'•',tx=sp>0&&sp<4?text.slice(sp+1):text;tlPush(ic==='★'?'⭐':ic,tx,/age begins|entered the/.test(text)?'age':/⚔️/.test(text)?'war':/🕊|peace/.test(text)?'peace':/custom|dog|goat/.test(text)?'culture':/🏕|settlement/.test(text)?'people':'other')}
   if(toastIt&&!isRemote(G))addLetter(text,cls);dirtyUI=true}
 const LETTER_CATS=[['death',/died|✝|🕯|lost at sea|never returned|buried|lost\b.*nobody/i,'🖤'],['birth',/born|👶|baby/i,'💗'],['discovery',/discovered|rediscovered/i,'✨'],['voyage',/⛵|🏝|🏕|sail|landfall|settle/i,'⛵'],
   ['trade',/⚖|trad/i,'⚖️'],['weather',/🌧|⛈|🌨|🌬|🌫|❄|🧊|💧 The ice|storm|snow|frozen|thaw/i,'🌦'],['danger',/starv|cold|freez|thirst|extinct|sick|hurt|fire spread/i,'⚠️'],['build',/🛖|built|finished|begins a|structure|🏗/i,'🏗'],
@@ -801,7 +804,7 @@ function think(h,t){h.thought=t;if(h._discId){const r=(G.discHist||[]).find(x=>x
 const ACT_PAST={experiment:'trying things with what lay around',chop:'cutting down a tree',sticks:'gathering sticks',quarry:'breaking stone',dig:'digging into the ground',hunt:'hunting',fish:'fishing at the shore',boatfish:'fishing from a boat',
   fiber:'gathering plant fibre',weave:'weaving',farm:'tending a garden',replant:'planting a tree',build:'building a home',construct:'building with the others',idea:'imagining something new',smelt:'melting rock in the fire',stargaze:'lying on their back watching the stars',
   ponder:'sitting and thinking',talk:'talking with someone',teach:'teaching a child',study:'studying the glowing stone',write:'scratching marks in the sand',explore:'exploring',climb:'climbing the high ground',stream:'following the stream',drink:'drinking at the stream',eat:'eating',sleep:'sleeping',pray:'praying',harvest:'gathering food for winter'};
-function recordDiscovery(h,key,re,how){G.discHist=G.discHist||[];const t=tileOf(h),ty=G.type[t];
+function recordDiscovery(h,key,re,how){G.discHist=G.discHist||[];if(KNOW[key]&&!KNOW[key].minor&&typeof tlPush==='function')tlPush(KNOW[key].icon||'✨',`${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}`,'disc');const t=tileOf(h),ty=G.type[t];
   const place=(ty===T.SAND?'on the sand by the sea':ty===T.FOREST?'among the trees':ty===T.HILL||ty===T.ROCK?'up on the rocky high ground':ty===T.STREAM?'in the stream':isShore(t)?'at the water\'s edge':'in the open grass')+(G.huts.some(u=>Math.hypot(u.x-h.x,u.y-h.y)<3)?', near home':'');
   const rec={id:(G.discHist.length+1)*1000+Math.floor(R()*999),key,by:h.name,hid:h.id,t:G.tick,island:G.name,kind:G.kind||'home',age:Math.floor(h.age),re,how:how==='discovered'?'':how,
     act:h.task?h.task.kind:(h._act||''),place,season:SEASONS[effSeason()],weather:typeof weatherWords==='function'?weatherWords():'',hour:hourOf(),
@@ -870,20 +873,20 @@ function killAnimal(a,why){const i=G.animals.indexOf(a);if(i<0)return;G.animals.
   else if(left===2&&why==='hunted')log(`Only two ${a.kind==='deer'?'deer':a.kind+'s'} are left on the island.`,'red',true)}
 function animalsTick(){
   for(const a of G.animals){
-    let fleeing=false;if(a.kind==='wolf'&&(a.hunger||0)>55)continue;
+    let fleeing=false;if(a.tame||(a.kind==='wolf'&&(a.hunger||0)>55))continue;
     for(const h of G.humans){if(!h.alive)continue;const d=Math.hypot(h.x-a.x,h.y-a.y);if(d<2.2&&R()<.7){const X=clamp(Math.floor(a.x+(a.x-h.x)/d*3),0,N-1),Y=clamp(Math.floor(a.y+(a.y-h.y)/d*3),0,N-1);
       if(walk(Y*N+X)){a.tx=X+.5;a.ty=Y+.5;fleeing=true}break}}
     a.flee=fleeing?G.tick+1:a.flee;
     if(!fleeing&&Math.hypot(a.tx-a.x,a.ty-a.y)<.1&&R()<(a.kind==='rabbit'?.5:.3))for(let k=0;k<6;k++){const X=clamp(Math.floor(a.x)+ri(-4,4),0,N-1),Y=clamp(Math.floor(a.y)+ri(-4,4),0,N-1),j=Y*N+X;
       if(walk(j)&&G.type[j]!==T.STREAM&&G.type[j]!==T.SNOW){a.tx=X+rr(.2,.8);a.ty=Y+rr(.2,.8);break}}}
-  wolvesTick()
+  wolvesTick();tameTick()
 }
 function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d<.01){a.mv=false;continue}
   const st=Math.min(d,AI_(a).speed*(a.flee&&G.tick<=a.flee&&a.kind==='wolf'?1.3:1)*dh);a.x+=dx/d*st;a.y+=dy/d*st;a.walk+=dh*9;a.mv=true;if(Math.abs(dx-dy)>.01)a.face=(dx-dy)>0?1:-1}}
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -1183,7 +1186,7 @@ function finishTask(h){
       else if(!h.task)think(h,h.sig.stars?'The shape is still there. It never changes.':'One day I will understand the lights.');
       addAware(h,.15);break}
     case 'makefire':{if(!G.occ[d.i]||G.occ[d.i]===0){G.fires.push({x:d.i%N,y:(d.i/N)|0,fuel:10})}stayTask(h,'campfire',2);milestone('campfire','The first campfire is lit');break}
-    case 'campfire':{h.mood=Math.min(100,h.mood+4);if(R()<.35){const o=living().find(o=>o!==h&&dist(o,h)<3);if(o)converse(h,o)}break}
+    case 'campfire':{h.mood=Math.min(100,h.mood+4);if(!mindActive()&&R()<.3){const t=islandSpeech(h,R()<.55?'song':'story');if(t)say(h,t,5)}if(R()<.35){const o=living().find(o=>o!==h&&dist(o,h)<3);if(o)converse(h,o)}break}
     case 'construct':finishConstruct(h,d);break;
     case 'dig':{if(G.lvl[d.i]>1)digAt(h,d.i,d.goal);if(G.stock.clay>0&&h.knows.fire&&tryLearn(h,'pottery',.08))think(h,'The clay went into the fire soft and came out hard as stone!');break}
     case 'smelt':{if(G.stock.ore>=2&&G.stock.wood>=2){G.stock.ore-=2;G.stock.wood-=2;G.stock.metal+=1;spark(h);think(h,'Bright metal, poured from rock!');milestone('metal',`${h.name} smelted the first metal`)}break}
@@ -1282,6 +1285,7 @@ function isKin(a,b){return a.parents.includes(b.id)||b.parents.includes(a.id)||a
 function chatLine(h,o){
   if(mindActive()&&h.age>=5)return chatMind(h);
   if(!h.knows.language)return pick(['Hm?','Ooh!','Ah-ah.','Mmh!','Hah!','?!','Nn… ba?','Eh!']);
+  if(R()<.22){const t=islandSpeech(h,'greet');if(t)return t}
   const L=[];const add=(w,s)=>L.push([w,s]);
   if(h.sig.realized)add(3,pick(['The river and the stars are the same shape. Someone drew both.','It\'s a signature. Like when I mark my tools.','Whoever made this wanted to be found.']));
   else if(h.sig.stars)add(2,'Look up tonight. Some stars make a shape. It shouldn\'t be there.');
@@ -1982,6 +1986,7 @@ function drawAnimal(a,wx,wy){
   const k=AI_(a).size,yg=a.age<1?.65:1,s=k*yg,f=a.face,run=a.mv&&a.flee&&G.tick<=a.flee,leg=a.mv?Math.sin(a.walk)*(run?2.8:1.6)*s:0;
   const night=daylight()<.25,rest=!a.mv&&night,graze=!a.mv&&!night&&((realTime*.25+a.id*1.7)%5)<3.2;
   shadow(wx,wy,5*s,2*s,.2);
+  if(drawTame(a,wx,wy,s,f,leg,rest,graze))return;
   if(drawWild(a,wx,wy,s,f,leg,rest,graze,run))return;
   if(a.kind==='deer'){const body='#9a6a3e',dark='#6e4a2a',by=rest?3.2:run?7:6;
     if(!rest){ctx.strokeStyle=dark;ctx.lineWidth=1.3*s;ctx.beginPath();for(const[ox,ph]of[[-3,1],[3,-1]]){ctx.moveTo(wx+ox*s,wy-5*s);ctx.lineTo(wx+ox*s+leg*ph,wy-(run&&Math.sin(a.walk)>0?1.5*s:0))}ctx.stroke()}
@@ -2227,7 +2232,7 @@ function updateUI(force){
       <div>☉ Same hand: <b>${s.realized?esc(s.realized.by)+' · '+dateStr(s.realized.t):'not yet'}</b></div><div style="margin-top:4px;color:var(--dim)">${L.filter(h=>h.sig.realized).length} of ${L.length} believe the world is signed · ${lit} can read.</div></div></div>`;
     const sc=$('#sigCv').getContext('2d');sc.strokeStyle='#ffeec2';sc.lineWidth=2;for(const line of(GLYPHS[G.glyph]||{lines:[]}).lines){sc.beginPath();line.forEach((p,k)=>{const x=45+p[0]*34,y=45+p[1]*34;k?sc.lineTo(x,y):sc.moveTo(x,y)});sc.stroke()}
   }
-  if(tab==='chron'){drawChart();$('#logList').innerHTML=G.log.slice(0,160).map(e=>`<div class="e ${e.cls}"><span class="t">${dateStr(e.t)}</span><span>${esc(e.text)}</span></div>`).join('')}
+  if(tab==='chron'){drawChart();$('#timeline').innerHTML=renderTimeline();$('#logList').innerHTML=G.log.slice(0,160).map(e=>`<div class="e ${e.cls}"><span class="t">${dateStr(e.t)}</span><span>${esc(e.text)}</span></div>`).join('')}
   if(tab==='ledger')$('#ledgerList').innerHTML=G.ledger.map(e=>`<div class="e"><span class="t">${dateStr(e.t)}<br>${esc(e.real)}</span><span><b style="color:var(--mint)">${esc(e.by||'')}</b> ${esc(e.text)}</span></div>`).join('')||'<div class="hint">Nothing yet.</div>';
   updateInspector();drawMinimapDots();
 }
@@ -3288,7 +3293,7 @@ function toolName(h,k){const M=hasMetal(h),T0=h.knows.tools;
     build:T0?'stone mallet':'bare hands',construct:M?'metal hammer':T0?'stone mallet':'bare hands',repair:T0?'stone mallet':'bare hands',smelt:'leather bellows',harvest:h.knows.weaving?'woven basket':'arms',
     weave:'frame loom',hunt:weapon(h).name,fish:fishGear(h,false),boatfish:fishGear(h,true),makefire:'fire drill'})[k]||''}
 /* ---------- hunting: stalk into range, then strike or shoot ---------- */
-function startHunt(h){if(!G.animals.length)return false;let best=null,bd=1e9;for(const a of G.animals){const d=Math.hypot(a.x-h.x,a.y-h.y);if(d<bd){bd=d;best=a}}
+function startHunt(h){if(!G.animals.length)return false;let best=null,bd=1e9;for(const a of G.animals){if(a.tame)continue;const d=Math.hypot(a.x-h.x,a.y-h.y);if(d<bd){bd=d;best=a}}
   if(bd>24)return false;const W=weapon(h),ax=best.x,ay=best.y,lo=Math.min(1.1,W.range*.5);
   if(goTask(h,'hunt',i=>{const d=Math.hypot(i%N+.5-ax,((i/N)|0)+.5-ay);return d<=W.range&&d>=lo},1,{aid:best.id,w:W.id},2500)){
     think(h,W.id==='bow'?`A ${best.kind}. Close enough for the bow… slowly.`:W.id==='spear'?`A ${best.kind}. If I creep close enough to throw…`:best.kind==='deer'?'A deer. If I am quiet…':'Rabbit! Fast, but I am faster.');return true}return false}
@@ -3296,7 +3301,7 @@ function shoot(h,a,W){if(G!==viewI)return;const[x0,y0]=W2(h.x,h.y),[x1,y1]=W2(a.
 function finishHunt(h,d){const a=G.animals.find(a=>a.id===d.aid),W=weapon(h);
   if(!a){think(h,'It got away.');return}const dd=Math.hypot(a.x-h.x,a.y-h.y);if(dd>W.range+1.3){think(h,'It moved off before I was ready.');return}
   shoot(h,a,W);h.face=a.x-a.y>h.x-h.y?1:-1;
-  const p=W.hit*(1+catB('hunt'))*skillMult(h,'hunt')*(.7+h.tr.bold*.5)*(a.mv?.7:1)*(dd>W.range*.8?.8:1)*(a.kind==='rabbit'?.85:1);
+  const p=W.hit*(1+catB('hunt'))*skillMult(h,'hunt')*(.7+h.tr.bold*.5)*(a.mv?.7:1)*(dd>W.range*.8?.8:1)*(a.kind==='rabbit'?.85:1)*(G.animals.some(d=>d.kind==='dog'&&d.owner===h.id)?1.25:1);
   if(R()<p){const meat=a.kind==='rabbit'?30:60;h.hunger=Math.max(0,h.hunger-meat*.6);G.stock.food=(G.stock.food||0)+AI_(a).meat;G.stock.hide=(G.stock.hide||0)+AI_(a).hide;if(!G.disc.cooking&&R()<.1)catchIll(h,'gut',.35);
     for(const o of living())if(o!==h&&dist(o,h)<5&&a.kind==='deer')o.hunger=Math.max(0,o.hunger-20);
     killAnimal(a,'hunted');h.carry={kind:a.kind,until:G.tick+4};emote(h,'!');think(h,W.id==='bow'?'The arrow flew true. Meat for everyone tonight.':a.kind==='deer'?'Meat for everyone tonight!':'Got it.');milestone('hunt',`${h.name} made the first kill`)}
@@ -3470,11 +3475,12 @@ function spawnExtraWildlife(g,kind){const rng=mulberry32((g.seed>>>0)^0xB0A7),pi
   const nb=Math.round(N*N/4096*({forest:4,continent:4,home:2.5,meadow:1.5,rocky:1}[kind]??0)),nw=({forest:4,continent:6,rocky:3}[kind]||0);
   const cx=g.cx||N/2,cy=g.cy||N/2;
   for(let k=0;k<nb;k++){const i=pickT();if(i>=0)addAnimal('boar',i%N,(i/N)|0)}
+  const ng=Math.round(N*N/4096*({rocky:5,meadow:4,home:3,continent:4,forest:1}[kind]??0));for(let k=0;k<ng;k++){const i=pickT();if(i>=0)addAnimal('goat',i%N,(i/N)|0)}
   for(let k=0;k<nw;k++){let i=-1;for(let t=0;t<60;t++){const j=pickT();if(j>=0&&Math.hypot(j%N-cx,((j/N)|0)-cy)>N*.22){i=j;break}}if(i>=0)addAnimal('wolf',i%N,(i/N)|0)}}
 function wolvesTick(){const W=G.animals.filter(a=>a.kind==='wolf');if(!W.length)return;const night=daylight()<.3,winter=seasonOf()===3;
   for(const w of W){w.hunger=Math.min(100,(w.hunger||30)+(winter?.42:.26));
     const near=living().filter(h=>!h.away&&Math.hypot(h.x-w.x,h.y-w.y)<6);
-    const scared=near.length>=2&&near.some(h=>!h.children.length||h.age>16)||G.fires.some(f=>Math.hypot(f.x-w.x,f.y-w.y)<5)||near.some(h=>h.knows.torch&&night&&R()<.5);
+    const scared=near.length>=2&&near.some(h=>!h.children.length||h.age>16)||G.fires.some(f=>Math.hypot(f.x-w.x,f.y-w.y)<5)||G.animals.some(d=>d.kind==='dog'&&Math.hypot(d.x-w.x,d.y-w.y)<4)||near.some(h=>h.knows.torch&&night&&R()<.5);
     if(scared&&near.length){const h=near[0],d=Math.max(.1,Math.hypot(h.x-w.x,h.y-w.y));w.tx=clamp(w.x+(w.x-h.x)/d*5,1,N-2);w.ty=clamp(w.y+(w.y-h.y)/d*5,1,N-2);w.flee=G.tick+1;continue}
     if(w.hunger>55){const preys=G.animals.filter(a=>a.kind==='rabbit'||a.kind==='deer'),pr=preys.sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y))[0];
       const lone=w.hunger>75&&(night||winter)?near.find(h=>!living().some(o=>o!==h&&!o.away&&dist(o,h)<4)):null;
@@ -3730,6 +3736,58 @@ function festivalDay(){if(!G.disc.language||!(G.creed||[]).length)return;const L
     f.n++;for(const h of L){addThought(h,'fest','Celebrated '+name,7,2);if(R()<.5)addMem(h,`${f.n===1?'For the first time, ':''}${desc}.`)}
     if(/Fire/.test(name)&&G.disc.fire){const c=L[0];G.fires.push({x:Math.floor(c.x),y:Math.floor(c.y),fuel:30,t:G.tick})}
     log(`${ic} ${f.n===1?'A new custom: ':''}${name}${f.local?' (“'+f.local+'”)':''} — ${desc}.`,'gold',true);break}}
+
+/* =====================================================================================
+   TAMING — wolves that linger by the fire become dogs over time; goats are led into pens.
+   ===================================================================================== */
+Object.assign(ANIMAL_INFO,{dog:{size:.56,life:[10,14],speed:3,meat:0,hide:0,cap:6,breed:.05,icon:'🐕',name:'dog'},
+  goat:{size:.55,life:[8,12],speed:2.2,meat:6,hide:1,cap:18,breed:.08,icon:'🐐',name:'goat'}});
+function tameDay(){const L=living().filter(h=>!h.away&&h.age>=10);if(!L.length)return;const night=true;
+  // wolves: hungry ones that keep circling the firelight get scraps from the kind-hearted
+  if(G.disc.fire&&G.disc.hunting&&(G.stock.food||0)>3){for(const w of G.animals.filter(a=>a.kind==='wolf')){const nearFire=G.fires.some(f=>Math.hypot(f.x-w.x,f.y-w.y)<9);if(!nearFire||(w.hunger||0)<35)continue;
+      const giver=L.filter(h=>h.tr.kindness>.55&&Math.hypot(h.x-w.x,h.y-w.y)<14).sort((a,b)=>b.tr.kindness-a.tr.kindness)[0];if(!giver||R()>.35)continue;
+      w.trust=(w.trust||0)+rr(.12,.3);w.hunger=Math.max(0,(w.hunger||0)-25);G.stock.food-=.5;
+      if(!w._fed){w._fed=1;think(giver,'The grey one watches the fire again. I threw it a bone… it did not run.');addMem(giver,'I fed a wolf scraps by the fire.')}
+      if(w.trust>=1){w.kind='dog';w.tame=1;w.owner=giver.id;w.hunger=0;log(`🐕 A wolf that had been taking scraps from ${giver.name} for many nights now follows ${giver.sex==='F'?'her':'him'} everywhere. The first dog.`,'gold',true);
+        milestone('dog','The first wolf became a dog');addMem(giver,'The wolf follows me now. It is not wild anymore.');addThought(giver,'dog','A loyal companion',8,10);for(const o of L)if(o!==giver&&R()<.5)addQ(o,`Why does the wolf follow ${giver.name}?`)}}}
+  // goats: once people pen animals, they lead wild goats home
+  const pen=(G.fixtures||[]).find(f=>f.kind==='pen');
+  if(pen&&(G.disc.herding||G.disc.fencing||G.disc.c_fenceherd)&&R()<.25){const wild=G.animals.filter(a=>a.kind==='goat'&&!a.tame).sort((a,b)=>Math.hypot(a.x-pen.x,a.y-pen.y)-Math.hypot(b.x-pen.x,b.y-pen.y))[0];
+    if(wild&&G.animals.filter(a=>a.tame&&a.kind==='goat').length<10){const h=pick(L);wild.tame=1;wild.pen={x:pen.x,y:pen.y};wild.x=pen.x+.5;wild.y=pen.y+.5;wild.tx=wild.x;wild.ty=wild.y;
+      if(!G.milestones.goat){milestone('goat','The first goat was penned');addMem(h,'I led a wild goat into the pen. It will give us milk.')}else log(`🐐 ${h.name} led another goat into the pen.`,'',false)}}
+  // tame goats give milk; tame dogs breed tame
+  const milk=G.animals.filter(a=>a.kind==='goat'&&a.tame&&a.age>=1).length;if(milk)G.stock.food=(G.stock.food||0)+milk*.6;
+  for(const a of G.animals)if(a.kind==='dog')a.tame=1;}
+function tameTick(){for(const a of G.animals){if(!a.tame)continue;
+  if(a.kind==='dog'){let o=byId(a.owner);if(!o||!o.alive||o.away){o=living().filter(h=>!h.away).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];a.owner=o?o.id:0}
+    if(o){const d=Math.hypot(o.x-a.x,o.y-a.y);if(d>1.8){a.tx=o.x+(R()-.5)*1.2;a.ty=o.y+(R()-.5)*1.2}else if(R()<.2){a.tx=clamp(o.x+(R()-.5)*3,1,N-2);a.ty=clamp(o.y+(R()-.5)*3,1,N-2)}}}
+  else if(a.pen){if(R()<.3){a.tx=a.pen.x+rr(.15,.85);a.ty=a.pen.y+rr(.15,.85)}}}}
+function drawTame(a,wx,wy,s,f,leg,rest,graze){
+  if(a.kind==='dog'){const c=a.id%2?'#8a6a48':'#5b4a3c',by=rest?2:4;if(!rest){ctx.strokeStyle=c;ctx.lineWidth=1.2*s;ctx.beginPath();for(const[ox,ph]of[[-2.6,1],[2.6,-1]]){ctx.moveTo(wx+ox*s,wy-3*s);ctx.lineTo(wx+ox*s+leg*ph*.8,wy)}ctx.stroke()}
+    ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(wx,wy-by*s,4.2*s,2.1*s,0,0,7);ctx.fill();const hx=wx+f*4.4*s,hy=wy-(by+2.2)*s;ctx.beginPath();ctx.ellipse(hx,hy,1.9*s,1.5*s,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.moveTo(hx-f*.6*s,hy-1*s);ctx.lineTo(hx-f*.1*s,hy-3*s);ctx.lineTo(hx+f*.6*s,hy-1*s);ctx.fill();ctx.fillStyle='#e9dcc6';ctx.beginPath();ctx.ellipse(hx+f*1.4*s,hy+.5*s,.9*s,.6*s,0,0,7);ctx.fill();
+    const wag=Math.sin(realTime*(a.mv?14:6)+a.id)*1.4;ctx.strokeStyle=c;ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(wx-f*4*s,wy-(by+.5)*s);ctx.quadraticCurveTo(wx-f*5.5*s,wy-(by+3)*s,wx-f*(5+wag*.3)*s,wy-(by+3.6+wag*.3)*s);ctx.stroke();return true}
+  if(a.kind==='goat'){const c=a.id%3?'#e8e2d6':'#9b8a74',by=rest?2.2:4.4;if(!rest){ctx.strokeStyle='#5e5040';ctx.lineWidth=1*s;ctx.beginPath();for(const[ox,ph]of[[-2.6,1],[2.6,-1]]){ctx.moveTo(wx+ox*s,wy-3*s);ctx.lineTo(wx+ox*s+leg*ph*.6,wy)}ctx.stroke()}
+    ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(wx,wy-by*s,4.4*s,2.5*s,0,0,7);ctx.fill();const hx=wx+f*(graze?4.6:4.2)*s,hy=wy-(graze?by-1:by+2.6)*s;ctx.beginPath();ctx.ellipse(hx,hy,1.7*s,1.3*s,graze?.5*f:0,0,7);ctx.fill();
+    ctx.strokeStyle='#4a3f33';ctx.lineWidth=.8*s;ctx.beginPath();ctx.moveTo(hx-f*.3*s,hy-1*s);ctx.quadraticCurveTo(hx-f*2*s,hy-3.4*s,hx-f*2.6*s,hy-1.6*s);ctx.stroke();ctx.fillStyle='#d8cfbf';ctx.fillRect(hx+f*.6*s-.4,hy+1*s,.8,1.6*s);return true}
+  return false}
+
+/* =====================================================================================
+   ISLAND SPEECH — songs, stories and greetings in each island's own words
+   ===================================================================================== */
+function islandSpeech(h,mode){if(!h.knows.language||!G.lex)return null;const w=c=>wordFor(G,c);const have=LEX_CONCEPTS.map(c=>c[0]).filter(c=>w(c));if(have.length<4)return null;const any=()=>w(pick(have)),cap=t=>t[0].toUpperCase()+t.slice(1);
+  if(mode==='song'){const a=any(),b=any();return`♪ ${cap(a)} ${b}, ${b} ${a}… ${w('sun')||any()}-${w('song')||'la'}! ♪`}
+  if(mode==='story'){const sky=w('sky')||any(),fire=w('fire')||any();return pick([`Long ago, ${fire} fell from the ${sky}…`,`The first ones woke by the ${w('sea')||any()}, and ${w('god')||'someone'} watched.`,`${cap(w('stranger')||any())} came over the ${w('sea')||'water'} with ${w('food')||any()}…`])}
+  return pick([`${cap(w('hello')||any())}! ${cap(w('food')||any())}?`,`${cap(w('yes')||any())}, ${w('friend')||any()}.`,`${cap(any())}! ${cap(any())}!`])}
+
+/* =====================================================================================
+   TIMELINE — the big moments of an island, kept for the Chronicle
+   ===================================================================================== */
+const TL_RE=/^★|A new age begins|A new custom|⚔️|🕊|🏕|first trading boat|first dog|became a dog|is gone|made peace|The first/;
+function tlPush(ic,text,kind){G.timeline=G.timeline||[];if(ic==='⭐'&&G.timeline.some(e=>e.t===G.tick))return;G.timeline.push({t:G.tick,ic,text,kind});if(G.timeline.length>400)G.timeline.shift()}
+function renderTimeline(){const T0=(G.timeline||[]);if(!T0.length)return'<div class="hint">Nothing remembered yet.</div>';const byY={};for(const e of T0){const y=Math.floor(e.t/TPY)+1;(byY[y]=byY[y]||[]).push(e)}
+  const col={disc:'#7dd3fc',age:'#f6c76b',war:'#f87171',peace:'#6ee7b7',culture:'#c4b5fd',people:'#fda4af',other:'#cbd5e1'};
+  return Object.entries(byY).reverse().map(([y,es])=>`<div class="tly"><div class="tlyh">Year ${y}</div>${es.slice().reverse().map(e=>`<div class="tle"><i style="background:${col[e.kind]||col.other}"></i><span class="tic">${e.ic}</span><div><div>${esc(e.text)}</div><div class="tlt">${dateStr(e.t)}</div></div></div>`).join('')}</div>`).join('')}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
