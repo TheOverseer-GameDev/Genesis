@@ -418,7 +418,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v16 moods+skills</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v17 paths+clothing eras</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -879,6 +879,7 @@ function animalsTick(){
 function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d<.01){a.mv=false;continue}
   const st=Math.min(d,(a.kind==='deer'?2.3:2.8)*dh);a.x+=dx/d*st;a.y+=dy/d*st;a.walk+=dh*9;a.mv=true;if(Math.abs(dx-dy)>.01)a.face=(dx-dy)>0?1:-1}}
 function newDay(){
+  if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
   ecologyDay();energyDay();knowledgeDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
@@ -1504,7 +1505,8 @@ function renderTerrain(low){
   buildHeights(G);const C=G._hc,Lc=G._lc,SL=G._sl;
   // per-tile colour, stream mask
   const cr=new Float32Array(N*N),cg=new Float32Array(N*N),cb=new Float32Array(N*N),sm=new Float32Array(N*N);
-  for(let i=0;i<N*N;i++){const[c,f]=topColor(i,season);cr[i]=c[0]*f;cg[i]=c[1]*f;cb[i]=c[2]*f;sm[i]=G.type[i]===T.STREAM?1:0}
+  const wear=new Float32Array(N*N);if(G.paths)for(const k in G.paths)wear[+k]=Math.min(1,G.paths[k]/30);
+  for(let i=0;i<N*N;i++){const[c,f]=topColor(i,season);cr[i]=c[0]*f;cg[i]=c[1]*f;cb[i]=c[2]*f;sm[i]=G.type[i]===T.STREAM?1:0;if(wear[i]>0&&G.type[i]>=T.SAND){const k=wear[i]*.6;cr[i]=lerp(cr[i],150,k);cg[i]=lerp(cg[i],122,k);cb[i]=lerp(cb[i],86,k)}}
   const WG=N*4,wig=new Float32Array(WG*WG*2);for(let y=0;y<WG;y++)for(let x=0;x<WG;x++){wig[(y*WG+x)*2]=(vnoise(x*.22,y*.22,G.seed+5)-.5)*.9;wig[(y*WG+x)*2+1]=(vnoise(x*.22+40,y*.22+40,G.seed+6)-.5)*.9}
   const SNOW=G.wx&&G.rules.weather?G.wx.snow:0,ICE=G.wx&&G.rules.weather&&G.wx.ice>.35?clamp((G.wx.ice-.2)*1.6,0,1):0;
   const img=new ImageData(W,Hh),d=img.data,shal=[64,190,205],deepC=PAL.deep,sand=PAL.sand,strC=PAL.stream;
@@ -1625,7 +1627,7 @@ function draw(dt){
   for(const f of G.fires)objs.push([f.x+f.y+1,4,f,f.x+.5,f.y+.5]);
   for(const q of G.graves)objs.push([q.x+q.y+1,5,q,q.x+.5,q.y+.5]);
   for(const m of G.marks)objs.push([m.x+m.y+1,6,m,m.x+.5,m.y+.5]);
-  for(const h of G.humans)if(h.alive&&!h.away){if(indoors(h)){if(h.task.kind==='sleep'&&R2()<.006){const[wx,wy]=W2(h.x,h.y);particles.push({wx:wx+4,wy:wy-26,vx:6,vy:-10,life:1.8,max:1.8,txt:'z',c:'#dfe9ff',screen:1})}continue}objs.push([h.x+h.y+.05,7,h,h.x,h.y])}
+  for(const h of G.humans)if(h.alive&&!h.away){if(indoors(h)){if(h.task.kind==='sleep'&&R2()<.006){const[wx,wy]=W2(h.x,h.y);particles.push({wx:wx+4,wy:wy-26,vx:6,vy:-10,life:1.8,max:1.8,txt:'z',c:'#dfe9ff',screen:1})}continue}const ti=tileOf(h);if(G.huts.some(u=>u.done&&u.y*N+u.x===ti)){const fx=Math.floor(h.x)+.96,fy=Math.floor(h.y)+.96;objs.push([fx+fy+.05,7,h,fx,fy])}else objs.push([h.x+h.y+.05,7,h,h.x,h.y])}
   if(lowMode)objs.length=0;
   objs.sort((a,b)=>a[0]-b[0]);
   castShadows(objs);
@@ -1634,6 +1636,7 @@ function draw(dt){
     switch(o[1]){case 0:drawTree(o[2],wx,wy,es);break;case 1:drawBush(o[2],wx,wy,es);break;case 2:drawRock(o[2],wx,wy,es);break;
       case 3:drawHut(o[2],wx,wy,es);break;case 4:drawFire(o[2],wx,wy);break;case 5:drawGrave(o[2],wx,wy);break;case 6:drawMark(o[2],wx,wy);break;case 8:drawAnimal(o[2],wx,wy);break;case 9:drawStruct(o[2],wx,wy,es);break;case 7:drawHuman(o[2],wx,wy);break}}
   drawParticles(dt);
+  drawFireflies(dl);
   drawBoats();
   ctx.save();ctx.translate(terrainCv._x||0,terrainCv._y||0);drawBirds(dt,dl);drawClouds(dt,rain);ctx.restore();
   // screen space: weather, night, lights, labels
@@ -1672,6 +1675,7 @@ function drawStars(W,H,night){
 }
 function drawWater(rain){
   const t=realTime;ctx.lineWidth=1;
+  if(rain&&isRaining()&&waterCells.length){ctx.strokeStyle='rgba(230,245,255,.35)';for(let k=0;k<26;k++){const w=waterCells[(Math.random()*waterCells.length)|0],ph=(t*2+k)%1;ctx.beginPath();ctx.ellipse(w[0]+(k%5-2)*4,w[1]+(k%3-1)*2,1+ph*5,(1+ph*5)*.45,0,0,7);ctx.stroke()}}
   for(const w of waterCells){const v=Math.sin(t*1.6+w[2]*.7+w[3]*.45)+Math.sin(t*.9-w[2]*.3+w[3]*.8)*.6;
     if(v>.9){ctx.strokeStyle=`rgba(220,250,255,${(v-.9)*.35})`;ctx.beginPath();ctx.moveTo(w[0]-6,w[1]);ctx.quadraticCurveTo(w[0],w[1]-1.5,w[0]+6,w[1]);ctx.stroke()}
     if(w[4]===T.STREAM&&iceOn())continue;
@@ -1830,6 +1834,12 @@ function castShadows(objs){sunState();if(!SUN.on||SUN.alpha<.03)return;
 function convexHull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
   for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
   up.pop();lo.pop();return lo.concat(up)}
+/* ---------- fireflies on warm nights ---------- */
+let FLIES=[];
+function drawFireflies(dl){if(!G.rules.weather||seasonOf()!==1||dl>.35||isRaining()||view.s<.6){FLIES.length=0;return}
+  if(FLIES.length<40&&forestCells.length){const c=forestCells[(Math.random()*forestCells.length)|0],[wx,wy]=W2(c[0]+Math.random(),c[1]+Math.random());FLIES.push({x:wx,y:wy-6-Math.random()*14,p:Math.random()*6,l:4+Math.random()*6})}
+  for(const f of FLIES){f.l-=1/60;f.p+=.05;f.x+=Math.sin(f.p*1.3)*.25;f.y+=Math.cos(f.p)*.15;const a=Math.max(0,Math.sin(f.p*2))*(1-dl*2);ctx.fillStyle=`rgba(230,255,140,${a})`;ctx.beginPath();ctx.arc(f.x,f.y,.9,0,7);ctx.fill();if(a>.5)lights.push([f.x,f.y,7,'210,255,120',.35*a])}
+  FLIES=FLIES.filter(f=>f.l>0)}
 /* ---------- colour grading ---------- */
 let VIG=null;
 function gradeFrame(Wd,Hd){const dl=daylight(),hr=hourOf()+frac,low=dl>0?clamp(1-Math.abs(hr-12.5)/6.2,0,1):0,warm=1-low;
@@ -2037,7 +2047,7 @@ function drawHuman(h,wx,wy){
   if(h.task&&h.task.kind==='boatfish'&&!h.path.length){const v=G.structs.find(s=>s.id===h.task.data.vid);if(v){const q=W2(v.x+.5,v.y+.5);wx=q[0];wy=q[1]-3}}
   const s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*HUMAN_SCALE,acting=h.task&&!h.path.length,k=acting?h.task.kind:'walk';
   const moving=isRemote(G)?!!h._mv:(h.path.length>0&&SPEEDS[speedIdx]>0),ph=h.walk,sw=moving?Math.sin(ph)*2.6*s:0;
-  const skin=SKIN[h.look.skin],hair=h.age>58?hex('#cfcfcf'):HAIR[h.look.hair],cloth=CLOTH[h.look.cloth];
+  const skin=SKIN[h.look.skin],hair=h.age>58?hex('#cfcfcf'):HAIR[h.look.hair],cloth=!G.disc.weaving?mix(hex('#8a6a4a'),hex('#6e5238'),(h.id%3)/3):!(G.disc.dyes||G.disc.c_clothdye)?mix(hex('#cdbb94'),hex('#b8a47c'),(h.id%3)/3):CLOTH[h.look.cloth];
   if(selected===h.id){ctx.strokeStyle=`rgba(110,231,183,${.6+.3*Math.sin(realTime*4)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(wx,wy,9*s,4*s,0,0,7);ctx.stroke()}
   shadow(wx,wy,5*s,2.2*s,.25);
   const lying=k==='sleep'||k==='stargaze';
@@ -2065,6 +2075,7 @@ function drawHuman(h,wx,wy){
   else{ctx.arc(wx,hy-.6*s,3.8*s,Math.PI,Math.PI*2);ctx.fill();
     if(h.look.style===1){ctx.fillRect(wx-3.8*s,hy-.6*s,1.6*s,6*s);ctx.fillRect(wx+2.2*s,hy-.6*s,1.6*s,6*s)}
     if(h.look.style===2){ctx.beginPath();ctx.arc(wx-h.face*2.5*s,hy-3.5*s,1.7*s,0,7);ctx.fill()}}
+  if(h.sex==='M'&&h.age>18&&h.look.hair%2===0){ctx.fillStyle=rgb(hair,.9);ctx.beginPath();ctx.ellipse(wx+h.face*.6*s,hy+2.3*s,2.6*s,1.9*s,0,0,Math.PI);ctx.fill()}
   ctx.fillStyle='#2a1a10';ctx.fillRect(wx+h.face*1.4*s-.5,hy-.2,1,1);ctx.fillRect(wx+h.face*.1*s-.5,hy-.2,1,1);
   if(k==='pray'){ctx.strokeStyle=`rgba(255,230,150,${.4+.3*Math.sin(realTime*3)})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(wx,hy-6*s,4*s,1.3*s,0,0,7);ctx.stroke()}
   bubbleQ.push([h,wx,hy-6*s]);
@@ -2125,7 +2136,7 @@ function moveHumans(dh){
   for(const h of G.humans){if(!h.alive||!h.path.length)continue;const sp2=(h.age<12?2.2:h.age>60?2:3)*(G.type[tileOf(h)]===T.STREAM?.6:1)*(G.wx&&G.rules.weather?1-G.wx.snow*.3-(G.wx.type==='blizzard'?.25:G.wx.type==='storm'?.1:0):1);let bud=sp2*dh;
     while(bud>0&&h.path.length){const[tx,ty]=h.path[0],gx=tx+.5,gy=ty+.5,dx=gx-h.x,dy=gy-h.y,d=Math.hypot(dx,dy);
       if(Math.abs(dx-dy)>.01)h.face=(dx-dy)>0?1:-1;
-      if(d<=bud){h.x=gx;h.y=gy;bud-=d;h.path.shift()}else{h.x+=dx/d*bud;h.y+=dy/d*bud;bud=0}}
+      if(d<=bud){h.x=gx;h.y=gy;bud-=d;h.path.shift();if(!isRemote(G)){const ti=Math.floor(gy)*N+Math.floor(gx);G.paths=G.paths||{};G.paths[ti]=Math.min(60,(G.paths[ti]||0)+1)}}else{h.x+=dx/d*bud;h.y+=dy/d*bud;bud=0}}
     h.walk+=dh*7}}
 /* =====================================================================================
    UI
