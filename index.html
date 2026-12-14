@@ -418,7 +418,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v17 paths+clothing eras</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v18 wildlife+illness+culture</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -658,7 +658,7 @@ function genRivers(g,n){const N2=N;for(let r=0;r<n;r++){let best=-1,bh=0;for(let
 function addTree(x,y,kind,age){G.occ[y*N+x]=1;const t={x,y,kind,s:rr(.8,1.25),ph:R()*6.28,ox:rr(-.15,.15),oy:rr(-.15,.15),age:age===undefined?rr(4,60):age,stump:0};G.trees.push(t);return t}
 function addBush(x,y,f){G.occ[y*N+x]=2;G.bushes.push({x,y,fruit:f,grow:R(),ox:rr(-.15,.15),oy:rr(-.15,.15),seed:ri(0,9999)})}
 function addRock(x,y){G.occ[y*N+x]=3;G.rocks.push({x,y,s:rr(.7,1.3),ox:rr(-.2,.2),oy:rr(-.2,.2),k:ri(0,2),hp:3})}
-function addAnimal(kind,x,y,age){const a={id:G.nextAnimal++,kind,x:x+.5,y:y+.5,tx:x+.5,ty:y+.5,age:age===undefined?rr(1,4):age,life:kind==='deer'?rr(9,14):rr(3,5),face:1,walk:0,ph:R()*6};G.animals.push(a);return a}
+function addAnimal(kind,x,y,age){const a={id:G.nextAnimal++,kind,x:x+.5,y:y+.5,tx:x+.5,ty:y+.5,age:age===undefined?rr(1,4):age,life:rr(...(ANIMAL_INFO[kind]||ANIMAL_INFO.deer).life),face:1,walk:0,ph:R()*6};G.animals.push(a);return a}
 const matureTree=t=>!t.stump&&t.age>=3;
 const treeRatio=()=>G.trees.filter(t=>!t.stump).length/Math.max(1,G.treeStart);
 const woodTarget=()=>6+3*living().length+(G.plan&&G.plan.cost.wood?G.plan.cost.wood:0)+(living().some(h=>h.knows.shelter&&!ownHut(h)&&h.age>=16)?8:0);
@@ -743,8 +743,8 @@ function pickWeather(){const w=G.wx,s=seasonOf(),hr=hourOf();w.anom=clamp(w.anom
   w.wind={storm:rr(.75,1),blizzard:rr(.8,1),rain:rr(.2,.6),snow:rr(.1,.45),fog:rr(0,.1),cloudy:rr(.15,.5),clear:rr(.03,.35)}[w.type];
   w.cloud={clear:rr(.03,.2),cloudy:rr(.55,.8),fog:.6,rain:.85,storm:1,snow:.85,blizzard:1}[w.type];
   if(w.type!==prev){const msg={rain:'🌧 Rain sweeps over the island.',storm:'⛈ A storm rolls in: howling wind and driving rain.',snow:'🌨 Snow begins to fall.',blizzard:'🌬 A blizzard: wind and snow so thick you cannot see.',fog:'🌫 A thick fog settles over the land.',clear:prev==='storm'||prev==='blizzard'?'The storm passes. The sky clears.':''}[w.type];
-    if(msg)log(msg,'cyan');
-    if((w.type==='snow'||w.type==='blizzard')&&w.firstSnow!==yearOf()){w.firstSnow=yearOf();log('❄ The first snow of the year.','cyan',true);for(const h of living())if(h.age>=3&&!h.away){addMem(h,'White, cold things fell from the sky.');if(R()<.6)addQ(h,'What is the white that falls from the sky?')}}}}
+    if(msg)log(msg,'cyan');if(w.type==='storm'||w.type==='blizzard')mythMoment('storm');
+    if((w.type==='snow'||w.type==='blizzard')&&w.firstSnow!==yearOf()){w.firstSnow=yearOf();log('❄ The first snow of the year.','cyan',true);mythMoment('snow');for(const h of living())if(h.age>=3&&!h.away){addMem(h,'White, cold things fell from the sky.');if(R()<.6)addQ(h,'What is the white that falls from the sky?')}}}}
 function weatherHour(){ensureClimate(G);const w=G.wx;
   if(!G.rules.weather){w.type='clear';w.snow=0;w.ice=0;w.cloud=.1;w.wind=.15;w.temp=18;return}
   if(G.tick>=w.until)pickWeather();
@@ -857,31 +857,32 @@ function ecologyDay(){
   // animals age, die, and breed in the warm seasons
   for(const a of G.animals)a.age+=1/DPY;
   for(const a of G.animals.filter(a=>a.age>a.life))killAnimal(a,'old age');
-  if(es<=1)for(const kind of['deer','rabbit']){const L=G.animals.filter(a=>a.kind===kind),cap=kind==='deer'?28:45;
-    if(L.length>=2&&L.length<cap){const pairs=Math.floor(L.length/2),ch=kind==='deer'?.07:.14;for(let k=0;k<pairs;k++)if(R()<ch){const m=pick(L);addAnimal(kind,Math.floor(m.x),Math.floor(m.y),0)}}}
+  if(es<=1)for(const kind in ANIMAL_INFO){const L=G.animals.filter(a=>a.kind===kind),cap=Math.round(ANIMAL_INFO[kind].cap*N*N/4096);
+    if(L.length>=2&&L.length<cap){const pairs=Math.floor(L.length/2),ch=ANIMAL_INFO[kind].breed;for(let k=0;k<pairs;k++)if(R()<ch){const m=pick(L);addAnimal(kind,Math.floor(m.x),Math.floor(m.y),0)}}}
   // wooden huts slowly rot
   for(const u of[...G.huts]){if(!u.done||u.stone)continue;u.hp=(u.hp===undefined?100:u.hp)-100/(DPY*3);
     if(u.hp<=0){G.huts.splice(G.huts.indexOf(u),1);G.occ[u.y*N+u.x]=0;for(const id of u.owners){const o=byId(id);if(o&&o.hutId===u.id)o.hutId=0}
       log(`🛖 A hut collapsed. The timber rotted through.`,'red',true)}}
 }
 function killAnimal(a,why){const i=G.animals.indexOf(a);if(i<0)return;G.animals.splice(i,1);const left=G.animals.filter(b=>b.kind===a.kind).length;
-  if(left===0){log(`${a.kind==='deer'?'🦌':'🐇'} The last ${a.kind} on the island is gone${why==='hunted'?', hunted out':''}. There will be no more.`,'red',true);milestone('extinct_'+a.kind,`The ${a.kind==='deer'?'deer':'rabbits'} are extinct`)}
-  else if(left===2&&why==='hunted')log(`Only two ${a.kind==='deer'?'deer':'rabbits'} are left on the island.`,'red',true)}
+  if(left===0){log(`${AI_(a).icon} The last ${a.kind} on the island is gone${why==='hunted'?', hunted out':''}. There will be no more.`,'red',true);milestone('extinct_'+a.kind,`The ${a.kind==='deer'?'deer':'rabbits'} are extinct`)}
+  else if(left===2&&why==='hunted')log(`Only two ${a.kind==='deer'?'deer':a.kind+'s'} are left on the island.`,'red',true)}
 function animalsTick(){
   for(const a of G.animals){
-    let fleeing=false;
+    let fleeing=false;if(a.kind==='wolf'&&(a.hunger||0)>55)continue;
     for(const h of G.humans){if(!h.alive)continue;const d=Math.hypot(h.x-a.x,h.y-a.y);if(d<2.2&&R()<.7){const X=clamp(Math.floor(a.x+(a.x-h.x)/d*3),0,N-1),Y=clamp(Math.floor(a.y+(a.y-h.y)/d*3),0,N-1);
       if(walk(Y*N+X)){a.tx=X+.5;a.ty=Y+.5;fleeing=true}break}}
     a.flee=fleeing?G.tick+1:a.flee;
     if(!fleeing&&Math.hypot(a.tx-a.x,a.ty-a.y)<.1&&R()<(a.kind==='rabbit'?.5:.3))for(let k=0;k<6;k++){const X=clamp(Math.floor(a.x)+ri(-4,4),0,N-1),Y=clamp(Math.floor(a.y)+ri(-4,4),0,N-1),j=Y*N+X;
       if(walk(j)&&G.type[j]!==T.STREAM&&G.type[j]!==T.SNOW){a.tx=X+rr(.2,.8);a.ty=Y+rr(.2,.8);break}}}
+  wolvesTick()
 }
 function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);if(d<.01){a.mv=false;continue}
-  const st=Math.min(d,(a.kind==='deer'?2.3:2.8)*dh);a.x+=dx/d*st;a.y+=dy/d*st;a.walk+=dh*9;a.mv=true;if(Math.abs(dx-dy)>.01)a.face=(dx-dy)>0?1:-1}}
+  const st=Math.min(d,AI_(a).speed*(a.flee&&G.tick<=a.flee&&a.kind==='wolf'?1.3:1)*dh);a.x+=dx/d*st;a.y+=dy/d*st;a.walk+=dh*9;a.mv=true;if(Math.abs(dx-dy)>.01)a.face=(dx-dy)>0?1:-1}}
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();
+  ecologyDay();energyDay();knowledgeDay();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -918,6 +919,7 @@ function humanTick(h,hr){
     if(h.thirst>=100){h.health-=2.2;h.cause='thirst'}}else h.thirst=0;
   if(!h.knows.language&&h.age>=1){const sp=Math.min(3,living().filter(o=>o!==h&&o.knows.language&&dist(o,h)<4).length);
     if(sp&&R()<sp*1.2/TPY*(h.age<8?1:.35)*(.6+h.tr.curiosity*.5))learn(h,'language',h.age<8?'picked up from the people around me':'word by word, late in life')}
+  illnessTick(h);
   if((G.tick+h.id)%4===0)noteHuts(h);
   if((G.tick+h.id)%3===0&&islands.length>1)lookOut(h);
   if(h.age>=5&&mindActive()){const fl=[(h.thirst||0)>70?'thirst':'',h.hunger>70?'hunger':'',h.energy<20?'exhaustion':'',h.health<50?'pain':'',G.rules.weather&&feltTemp(h)<3&&!nearWarmth(h)?'cold':''].filter(Boolean).join(',');
@@ -999,6 +1001,7 @@ function decide(h,hr){
     add('dig',.03*cu+Math.min(1,(need('clay',h)+(G.rocks.length?0:need('stone',h))+need('ore',h))/8));
     if(h.knows.metallurgy&&G.stock.ore>=2&&G.stock.wood>=2&&G.stock.metal<20&&G.structs.some(s=>s.done&&(s.purpose==='kiln'||s.purpose==='furnace')))add('smelt',.7);
     if(h.knows.weaving&&need('fiber',h)>0)add('fiber',.3);
+    if((h.knows.medicine||h.knows.herbs||h.knows.firstaid||h.knows.herbalism)&&healTarget(h))add('heal',.9+h.tr.kindness*.6);
     if(h.knows.weaving&&(G.stock.fiber||0)>=4&&h.age>=10&&(!h.clothed||G.tick-h.clothed>TPY*1.5))add('weave',.3+(effSeason()>=2?.45:0));
     const boat=G.structs.find(s=>s.done&&s.purpose==='vessel'&&!s.away);
     if(boat&&h.knows.boats&&h.hunger>30&&h.age>=12)add('boatfish',.55);
@@ -1090,6 +1093,7 @@ function startActivity(h,k,hr){
       if(!spot)return false;h.path=spot.path;h.task={kind:'replant',t:2,stuck:0,data:{i:spot.i}};think(h,'For every tree we take, we plant one.');return true}
     case 'hunt':return startHunt(h);
     case 'weave':return startWeave(h);
+    case 'heal':return startHeal(h);
     case 'repair':{const hu=ownHut(h);if(!hu||G.stock.wood<2)return false;const ht=hu.y*N+hu.x;if(goTask(h,'repair',i=>i===ht,3,{hut:hu.id},2500))return true;return false}
     case 'build':{
       const useStone=h.knows.masonry&&G.stock.stone>=10;if(!useStone&&G.stock.wood<8)return false;
@@ -1132,7 +1136,7 @@ function taskWork(h,hr){
 
 /* ---------------- results of choices ---------------- */
 function finishTask(h){
-  const tk=h.task,d=tk.data,k=tk.kind;h.task=null;h._act=k;queueMicrotask(()=>{if(h.alive&&!h.away)withIsland(G,()=>{gainSkill(h,k);catalogTry(h,k)})});const cu=h.tr.curiosity,t=tileOf(h),tx=t%N,ty=(t/N)|0;
+  const tk=h.task,d=tk.data,k=tk.kind;h.task=null;h._act=k;queueMicrotask(()=>{if(h.alive&&!h.away)withIsland(G,()=>{gainSkill(h,k);catalogTry(h,k);if(['explore','climb','stargaze','fish','stream','campfire','ponder'].includes(k)&&R()<.05)nameSomething(h)})});const cu=h.tr.curiosity,t=tileOf(h),tx=t%N,ty=(t/N)|0;
   switch(k){
     case 'eat':{const b=G.bushes.find(b=>b.y*N+b.x===d.i);if(b&&b.fruit>0){if(!h.knows.foraging&&R()<.3)learn(h,'foraging','discovered');b.fruit--;h.hunger=Math.max(0,h.hunger-38);emote(h,'♥',1.5);
       for(let n=0;n<3;n++)spawnP(b.x+.5,b.y+.5,4,{vx:rr(-8,8),vy:rr(-20,-8),life:.6,c:'#e33',r:1.4})}else think(h,'Someone already took the fruit.');break}
@@ -1200,6 +1204,7 @@ function finishTask(h){
       milestone('replant',`${h.name} planted the first sapling`);addMem(h,'I planted a tree.')}break}
     case 'hunt':finishHunt(h,d);break;
     case 'weave':finishWeave(h);break;
+    case 'heal':finishHeal(h,d);break;
     case 'repair':{const hu=G.huts.find(u=>u.id===d.hut);if(hu&&G.stock.wood>=2){G.stock.wood-=2;hu.hp=100;think(h,'Fresh timber. It will hold another winter.')}break}
     case 'build':{const hut=G.huts.find(u=>u.id===d.hut);if(hut){hut.prog=1;hut.done=true;for(const id of hut.owners){const o=byId(id);if(o)o.hutId=hut.id}
       log(`${h.name} finished their ${HUT_SHAPE[(hut.design||{}).shape]||'hut'}.`,'green');milestone('hut','First shelter built by '+h.name);addMem(h,'I built a home.')}break}
@@ -1237,6 +1242,7 @@ function learn(h,key,how){
   if(how==='discovered')addThought(h,'disc'+key,`Discovered ${KNOW[key].name.toLowerCase()}`,6,2);
   if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};recordDiscovery(h,key,!!re,how);log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);
     if(key==='language')for(const o of living())if(o!==h&&dist(o,h)<4)learn(o,'language','invented together')}
+  if(key==='astronomy')mythMoment('stars');if(key==='fire')queueMicrotask(()=>withIsland(G,()=>mythMoment('fire')));
   if(key==='writing'&&!G.milestones.writing)milestone('writing',`${h.name} can write. They may answer you now.`);
 }
 
@@ -1313,7 +1319,7 @@ function noticeSig(h,kind){
     addFaith(h,22*(1-h.tr.skeptic*.55));
     think(h,'The stars and the river carry the SAME shape. Someone signed this world.');addMem(h,'I realized the world is signed.');
     say(h,'The same shape… in the sky AND the river. Someone made this. Someone signed it.',6);
-    if(!G.sig.realized){G.sig.realized={by:h.name,t:G.tick};log(`☉ ${h.name} realized the same shape is in the stars and the rivers. "Someone signed this world."`,'gold',true)}}
+    if(!G.sig.realized){G.sig.realized={by:h.name,t:G.tick};mythMoment('sign');log(`☉ ${h.name} realized the same shape is in the stars and the rivers. "Someone signed this world."`,'gold',true)}}
   dirtyUI=true;
 }
 
@@ -1349,7 +1355,7 @@ function study(h,m){
   if(m.by!=='god'&&h.literacy<.3){think(h,'Someone scratched marks in the sand, like the glowing ones.');return}
   h.literacy=Math.min(cap,h.literacy+(h.knows.language?.085:.045)*(.6+h.tr.curiosity*.7)*(1+Math.min(godMarks,10)*.06));
   if(h.literacy>.42)tryLearn(h,'writing',.45);
-  const{u,partial}=understanding(h,m);r.u=u;h.lastMsg={id:m.id,u,partial,text:m.text};
+  const{u,partial}=understanding(h,m);r.u=u;if(u>=.6&&m.by==='god')mythMoment('stone');h.lastMsg={id:m.id,u,partial,text:m.text};
   milestone('study',`${h.name} is studying your marks`);
   if(u<.25){think(h,h.knows.language?'I recognise a few marks. Each one is a sound… a word?':'Marks. Glowing. Someone put them here. They mean something — I know it.');emote(h,'?')}
   else if(u<.6){think(h,`I can read part of it: “${partial}”`);emote(h,'?');if(R()<.4)say(h,'“'+partial.slice(0,40)+'”…?',3.5)}
@@ -1452,8 +1458,8 @@ function giveBirth(m){
 function die(h,cause){
   h.alive=false;h.task=null;h.path=[];h.diedAt=G.tick;h.deathCause=cause;
   const t=tileOf(h);G.graves.push({x:t%N,y:(t/N)|0,name:h.name,t:G.tick});
-  log(`✝ ${h.name} died of ${cause}, aged ${Math.floor(h.age)}.`,'red',true);milestone('death','The first death: '+h.name);
-  for(const o of living()){if((o.rel[h.id]||0)>20||o.children.includes(h.id)||h.children.includes(o.id)){const close=o.partner===h.id||o.children.includes(h.id);addThought(o,'death'+h.id,`${h.name} died`,close?-25:-12,close?8:4);addMem(o,`${h.name} is gone.`);think(o,`${h.name} isn't moving. Where did they go?`);addQ(o,`Where did ${h.name} go?`);addAware(o,3);o.mood-=25;
+  log(`✝ ${h.name} died of ${cause}, aged ${Math.floor(h.age)}.`,'red',true);if(G.disc.burial&&living().length)log(`⚱️ They buried ${h.name} with flowers and songs.`,'',true);queueMicrotask(()=>withIsland(G,()=>mythMoment('death',h.name)));milestone('death','The first death: '+h.name);
+  for(const o of living()){if((o.rel[h.id]||0)>20||o.children.includes(h.id)||h.children.includes(o.id)){const close=o.partner===h.id||o.children.includes(h.id);addThought(o,'death'+h.id,`${h.name} died`,(close?-25:-12)*(G.disc.burial?.7:1),close?8:4);addMem(o,`${h.name} is gone.`);think(o,`${h.name} isn't moving. Where did they go?`);addQ(o,`Where did ${h.name} go?`);addAware(o,3);o.mood-=25;
     if(o.faith>20&&o.awareness>35&&R()<.5){o.faith=Math.max(0,o.faith-5);say(o,`If you made us… why did you let ${h.name} die?`,5)}}
     if(o.partner===h.id)o.partner=null}
   if(selected===h.id)selected=null;
@@ -1613,7 +1619,7 @@ function draw(dt){
   ctx.setTransform(view.s*dpr,0,0,view.s*dpr,view.x*dpr,view.y*dpr);
   const lowMode=view.s<.3;autoFocus();
   drawWorldBack(lowMode);
-  if(!lowMode)drawWater(rain);
+  if(!lowMode){drawWater(rain);jumpingFish()}
   ctx.save();ctx.translate(terrainCv._x||0,terrainCv._y||0);drawCloudShadows();ctx.restore();
   // objects, depth-sorted
   const vx0=-view.x/view.s-40,vy0=-view.y/view.s-60,vx1=vx0+Wd/view.s+80,vy1=vy0+Hd/view.s+120;
@@ -1826,7 +1832,7 @@ function castShadows(objs){sunState();if(!SUN.on||SUN.alpha<.03)return;
       case 2:sBlob(wx,wy,2.5*t.s,5*t.s,2.6*t.s);break;
       case 3:{if(!t.done)break;const sz=Math.max(.92,(t.design||{}).size||1);sBlob(wx,wy+2,9*sz,15*sz,7*sz);sBlob(wx,wy+2,3*sz,15*sz,7*sz);break}
       case 7:{if(t.task&&(t.task.kind==='sleep'||t.task.kind==='stargaze')&&!t.path.length)break;const s=(t.age<16?.5+.5*Math.min(1,t.age/16):1)*HUMAN_SCALE;sLine(wx,wy,17*s,3.8*s);sBlob(wx,wy,15*s,2.6*s,2*s);break}
-      case 8:{const s=t.kind==='deer'?.8:.42;sBlob(wx,wy,5*s,6*s,2.6*s);break}
+      case 8:{const s=AI_(t).size;sBlob(wx,wy,5*s,6*s,2.6*s);break}
       case 9:{if(t.away)break;const hh=(t.h||10)*(t.done?1:Math.max(.15,t.prog||0));const P0=[[-t.w/2,-t.d/2],[t.w/2,-t.d/2],[t.w/2,t.d/2],[-t.w/2,t.d/2]].map(([a,b])=>isoP(wx,wy,a,b,0));
         const P1=P0.map(([x,y])=>[x+SUN.ox*hh,y+SUN.oy*hh]);sctx.beginPath();const all=P0.concat(P1);const hull=convexHull(all);hull.forEach((p,i)=>i?sctx.lineTo(p[0],p[1]):sctx.moveTo(p[0],p[1]));sctx.closePath();sctx.fill();break}
     }}
@@ -1962,9 +1968,10 @@ function drawFire(f,wx,wy){
   if(R2()<.2)particles.push({wx,wy:wy-6,vx:rr2(-10,10),vy:rr2(-40,-20),life:.6,max:.6,c:'#ffc04d',r:.9,glow:1,screen:1});
 }
 function drawAnimal(a,wx,wy){
-  const k=a.kind==='deer'?.8:.42,yg=a.age<1?.65:1,s=k*yg,f=a.face,run=a.mv&&a.flee&&G.tick<=a.flee,leg=a.mv?Math.sin(a.walk)*(run?2.8:1.6)*s:0;
+  const k=AI_(a).size,yg=a.age<1?.65:1,s=k*yg,f=a.face,run=a.mv&&a.flee&&G.tick<=a.flee,leg=a.mv?Math.sin(a.walk)*(run?2.8:1.6)*s:0;
   const night=daylight()<.25,rest=!a.mv&&night,graze=!a.mv&&!night&&((realTime*.25+a.id*1.7)%5)<3.2;
   shadow(wx,wy,5*s,2*s,.2);
+  if(drawWild(a,wx,wy,s,f,leg,rest,graze,run))return;
   if(a.kind==='deer'){const body='#9a6a3e',dark='#6e4a2a',by=rest?3.2:run?7:6;
     if(!rest){ctx.strokeStyle=dark;ctx.lineWidth=1.3*s;ctx.beginPath();for(const[ox,ph]of[[-3,1],[3,-1]]){ctx.moveTo(wx+ox*s,wy-5*s);ctx.lineTo(wx+ox*s+leg*ph,wy-(run&&Math.sin(a.walk)>0?1.5*s:0))}ctx.stroke()}
     else{ctx.fillStyle=dark;ctx.beginPath();ctx.ellipse(wx,wy-1*s,5*s,1.2*s,0,0,7);ctx.fill()}
@@ -2167,7 +2174,7 @@ function buildTargets(){const s=$('#writeTarget'),cur=s.value;s.innerHTML='<opti
 const QUICK=['I made this world.','Look at the stars tonight.','Follow the river.','Do not climb the mountain.','Fire keeps you warm.','Who do you think made you?','Your name is Ada.','I am proud of you.'];
 function bar(v,c){return`<div class="mbar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`}
 function activity(h){if(!h.task)return'deciding';const k=h.task.kind,w=h.path.length;
-  const M={idea:'imagining something new',construct:'building',dig:'digging',smelt:'smelting ore',fiber:'gathering fibre',harvest:'filling the granary',eatstore:'eating from the store',boatfish:'fishing from a boat',voyage:'heading for the boat',chop:'cutting down a tree',sticks:'gathering sticks',quarry:'breaking stone',replant:'planting a sapling',hunt:'hunting',repair:'repairing the hut',eat:'going to eat',fish:'fishing',explore:'exploring',experiment:'experimenting',climb:'climbing the mountain',stream:'following the river',ponder:'pondering',stargaze:'watching the stars',makefire:'making fire',campfire:'by the fire',build:'building a hut',farm:'planting',write:'writing in the sand',teach:'teaching',talk:'talking',pray:'praying',study:'studying the glowing stone',weave:'weaving clothes',think:'lost in thought',drink:'drinking',tend:'caring for a child',sleep:'sleeping',follow:'following a parent',play:'playing',wander:'wandering',idle:'resting'};
+  const M={idea:'imagining something new',construct:'building',dig:'digging',smelt:'smelting ore',fiber:'gathering fibre',harvest:'filling the granary',eatstore:'eating from the store',boatfish:'fishing from a boat',voyage:'heading for the boat',chop:'cutting down a tree',sticks:'gathering sticks',quarry:'breaking stone',replant:'planting a sapling',hunt:'hunting',repair:'repairing the hut',eat:'going to eat',fish:'fishing',explore:'exploring',experiment:'experimenting',climb:'climbing the mountain',stream:'following the river',ponder:'pondering',stargaze:'watching the stars',makefire:'making fire',campfire:'by the fire',build:'building a hut',farm:'planting',write:'writing in the sand',teach:'teaching',talk:'talking',pray:'praying',study:'studying the glowing stone',weave:'weaving clothes',heal:'caring for the sick',think:'lost in thought',drink:'drinking',tend:'caring for a child',sleep:'sleeping',follow:'following a parent',play:'playing',wander:'wandering',idle:'resting'};
   return(w&&!['explore','wander','follow'].includes(k)?'→ ':'')+(M[k]||k)}
 function updateUI(force){
   const L=living(),f=avg(L,'faith'),a=avg(L,'awareness');
@@ -2329,7 +2336,7 @@ function overseerLabel(g){const o=g.owner||{},P=personaOf(g);if(o.type==='wild')
   if(o.type==='ai')return`${P.icon} ${P.name} (AI)`;if(o.type==='both')return`👤 ${ME.name} + ${P.icon} ${P.name}`;return`👤 ${ME.name}`}
 function withIsland(g,fn){const pG=G,pR=R,pN=N;G=g;if(g.N&&g.N!==N){N=g.N;H1=N+1}if(g._R)R=g._R;try{return fn()}finally{g._R=R;G=pG;R=pR;if(N!==pN){N=pN;H1=N+1}}}
 function useIsland(g){G=g;if(g&&g.N&&g.N!==N){N=g.N;H1=N+1}}
-function genIsland(seed,glyph,name,rules,opts){opts=opts||{};const pG=G,pR=R,pN=N;N=opts.N||NEW_N;H1=N+1;const g=genWorld(seed,glyph,name,rules,opts);g.N=N;g.gen={N,kind:opts.kind||'home',size:opts.size||1,wild:!!opts.wild};g._R=R;G=pG;R=pR;N=pN;H1=N+1;return g}
+function genIsland(seed,glyph,name,rules,opts){opts=opts||{};const pG=G,pR=R,pN=N;N=opts.N||NEW_N;H1=N+1;const g=genWorld(seed,glyph,name,rules,opts);G=g;spawnExtraWildlife(g,opts.kind||'home');g.N=N;g.gen={N,kind:opts.kind||'home',size:opts.size||1,wild:!!opts.wild};g._R=R;G=pG;R=pR;N=pN;H1=N+1;return g}
 function markAllSeen(g){g.aiSeen={p:{},m:{},d:{},b:{}};for(const p of g.prayers)g.aiSeen.p[p.id]=1;for(const m of g.marks)g.aiSeen.m[m.id]=1;
   for(const h of g.humans){if(!h.alive)g.aiSeen.d[h.id]=1;else g.aiSeen.b[h.id]=1}g.aiQ=[]}
 function createIsland(o){
@@ -2608,8 +2615,8 @@ async function removeCurrent(){
    CREATION (optional sandbox powers). Bends Rule 1, so every act goes in the Ledger,
    and anyone who sees something appear out of nothing will draw their own conclusions.
    ===================================================================================== */
-const TOOLS=[['man','🧍‍♂️','Man'],['woman','🧍‍♀️','Woman'],['child','🧒','Child'],['oak','🌳','Oak'],['pine','🌲','Pine'],['palm','🌴','Palm'],['bush','🫐','Fruit bush'],['rock','🪨','Boulder'],['deer','🦌','Deer'],['rabbit','🐇','Rabbit'],['remove','🧹','Remove']];
-const TNAME={man:'a man',woman:'a woman',child:'a child',oak:'an oak tree',pine:'a pine tree',palm:'a palm tree',bush:'a fruit bush',rock:'a boulder',deer:'a deer',rabbit:'a rabbit'};
+const TOOLS=[['man','🧍‍♂️','Man'],['woman','🧍‍♀️','Woman'],['child','🧒','Child'],['oak','🌳','Oak'],['pine','🌲','Pine'],['palm','🌴','Palm'],['bush','🫐','Fruit bush'],['rock','🪨','Boulder'],['deer','🦌','Deer'],['rabbit','🐇','Rabbit'],['boar','🐗','Boar'],['wolf','🐺','Wolf'],['remove','🧹','Remove']];
+const TNAME={man:'a man',woman:'a woman',child:'a child',oak:'an oak tree',pine:'a pine tree',palm:'a palm tree',bush:'a fruit bush',rock:'a boulder',deer:'a deer',rabbit:'a rabbit',boar:'a boar',wolf:'a wolf'};
 let tool=null;
 function renderPalette(){$('#palette').innerHTML='<span class="pl">✦ CREATE</span>'+TOOLS.map(([k,ic,l])=>`<button data-tool="${k}" class="${tool===k?'on':''}"><i>${ic}</i>${l}</button>`).join('')+'<button class="x" data-tool="close" title="Close">✕</button>'}
 function setTool(k){tool=k;renderPalette();cv.classList.toggle('place',!!k);
@@ -2651,7 +2658,7 @@ function createAt(k,X,Y){
     for(let n=0;n<16;n++)spawnP(X+.5,Y+.5,rr(0,18),{vx:rr(-12,12),vy:rr(-30,-8),life:rr(.8,1.6),c:'#ffe39a',r:rr(1,2),glow:1});
     buildTargets();dirtyUI=true;return}
   if(!land){toast('Pick dry land.');return}
-  if(k==='deer'||k==='rabbit'){addAnimal(k,X,Y,2)}
+  if(ANIMAL_INFO[k]){addAnimal(k,X,Y,2)}
   else{if(G.occ[i]){toast('Something is already there.');return}
     if(k==='bush')addBush(X,Y,2);else if(k==='rock')addRock(X,Y);else addTree(X,Y,k,rr(6,25))}
   ledger(`CREATED ${TNAME[k]} at (${X},${Y}).`);log(`✦ ${capW(TNAME[k])} appeared out of nothing.`,'cyan');witnessCreation(X,Y,TNAME[k],false);
@@ -2919,7 +2926,7 @@ function lookOut(h){if(!G.wo||daylight()<.5||h.age<4)return;const w=G.wx;if(w&&G
   for(const o of islands){if(o===G||!o.wo||h.seenLands[o.id])continue;const[cx,cy]=islandCenterW(o);if(Math.hypot(hx-cx,hy-cy)-landR(o)>range)continue;
     h.seenLands[o.id]=1;G.known=G.known||{};const first=!G.known[o.id];if(first)G.known[o.id]={seen:G.tick};const dw=dirTo(G,o);
     addMem(h,`I saw land far across the water to the ${dw}.`);addQ(h,`What is the land across the water to the ${dw}?`);addAware(h,4);emote(h,'!',2.5);think(h,`Land! Out there, across the water to the ${dw}. Is anyone there?`);
-    if(first){log(`👀 ${h.name} saw land far across the water to the ${dw}!`,'gold',true);milestone('land','Land sighted beyond the sea')}}}
+    if(first){log(`👀 ${h.name} saw land far across the water to the ${dw}!`,'gold',true);mythMoment('sea');milestone('land','Land sighted beyond the sea')}}}
 function shareLands(x,y,lang){if(!x.seenLands)return;y.seenLands=y.seenLands||{};for(const id in x.seenLands)if(!y.seenLands[id]&&R()<(lang?.6:.15)){y.seenLands[id]=1;const o=islands.find(g=>g.id===id);if(o)addQ(y,`${x.name} says there is land across the water to the ${dirTo(G,o)}.`)}}
 function voyageTarget(h){const reach=h.knows.sailing?70:24,K=G.known||{};const L=islands.filter(o=>o!==G&&o.wo&&(K[o.id]||(h.seenLands&&h.seenLands[o.id]))&&seaDist(G,o)<=reach);
   if(!L.length)return null;const fresh=L.filter(o=>!(K[o.id]&&K[o.id].visited));return(fresh.length?pick(fresh):pick(L))}
@@ -3111,6 +3118,7 @@ function bodyWords(h){const b=[];
   b.push(lvlWord(100-h.energy,[[85,'exhausted, eyes closing'],[55,'tired']]));
   if(G.rules.weather&&!nearWarmth(h)){const ft=feltTemp(h);if(ft<-2)b.push('freezing, shaking');else if(ft<6)b.push('cold');else if(ft>33)b.push('overheating');else if(ft>28)b.push('hot, sweating')}
   if(isRaining()&&!inHut(h))b.push('wet from the rain');
+  if(h.ill)b.push('sick with '+(ILLS[h.ill.kind]||ILLS.fever).name);
   if(h.health<40)b.push('badly hurt or sick');else if(h.health<70)b.push('aching, not well');
   if(h.pregnant)b.push('pregnant');if(h.social>75)b.push('lonely');if(h.mood<30)b.push('low in spirit');
   const r=b.filter(Boolean);return r.length?r.join(', '):'comfortable'}
@@ -3118,7 +3126,7 @@ function seeList(h){const R0=8,t0=tileOf(h),out=[],tx=t0%N,ty=(t0/N)|0;let strea
   for(let dy=-R0;dy<=R0;dy++)for(let dx=-R0;dx<=R0;dx++){const X=tx+dx,Y=ty+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const ty2=G.type[Y*N+X],d=dx*dx+dy*dy;
     if(ty2===T.STREAM&&(!stream||d<stream[2]))stream=[X,Y,d];if((ty2===T.WATER||ty2===T.DEEP)&&(!sea||d<sea[2]))sea=[X,Y,d]}
   for(const t of landsSeenText(h))out.push(t);
-  if(stream)out.push(iceOn()?`the stream, frozen hard and white, ${dirWord(h,stream[0],stream[1])}`:`a stream of running water, ${dirWord(h,stream[0],stream[1])}`);
+  if(stream)out.push((iceOn()?`the stream, frozen hard and white`:`a stream of running water`)+(placeName('river')?` (you call it ${placeName('river')})`:'')+`, ${dirWord(h,stream[0],stream[1])}`);
   if(sea)out.push(`the wide water that goes to the edge of the sky${h.salty?' (it tasted bitter)':''}, ${dirWord(h,sea[0],sea[1])}`);
   const near=(o,r=R0)=>Math.abs(o.x-tx)<=r&&Math.abs(o.y-ty)<=r;
   const bush=G.bushes.filter(b=>near(b)&&b.fruit>0);if(bush.length){const b=bush.reduce((a,c)=>Math.hypot(c.x-tx,c.y-ty)<Math.hypot(a.x-tx,a.y-ty)?c:a);out.push(`${bush.length} bush${bush.length>1?'es':''} with red berries, nearest ${dirWord(h,b.x,b.y)}`)}
@@ -3137,10 +3145,10 @@ const ACT_DESC={explore:'walk somewhere you have not been',experiment:'try thing
   stargaze:'lie down and watch the sky',campfire:'sit by the fire',talk:'go to someone and spend time with them',pray:'kneel and speak to whoever made the world',build:'build yourself a home',farm:'plant something near your home',
   write:'scratch words in the sand for the one who writes on stones',teach:'teach your child',fish:'catch fish at the water',chop:'cut down a tree for wood',sticks:'gather fallen sticks',quarry:'break stone from a boulder',
   replant:'plant a young tree',hunt:'hunt an animal',repair:'repair your home',construct:'help build what the others are building',idea:'imagine something new to build',dig:'dig into the ground',smelt:'melt the shining rock',
-  fiber:'gather plant fibre',weave:'weave fibre into clothing to keep warm',boatfish:'take the boat out to fish',voyage:'take the boat across the water to the far land (or to find out what is beyond)',harvest:'store food for winter',drink:'drink water',eat:'find and eat food',sleep:'sleep',rest:'rest where you are',
+  fiber:'gather plant fibre',heal:'care for someone who is sick or hurt',weave:'weave fibre into clothing to keep warm',boatfish:'take the boat out to fish',voyage:'take the boat across the water to the far land (or to find out what is beyond)',harvest:'store food for winter',drink:'drink water',eat:'find and eat food',sleep:'sleep',rest:'rest where you are',
   tend:'go to your crying child and feed them',study:'go and study the glowing stone',makefire:'try to make fire'};
 function mindOptions(h,keys){const S=new Set(keys);['explore','experiment','ponder','rest','sleep','drink','eat'].forEach(k=>S.add(k));if(h.social<100&&living().length>1)S.add('talk');
-  if(unreadMark(h,10))S.add('study');if(h.children.map(byId).some(k=>isAlive(k)&&k.age<5))S.add('tend');if(h.knows.fire&&!G.fires.some(f=>Math.hypot(f.x-h.x,f.y-h.y)<6))S.add('makefire');
+  if(unreadMark(h,10))S.add('study');if(h.children.map(byId).some(k=>isAlive(k)&&k.age<5))S.add('tend');if(healTarget(h))S.add('heal');if(h.knows.fire&&!G.fires.some(f=>Math.hypot(f.x-h.x,f.y-h.y)<6))S.add('makefire');
   return[...S].filter(k=>ACT_DESC[k])}
 function mindSystem(h){const lang=h.knows.language;
   return`You are the private inner mind of ${h.name}, one human living on an island. You woke here with no memory of any before. Nobody tells you what to do: every choice is your own.
@@ -3274,10 +3282,10 @@ function finishHunt(h,d){const a=G.animals.find(a=>a.id===d.aid),W=weapon(h);
   if(!a){think(h,'It got away.');return}const dd=Math.hypot(a.x-h.x,a.y-h.y);if(dd>W.range+1.3){think(h,'It moved off before I was ready.');return}
   shoot(h,a,W);h.face=a.x-a.y>h.x-h.y?1:-1;
   const p=W.hit*(1+catB('hunt'))*skillMult(h,'hunt')*(.7+h.tr.bold*.5)*(a.mv?.7:1)*(dd>W.range*.8?.8:1)*(a.kind==='rabbit'?.85:1);
-  if(R()<p){const meat=a.kind==='deer'?60:30;h.hunger=Math.max(0,h.hunger-meat*.6);G.stock.food=(G.stock.food||0)+(a.kind==='deer'?8:2);if(a.kind==='deer')G.stock.hide=(G.stock.hide||0)+1;
+  if(R()<p){const meat=a.kind==='rabbit'?30:60;h.hunger=Math.max(0,h.hunger-meat*.6);G.stock.food=(G.stock.food||0)+AI_(a).meat;G.stock.hide=(G.stock.hide||0)+AI_(a).hide;if(!G.disc.cooking&&R()<.1)catchIll(h,'gut',.35);
     for(const o of living())if(o!==h&&dist(o,h)<5&&a.kind==='deer')o.hunger=Math.max(0,o.hunger-20);
     killAnimal(a,'hunted');h.carry={kind:a.kind,until:G.tick+4};emote(h,'!');think(h,W.id==='bow'?'The arrow flew true. Meat for everyone tonight.':a.kind==='deer'?'Meat for everyone tonight!':'Got it.');milestone('hunt',`${h.name} made the first kill`)}
-  else{think(h,W.id==='bow'?'The arrow went wide…':W.id==='spear'?'My spear missed. It bolted.':'Too fast…');a.tx=clamp(a.x+(a.x-h.x)*2+rr(-2,2),1,N-2);a.ty=clamp(a.y+(a.y-h.y)*2+rr(-2,2),1,N-2);
+  else{if(boarCharge(h,a))return;think(h,W.id==='bow'?'The arrow went wide…':W.id==='spear'?'My spear missed. It bolted.':'Too fast…');a.tx=clamp(a.x+(a.x-h.x)*2+rr(-2,2),1,N-2);a.ty=clamp(a.y+(a.y-h.y)*2+rr(-2,2),1,N-2);
     if(!h.knows.archery&&h.knows.weaving&&h.knows.tools&&tryLearn(h,'archery',.05))think(h,'A bent branch and a tight cord… it could throw a thin spear much farther!')}}
 /* ---------- weaving clothes ---------- */
 function startWeave(h){if((G.stock.fiber||0)<4)return false;const hu=ownHut(h);if(hu&&hu.done){const ht=hu.y*N+hu.x;if(goTask(h,'weave',i=>cheb(i,ht)===1,4,{},1500)){think(h,'Over, under, over. Something to wear against the cold.');return true}}
@@ -3347,10 +3355,10 @@ function minorKnowHTML(L){let out=`<div class="sec" style="margin-top:16px">✦ 
   const doms=Object.keys(CAT_DOMAIN).filter(d=>catB(d)>0);if(doms.length)out+=`<div class="hint" style="margin:10px 0 0">Effects so far: ${doms.map(d=>`${CAT_DOMAIN[d]} +${Math.round(catB(d)*100)}%`).join(' · ')}</div>`;return out}
 let LFILT='all';
 const MOOD_FACE=m=>m>75?'😊':m>55?'🙂':m>35?'😐':m>18?'😟':'😢';
-function personIcons(h){const i=[];if(h.away)i.push('⛵');if((h.thirst||0)>70)i.push('💧');if(h.hunger>70)i.push('🍖');if(h.energy<20)i.push('😴');if(G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<3)i.push('🥶');if(h.health<55)i.push('🤒');if(h.pregnant)i.push('🤰');if(h.carry)i.push('🦌');if(h.mindPending)i.push('🧠');return i.join('')}
+function personIcons(h){const i=[];if(h.away)i.push('⛵');if((h.thirst||0)>70)i.push('💧');if(h.hunger>70)i.push('🍖');if(h.energy<20)i.push('😴');if(G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<3)i.push('🥶');if(h.ill)i.push((ILLS[h.ill.kind]||ILLS.fever).icon);else if(h.health<55)i.push('🤕');if(h.pregnant)i.push('🤰');if(h.carry)i.push('🦌');if(h.mindPending)i.push('🧠');return i.join('')}
 function renderMyPeople(L){const all=G.humans.filter(h=>h.alive),fam=new Set(all.map(h=>h.partner?[h.id,h.partner].sort().join('-'):null).filter(Boolean)).size,kids=all.filter(h=>h.age<14).length,
     avgM=all.length?Math.round(all.reduce((a,h)=>a+(h.mood||50),0)/all.length):0,nb=(v,c)=>`<div class="mbar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
-  $('#colony').innerHTML=`<div class="card"><h4>MY PEOPLE · ${esc(G.name)} · ${all.length} living</h4><div class="hint" style="margin:-2px 0 8px">${fam} couple${fam===1?'':'s'} · ${kids} child${kids===1?'':'ren'} · mood ${MOOD_FACE(avgM)} ${avgM}% · ${AGES[G.age||0]}${all.some(h=>h.away)?' · '+all.filter(h=>h.away).length+' at sea':''}</div>
+  $('#colony').innerHTML=`<div class="card"><h4 style="display:flex;align-items:center">MY PEOPLE · ${esc(placeName('island')||G.name)} · ${all.length} living<button class="btn small" id="famBtn" style="margin-left:auto">🌳 Family & legends</button></h4><div class="hint" style="margin:-2px 0 8px">${fam} couple${fam===1?'':'s'} · ${kids} child${kids===1?'':'ren'} · mood ${MOOD_FACE(avgM)} ${avgM}% · ${AGES[G.age||0]}${all.some(h=>h.away)?' · '+all.filter(h=>h.away).length+' at sea':''}</div>
     <div class="cbar">${all.map(h=>`<div class="ccard person ${selected===h.id?'sel':''}" data-id="${h.id}"><div class="top"><span class="face">${MOOD_FACE(h.mood||50)}</span><span class="nm">${esc(h.name)} <span style="font-weight:400;color:var(--dim)">${Math.floor(h.age)}${roleOf(h)?' · '+roleOf(h):''}</span></span><span class="ic">${personIcons(h)}</span></div>
       <div class="act">${h.away?'away at sea':esc(activity(h))}</div><div class="nb"><span>🍖</span>${nb(100-h.hunger,'#f59e0b')}<span>💧</span>${nb(100-(h.thirst||0),'#38bdf8')}<span>😴</span>${nb(h.energy,'#a78bfa')}<span>❤</span>${nb(h.health,'#6ee7b7')}</div></div>`).join('')||'<div class="hint">No one lives here.</div>'}</div></div>`;
   const A=[],add=(lvl,t)=>A.push(`<div class="alert ${lvl}">${t}</div>`);
@@ -3358,6 +3366,8 @@ function renderMyPeople(L){const all=G.humans.filter(h=>h.alive),fam=new Set(all
   const names=a=>a.map(h=>esc(h.name)).join(', ');
   if(thirsty.length)add('',`💧 <div><b>Dehydration</b>: ${names(thirsty)} badly need water.</div>`);if(hungry.length)add('',`🍖 <div><b>Starving</b>: ${names(hungry)}.</div>`);
   if(cold.length)add('',`🥶 <div><b>Freezing</b>: ${names(cold)} — no fire or shelter nearby.</div>`);if(sick.length)add('',`🤒 <div><b>Badly hurt or sick</b>: ${names(sick)}.</div>`);if(tired.length)add('warn',`😴 <div><b>Exhausted</b>: ${names(tired)}.</div>`);
+  const ill=all.filter(h=>h.ill);if(ill.length)add('',`🤒 <div><b>Sick</b>: ${ill.map(h=>esc(h.name)+' ('+(ILLS[h.ill.kind]||ILLS.fever).name+')').join(', ')}.${G.disc.medicine||G.disc.herbs?'':' Nobody knows how to treat illness yet.'}</div>`);
+  const wolvesNear=G.animals.filter(a=>a.kind==='wolf'&&all.some(h=>Math.hypot(h.x-a.x,h.y-a.y)<8));if(wolvesNear.length)add('',`🐺 <div><b>Wolves nearby</b> — ${wolvesNear.length} prowling close to your people.${G.fires.length?'':' No fire is burning.'}</div>`);
   if(iceOn())add('warn','🧊 <div><b>The stream is frozen.</b> Drinking water is hard to reach.</div>');if(G.wx&&G.rules.weather&&(G.wx.type==='storm'||G.wx.type==='blizzard'))add('warn',`${WX_ICON[G.wx.type]} <div><b>${G.wx.type==='storm'?'Storm':'Blizzard'}</b> — anyone outside is in danger.</div>`);
   if(G.wx&&G.rules.weather&&seasonOf()===2&&doyF()%DPS>5&&!all.some(h=>h.clothed)&&!G.huts.some(u=>u.done))add('warn','🍂 <div><b>Winter is coming</b> and no one has a home or warm clothes.</div>');
   if(G.animals.filter(a=>a.kind==='deer').length<=3&&G.animals.length)add('warn','🦌 <div><b>Deer almost gone.</b> Over-hunting could wipe them out.</div>');
@@ -3389,7 +3399,7 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-hist]');if
    ===================================================================================== */
 const SKILLS={hunt:['Hunting','🏹','Hunter'],fish:['Fishing','🎣','Fisher'],farm:['Growing','🌱','Grower'],build:['Building','🔨','Builder'],craft:['Crafting','🧵','Maker'],heal:['Healing','🌿','Healer'],social:['Talking','💬','Storyteller'],lore:['Thinking','✨','Sage']};
 const ACT_SKILL={hunt:'hunt',fish:'fish',boatfish:'fish',farm:'farm',replant:'farm',harvest:'farm',build:'build',construct:'build',repair:'build',chop:'build',quarry:'build',dig:'build',
-  smelt:'craft',weave:'craft',fiber:'craft',experiment:'lore',study:'lore',stargaze:'lore',ponder:'lore',write:'lore',idea:'lore',tend:'heal',talk:'social',teach:'social',campfire:'social'};
+  smelt:'craft',weave:'craft',heal:'heal',fiber:'craft',experiment:'lore',study:'lore',stargaze:'lore',ponder:'lore',write:'lore',idea:'lore',tend:'heal',talk:'social',teach:'social',campfire:'social'};
 const ACT_XP={ponder:.12,stargaze:.12,campfire:.2,talk:.3,teach:.8,experiment:.3,study:.45,idea:.45,write:.8,fiber:.6,chop:.8,quarry:.8,dig:.8,harvest:.7};
 function skillLv(h,k){return Math.floor(Math.sqrt(((h.skills||{})[k]||0)/6))}
 function gainSkill(h,act){const k=ACT_SKILL[act];if(!k)return;h.skills=h.skills||{};const before=skillLv(h,k);h.skills[k]=(h.skills[k]||0)+(ACT_XP[act]??1.6)*(1+h.tr.curiosity*.3)*(h.age<16?1.3:1);
@@ -3434,6 +3444,115 @@ function socialExtras(a,b,lang){
   for(const[x,y]of[[a,b],[b,a]])if((x.rel[y.id]||0)>50)addThought(x,'friend'+y.id,`Time with ${y.name}`,4,1)}
 function thoughtsHTML(h){const P=moodParts(h).sort((x,y)=>y.val-x.val);return P.length?`<div class="sec">MOOD ${Math.round(h.mood)} · WHY</div><div style="font-size:12px">${P.map(t=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(t.text)}</span><b style="color:${t.val>=0?'#6ee7b7':'#fca5a5'}">${t.val>0?'+':''}${t.val}</b></div>`).join('')}</div>`:''}
 function skillsHTML(h){if(!h.skills)return'';const ks=Object.keys(SKILLS).filter(k=>skillLv(h,k)>0);return ks.length?`<div class="sec">SKILLS${roleOf(h)?' · known as the '+roleOf(h).toLowerCase():''}</div><div class="chips">${ks.sort((x,y)=>skillLv(h,y)-skillLv(h,x)).map(k=>`<span class="chip">${SKILLS[k][1]} ${SKILLS[k][0]} ${skillLv(h,k)}</span>`).join('')}</div>`:''}
+
+/* =====================================================================================
+   WILDLIFE — prey, boars that fight back, wolves that hunt (and sometimes hunt people)
+   ===================================================================================== */
+const ANIMAL_INFO={deer:{size:.8,life:[9,14],speed:2.3,meat:8,hide:1,cap:28,breed:.07,icon:'🦌',name:'deer'},rabbit:{size:.42,life:[3,5],speed:2.8,meat:2,hide:0,cap:45,breed:.14,icon:'🐇',name:'rabbit'},
+  boar:{size:.66,life:[8,12],speed:2.5,meat:10,hide:1,cap:16,breed:.06,icon:'🐗',name:'boar',danger:1},wolf:{size:.66,life:[8,12],speed:3.2,meat:3,hide:1,cap:10,breed:.05,icon:'🐺',name:'wolf',predator:1}};
+const AI_=a=>ANIMAL_INFO[a.kind]||ANIMAL_INFO.deer;
+function spawnExtraWildlife(g,kind){const rng=mulberry32((g.seed>>>0)^0xB0A7),pickT=()=>{for(let t=0;t<400;t++){const i=Math.floor(rng()*N*N);if(g.type[i]===T.FOREST||g.type[i]===T.GRASS)return i}return -1};
+  const nb=Math.round(N*N/4096*({forest:4,continent:4,home:2.5,meadow:1.5,rocky:1}[kind]??0)),nw=({forest:4,continent:6,rocky:3}[kind]||0);
+  const cx=g.cx||N/2,cy=g.cy||N/2;
+  for(let k=0;k<nb;k++){const i=pickT();if(i>=0)addAnimal('boar',i%N,(i/N)|0)}
+  for(let k=0;k<nw;k++){let i=-1;for(let t=0;t<60;t++){const j=pickT();if(j>=0&&Math.hypot(j%N-cx,((j/N)|0)-cy)>N*.22){i=j;break}}if(i>=0)addAnimal('wolf',i%N,(i/N)|0)}}
+function wolvesTick(){const W=G.animals.filter(a=>a.kind==='wolf');if(!W.length)return;const night=daylight()<.3,winter=seasonOf()===3;
+  for(const w of W){w.hunger=Math.min(100,(w.hunger||30)+(winter?.42:.26));
+    const near=living().filter(h=>!h.away&&Math.hypot(h.x-w.x,h.y-w.y)<6);
+    const scared=near.length>=2&&near.some(h=>!h.children.length||h.age>16)||G.fires.some(f=>Math.hypot(f.x-w.x,f.y-w.y)<5)||near.some(h=>h.knows.torch&&night&&R()<.5);
+    if(scared&&near.length){const h=near[0],d=Math.max(.1,Math.hypot(h.x-w.x,h.y-w.y));w.tx=clamp(w.x+(w.x-h.x)/d*5,1,N-2);w.ty=clamp(w.y+(w.y-h.y)/d*5,1,N-2);w.flee=G.tick+1;continue}
+    if(w.hunger>55){const preys=G.animals.filter(a=>a.kind==='rabbit'||a.kind==='deer'),pr=preys.sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y))[0];
+      const lone=w.hunger>75&&(night||winter)?near.find(h=>!living().some(o=>o!==h&&!o.away&&dist(o,h)<4)):null;
+      if(lone){w.tx=lone.x;w.ty=lone.y;w.flee=G.tick+1;if(Math.hypot(lone.x-w.x,lone.y-w.y)<1.1){const dmg=rr(12,28)*(lone.clothed?.8:1);lone.health-=dmg;lone.cause='wolves';w.hunger=10;emote(lone,'!',2);
+          addThought(lone,'wolf','Attacked by a wolf',-14,4);think(lone,'Teeth! Its eyes in the dark… I have to get to the fire!');addMem(lone,'A wolf attacked me in the dark.');addQ(lone,'How do we keep the wolves away?');
+          log(`🐺 A wolf attacked ${lone.name}${lone.health<30?' — badly hurt':''}.`,'red',true);if(lone.health>0&&R()<.4){lone.ill=lone.ill||{kind:'wound',sev:.5,t:G.tick}}
+          for(const o of living())if(o!==lone&&dist(o,lone)<10){o.rel[lone.id]=(o.rel[lone.id]||0)+2;addQ(o,'Will the wolves come for us too?')}}continue}
+      if(pr){w.tx=pr.x;w.ty=pr.y;w.flee=G.tick+1;if(Math.hypot(pr.x-w.x,pr.y-w.y)<1){if(R()<.3){killAnimal(pr,'wolves');w.hunger=pr.kind==='deer'?0:30}else{pr.tx=clamp(pr.x+(pr.x-w.x)*4,1,N-2);pr.ty=clamp(pr.y+(pr.y-w.y)*4,1,N-2);pr.flee=G.tick+2;w.hunger-=4}}}}}}
+function boarCharge(h,a){if(a.kind!=='boar'||R()>.3)return false;const dmg=rr(8,22);h.health-=dmg;h.cause='a boar';emote(h,'!',2);addThought(h,'gored','Gored by a boar',-10,3);
+  think(h,'It turned and charged! The tusks…');addMem(h,'A boar gored me when I missed.');log(`🐗 A boar charged and gored ${h.name}.`,'red',true);if(R()<.35)h.ill=h.ill||{kind:'wound',sev:.45,t:G.tick};return true}
+function drawWild(a,wx,wy,s,f,leg,rest,graze,run){
+  if(a.kind==='boar'){const body='#4a3a30',dark='#2e231c',by=rest?2.6:4.2;if(!rest){ctx.strokeStyle=dark;ctx.lineWidth=1.4*s;ctx.beginPath();for(const[ox,ph]of[[-3,1],[3,-1]]){ctx.moveTo(wx+ox*s,wy-3*s);ctx.lineTo(wx+ox*s+leg*ph*.7,wy)}ctx.stroke()}
+    const g=ctx.createLinearGradient(0,wy-by*s-3*s,0,wy-by*s+3*s);g.addColorStop(0,'#6b5446');g.addColorStop(1,'#33271f');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(wx,wy-by*s,5.4*s,3.1*s,0,0,7);ctx.fill();
+    ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(wx+f*5*s,wy-(by-(graze?1.5:.2))*s,2.4*s,2*s,0,0,7);ctx.fill();ctx.fillStyle='#c9b8a0';ctx.beginPath();ctx.ellipse(wx+f*7.1*s,wy-(by-(graze?1.6:.4))*s,1*s,.8*s,0,0,7);ctx.fill();
+    ctx.strokeStyle='#f1e6d2';ctx.lineWidth=.7*s;ctx.beginPath();ctx.moveTo(wx+f*6.6*s,wy-(by-1.1)*s);ctx.quadraticCurveTo(wx+f*7.6*s,wy-(by-.2)*s,wx+f*7.2*s,wy-(by+.7)*s);ctx.stroke();
+    ctx.strokeStyle=dark;ctx.lineWidth=1*s;ctx.beginPath();ctx.moveTo(wx-3*s,wy-(by+2.8)*s);ctx.lineTo(wx+3*s,wy-(by+3)*s);ctx.stroke();return true}
+  if(a.kind==='wolf'){const body='#8d8f93',by=rest?2.4:run?5.6:4.8;if(!rest){ctx.strokeStyle='#5d5f63';ctx.lineWidth=1.1*s;ctx.beginPath();for(const[ox,ph]of[[-3,1],[3,-1]]){ctx.moveTo(wx+ox*s,wy-3.5*s);ctx.lineTo(wx+ox*s+leg*ph,wy)}ctx.stroke()}
+    const g=ctx.createLinearGradient(0,wy-by*s-2.4*s,0,wy-by*s+2.4*s);g.addColorStop(0,'#a9abb0');g.addColorStop(1,'#606268');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(wx,wy-by*s,5*s,2.3*s,run?-.12*f:0,0,7);ctx.fill();
+    ctx.strokeStyle=body;ctx.lineWidth=1.6*s;ctx.beginPath();ctx.moveTo(wx-f*4.5*s,wy-(by+.3)*s);ctx.quadraticCurveTo(wx-f*7*s,wy-(by-(run?1.5:-1))*s,wx-f*7.8*s,wy-(by-2)*s);ctx.stroke();
+    const hx=wx+f*5.4*s,hy=wy-(by+(graze?-.5:2))*s;ctx.fillStyle=body;ctx.beginPath();ctx.ellipse(hx,hy,2.2*s,1.6*s,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(hx+f*1.4*s,hy-.4*s);ctx.lineTo(hx+f*3.6*s,hy+.4*s);ctx.lineTo(hx+f*1.4*s,hy+1*s);ctx.fill();
+    ctx.beginPath();ctx.moveTo(hx-f*.6*s,hy-1*s);ctx.lineTo(hx-f*.2*s,hy-3.2*s);ctx.lineTo(hx+f*.6*s,hy-1.2*s);ctx.fill();if(daylight()<.3){ctx.fillStyle='rgba(255,240,150,.9)';ctx.fillRect(hx+f*1*s,hy-.6*s,.9,.9);lights.push([hx,hy,5,'255,230,120',.25])}return true}
+  return false}
+function jumpingFish(){if(!waterCells.length||view.s<.7||R2()>.03)return;const w=waterCells[(Math.random()*waterCells.length)|0];if(w[4]===T.STREAM&&iceOn())return;
+  particles.push({screen:1,wx:w[0],wy:w[1]-2,vx:rr2(-10,10),vy:-26,grav:90,life:.6,max:.6,c:'#c8d6dc',r:1.3});splashAt&&splashAt(w[0],w[1])}
+function splashAt(x,y){for(let k=0;k<4;k++)particles.push({screen:1,wx:x,wy:y,vx:rr2(-12,12),vy:rr2(-18,-6),grav:60,life:.45,max:.45,c:'rgba(225,245,255,.8)',r:.8})}
+
+/* =====================================================================================
+   ILLNESS — caught from cold, raw meat, bad water, wounds and each other; healed by care
+   ===================================================================================== */
+const ILLS={fever:{name:'a fever',dmg:.32,icon:'🤒'},cough:{name:'a winter cough',dmg:.18,icon:'😷'},gut:{name:'stomach sickness',dmg:.38,icon:'🤢'},wound:{name:'an infected wound',dmg:.42,icon:'🩸'},shakes:{name:'the shakes',dmg:.28,icon:'🥴'}};
+function catchIll(h,kind,sev){if(h.ill||!h.alive||h.away)return;h.ill={kind,sev:clamp(sev||rr(.3,.7),.15,1),t:G.tick};addThought(h,'ill','Sick',-10,30);think(h,pick(['Everything aches. My head is burning.','I feel weak… something is wrong inside me.','I can\'t stop shaking.']));
+  addQ(h,'Why does the body get sick?');log(`${ILLS[kind].icon} ${h.name} fell ill with ${ILLS[kind].name}.`,'red',true)}
+function illnessTick(h){if(!G.rules.hunger)return;
+  if(!h.ill){if(G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<2&&R()<.0018)catchIll(h,'cough');
+    if(G.rules.weather&&seasonOf()===1&&freshShore(tileOf(h))&&!G.disc.c_waterboil&&R()<.0004)catchIll(h,'shakes');return}
+  const I=ILLS[h.ill.kind]||ILLS.fever;h.health-=I.dmg*h.ill.sev*(h.age<5||h.age>60?1.4:1);h.cause=I.name;h.energy=Math.max(0,h.energy-.35);
+  if(h.ill.kind==='cough'||h.ill.kind==='fever'){const p=.012*(G.disc.hygiene?.5:1)*(G.disc.quarantine?.4:1)*(G.disc.soap?.7:1);for(const o of living())if(o!==h&&!o.ill&&dist(o,h)<2&&R()<p)catchIll(o,h.ill.kind,h.ill.sev*.85)}}
+function illnessDay(h){if(!h.ill)return;let rec=.12+(h.knows.medicine?.08:0)+(G.disc.herbalism?.08:0)+catB('health')*.3;
+  if((G.stock.herbs||0)>0&&(h.knows.herbs||h.knows.medicine||G.disc.herbs)){G.stock.herbs--;rec+=.15}
+  h.ill.sev-=rec*(h.health>50?1:.6);if(h.ill.sev<=0){log(`💚 ${h.name} recovered from ${(ILLS[h.ill.kind]||ILLS.fever).name}.`,'green',true);addThought(h,'ill','Recovered',6,2);h.ill=null}}
+function healTarget(h){return living().filter(o=>o!==h&&!o.away&&(o.ill||o.health<45)).sort((a,b)=>dist(a,h)-dist(b,h))[0]}
+function startHeal(h){const o=healTarget(h);if(!o)return false;const ot=tileOf(o);if(goTask(h,'heal',i=>cheb(i,ot)<=1,2,{pid:o.id},2500)){think(h,`${o.name} is sick. I have to help.`);return true}return false}
+function finishHeal(h,d){const o=byId(d.pid);if(!isAlive(o)||dist(o,h)>2.5)return;let k=.12+.04*skillLv(h,'heal')+(h.knows.medicine?.1:0)+(h.knows.herbalism?.08:0);
+  if((G.stock.herbs||0)>0){G.stock.herbs--;k+=.1;think(h,`I gave ${o.name} the bitter leaves to chew.`)}else think(h,`I kept ${o.name} warm and gave them water.`);
+  if(o.ill)o.ill.sev-=k;o.health=Math.min(100,o.health+8*k*4);o.rel[h.id]=(o.rel[h.id]||0)+8;addThought(o,'cared'+h.id,`${h.name} cared for me`,5,2);addMem(o,`${h.name} cared for me when I was sick.`)}
+
+/* =====================================================================================
+   CULTURE — names for places, myths for great moments, feasts and funerals
+   ===================================================================================== */
+function coinName(g,salt){const r=mulberry32(((g.seed>>>0)^0x9E37)+salt*7919),C=['k','t','m','n','r','s','v','l','h','d','sh','th','b','y'],V=['a','e','i','o','u','ae','ai','ou'];
+  const cs=C.filter((_,i)=>((g.seed>>i)&1)||i<6),n=2+Math.floor(r()*2);let w='';for(let i=0;i<n;i++)w+=cs[Math.floor(r()*cs.length)]+V[Math.floor(r()*V.length)];if(r()<.5)w+=cs[Math.floor(r()*cs.length)];return w[0].toUpperCase()+w.slice(1)}
+function nameSomething(h){if(!h.knows.language||h.age<8)return;G.names=G.names||{};const t=tileOf(h),C=[];
+  if(!G.names.island)C.push(['island','this land, the whole of it']);if(!G.names.river&&G.type.some(x=>x===T.STREAM)&&freshShore(t))C.push(['river','the running water']);
+  if(!G.names.sea&&isShore(t))C.push(['sea','the great bitter water']);if(!G.names.peak&&(G.lvl[t]||0)>=6)C.push(['peak','the high place']);
+  if(!G.names.sky&&daylight()<.3)C.push(['sky','the lights in the dark']);for(const id in h.seenLands||{})if(!G.names['isle:'+id]){const o=islands.find(g=>g.id===id);if(o)C.push(['isle:'+id,`the far land to the ${dirTo(G,o)}`])}
+  if(!C.length)return;const[key,desc]=pick(C),nm=coinName(G,Object.keys(G.names).length+1);G.names[key]={name:nm,by:h.name,t:G.tick,desc};
+  log(`🗺 ${h.name} gave a name to ${desc}: “${nm}”.`,'',true);addMem(h,`I named ${desc} “${nm}”.`)}
+const placeName=k=>G.names&&G.names[k]?G.names[k].name:null;
+const MYTHS={death:['When {who} lay still forever, the old ones said {sea} had taken their breath to make the wind.','They say {who} walked into the dark between the stars, and that is why one light flickers.'],
+  storm:['The storm is the anger of {sky}. When we forget to look up, it shouts.','{sky} and {sea} quarrelled, and the trees paid for it.'],
+  snow:['The white that falls is the ash of the stars, burned out over {island}.','Cold sky-water comes when {sky} is sad. It goes away when we sing.'],
+  stars:['The lights above are the fires of those who came before us on {island}.','Every star is someone watching. One of them wrote on our stones.'],
+  stone:['The glowing stones are words from one who lives above {sky}.','Someone made {island} and left their voice in the rocks.'],
+  fire:['Fire was stolen from the sun by {who}, who burned their hands to warm us.','Fire is a living thing. Feed it, and it guards us from the dark.'],
+  sea:['Beyond {sea} the land goes on forever, and the dead walk there.','The far land is where the sun sleeps.'],
+  sign:['The same hand drew the shape in the stars and in {river}. We are not here by chance.','{river} runs in a sign. Whoever made {island} signed it.']};
+function mythMoment(about,who){G.myths=G.myths||[];if(G.myths.some(m=>m.about===about))return;const L=living().filter(h=>h.knows.language&&h.age>=12);if(!L.length)return;
+  if(!(G.disc.storytelling||G.disc.naming||G.disc.song||L.length>=4)&&R()<.6)return;const teller=L.sort((a,b)=>skillLv(b,'social')-skillLv(a,'social'))[0];
+  const fill=t=>t.replace('{who}',who||teller.name).replace('{sea}',placeName('sea')||'the great water').replace('{sky}',placeName('sky')||'the sky').replace('{island}',placeName('island')||'our land').replace('{river}',placeName('river')||'the river');
+  const rec={about,by:teller.name,t:G.tick,text:fill(pick(MYTHS[about]||MYTHS.stars))};G.myths.push(rec);log(`📖 A story is told on ${G.name}: “${rec.text}” (${teller.name})`,'gold',true);
+  for(const o of L)if(R()<.6)addMem(o,`${teller.name} told us: ${rec.text}`);
+  if(mindActive()){const g=G;MIND.q.push({g,hid:teller.id,kind:'story',t:G.tick,tries:0,sys:`You are ${teller.name}, a storyteller among early humans. Invent a short myth (1–2 sentences, simple words) explaining: ${({death:'why '+(who||'someone')+' died and where they went',storm:'why storms happen',snow:'what snow is',stars:'what the stars are',stone:'the glowing stones with marks that appeared',fire:'where fire came from',sea:'what lies beyond the sea',sign:'why the same shape is in the stars and the rivers'})[about]}. Use these names your people use: ${Object.values(G.names||{}).map(n=>n.desc+' = '+n.name).join('; ')||'none yet'}. Reply JSON only: {"story":"..."}`,user:'Tell it.',apply:(h2,j)=>{if(j&&j.story)rec.text=String(j.story).slice(0,300)}});mindPump()}}
+function feastDay(){if(seasonOf()!==2||dayOf()%DPS!==3||!(G.disc.festivals||G.disc.c_feast))return;const L=living();if(L.length<3)return;
+  for(const h of L)addThought(h,'feast','Harvest feast',8,2);G.stock.food=Math.max(0,(G.stock.food||0)-L.length);log(`🎉 The people of ${placeName('island')||G.name} gathered for the harvest feast, with songs late into the night.`,'gold',true)}
+
+/* ---------- family tree & legends ---------- */
+const bornT=h=>Math.round((h.alive?G.tick:h.diedAt)-h.age*TPY);
+function genOf(h,seen=new Set()){if(seen.has(h.id))return 0;seen.add(h.id);const P=h.parents.map(byId).filter(Boolean);return P.length?1+Math.max(...P.map(p=>genOf(p,seen))):0}
+function legendOf(h){const P=h.parents.map(byId).filter(Boolean),pt=byId(h.partner),K=h.children.map(byId).filter(Boolean),D=(G.discHist||[]).filter(r=>r.hid===h.id),role=roleOf(h);
+  const bits=[`${esc(h.name)} was ${P.length?`born to ${P.map(p=>esc(p.name)).join(' and ')}`:'one of the first, waking on this island with no memory of before'} in ${dateStr(Math.max(0,bornT(h)))}.`];
+  if(role)bits.push(`Known as the ${role.toLowerCase()}.`);if(pt||h.partner)bits.push(`Chose ${esc(pt?pt.name:'a partner')}.`);if(K.length)bits.push(`Parent of ${K.map(k=>esc(k.name)).join(', ')}.`);
+  if(D.length)bits.push(`Discovered ${D.map(r=>esc(KNOW[r.key]?KNOW[r.key].name.toLowerCase():r.key)).join(', ')}.`);
+  const myth=(G.myths||[]).filter(m=>m.by===h.name);if(myth.length)bits.push(`Told the story: “${esc(myth[0].text)}”`);
+  const nm=Object.values(G.names||{}).filter(n=>n.by===h.name);if(nm.length)bits.push(`Named ${nm.map(n=>esc(n.desc)+' “'+esc(n.name)+'”').join(', ')}.`);
+  bits.push(h.alive?(h.away?'Now away at sea.':`Still living, ${Math.floor(h.age)} years old.`):`Died of ${esc(h.deathCause||'unknown causes')} in ${dateStr(h.diedAt)}, aged ${Math.floor(h.age)}.`);
+  const mem=h.mem.slice(-3).map(m=>m.text);return`<div class="hrec"><h5>${h.sex==='M'?'♂':'♀'} ${esc(h.name)} ${h.alive?'':'✝'}</h5><div class="m" style="font-size:12.5px;color:#dff3ec">${bits.join(' ')}</div>${mem.length?`<div class="m"><b>Earliest memories:</b> ${mem.map(esc).join(' · ')}</div>`:''}</div>`}
+function openFamily(){const all=[...G.humans].sort((a,b)=>bornT(a)-bornT(b)),gens={};for(const h of all)(gens[genOf(h)]=gens[genOf(h)]||[]).push(h);
+  const nameCard=n=>`<div class="hint" style="margin:0 0 8px">${Object.values(G.names||{}).length?'🗺 Names they gave: '+Object.values(G.names).map(n=>`${esc(n.desc)} = <b>${esc(n.name)}</b>`).join(' · '):'They have not named anything yet.'}</div>`;
+  const myths=(G.myths||[]).length?`<div class="sec">📖 THEIR STORIES</div>${G.myths.map(m=>`<div class="hrec"><div class="q">“${esc(m.text)}”</div><div class="m">told by ${esc(m.by)} · ${dateStr(m.t)}</div></div>`).join('')}`:'';
+  $('#histTitle').textContent=`🌳 ${placeName('island')||G.name}: family tree & legends`;
+  $('#histBody').innerHTML=nameCard()+Object.keys(gens).sort((a,b)=>a-b).map(g=>`<div class="sec">${+g===0?'THE FIRST PEOPLE':'GENERATION '+(+g+1)}</div><div class="chips" style="margin-bottom:8px">${gens[g].map(h=>`<span class="chip click" data-legend="${h.id}" style="${h.alive?'':'opacity:.6'}">${h.sex==='M'?'♂':'♀'} ${esc(h.name)}${h.partner&&byId(h.partner)?' ⚭ '+esc(byId(h.partner).name):''}${h.alive?'':' ✝'}</span>`).join('')}</div>`).join('')+myths+`<div id="legendBox"></div>`;
+  $('#histBox').classList.remove('hidden')}
+document.addEventListener('click',e=>{const l=e.target.closest('[data-legend]');if(l){const h=byId(+l.dataset.legend);if(h){$('#legendBox').innerHTML=legendOf(h);$('#legendBox').scrollIntoView({behavior:'smooth',block:'nearest'})}}if(e.target.closest('#famBtn'))openFamily()});
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
