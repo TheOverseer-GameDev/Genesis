@@ -295,6 +295,7 @@ canvas#view{touch-action:none}
 @media (max-width:760px){#soundBtn{bottom:60px;width:38px;height:38px}}
 #guide{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));padding:14px 16px;border-radius:16px;z-index:15;font-size:13.5px;line-height:1.45}#guide h3{margin:0 0 6px;font-size:16px}#guide p{margin:0 0 6px}#guide ul{margin:0 0 10px;padding-left:4px;list-style:none}#guide li{margin:3px 0}#guide .btn{width:100%}
 .ccard img.mini{width:30px;height:30px;border-radius:9px;margin-right:6px;border:1px solid rgba(110,231,183,.3);flex:none}.ccard .top{display:flex;align-items:center}.ccard .face{font-size:13px;margin-right:4px}
+#lapseImg{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:12px;border:1px solid var(--line);background:#0d4f72;display:block}.lapseCap{font-size:12.5px;margin:8px 0;line-height:1.45}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a30"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
@@ -399,6 +400,7 @@ canvas#view{touch-action:none}
     <div class="tab" id="tab-people"><div id="colony"></div><div id="alerts"></div><div id="letters"></div><div id="prayers"></div><div id="peopleList"></div></div>
     <div class="tab" id="tab-know"><div id="sigCard" class="card"></div><div class="card"><h4>DISCOVERIES</h4><div id="knowList"></div></div></div>
     <div class="tab" id="tab-chron">
+      <div class="card"><h4>TIME-LAPSE</h4><div id="lapse" class="lapse"></div></div>
       <div class="card"><h4>TIMELINE</h4><div id="timeline" class="timeline"></div></div>
       <div class="card"><h4>HISTORY</h4><canvas id="chart"></canvas>
         <div class="legend"><span><i style="background:#f6c76b"></i>Faith</span><span><i style="background:#7dd3fc"></i>Awareness</span><span><i style="background:#6ee7b7"></i>Population</span></div></div>
@@ -449,7 +451,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v30 guide+ground+legs</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v31 animation+village+time-lapse</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -457,6 +459,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v31</b> · Rivers visibly flow downhill · reflections of people at the water's edge, wakes behind boats · village paths link homes, fires and wells · tilled fields · a potter's wheel, an anvil with glowing metal · natural walking with arm swing and bob · new poses for campfire, healing, climbing, play, thinking, studying, the stream · a time-lapse of your island in the Chronicle · parents keep babies warm</li>
       <li><b>v30</b> · First-time guide on the map · wet sand at the waterline, pebbles, moss, spring flowers, autumn leaf litter · boars, wolves, dogs and goats walk on four legs</li>
       <li><b>v29</b> · Optional ambient sound (🔈 on the map: wind, birds, crickets, waves, rain, fire crackle) · keyboard help with ? · settings card folds away on phones · deer walk on four legs and look around</li>
       <li><b>v28</b> · Huts get real textures (leaf scallops, straw, bark, hides, plaster, planks) and hearth smoke when someone is home · a painted portrait of each person on their card · nobody stands in the campfire</li>
@@ -869,7 +872,7 @@ function toast(text,gold){const el=document.createElement('div');el.className='t
 function simTick(){
   G.tick++;const hr=hourOf();
   if(hr===0)newDay();
-  const es=effSeason();if(es!==G.lastSeason){if(G.lastSeason>=0)log(`${SEASONS[es]} arrives.`,'green');G.lastSeason=es;renderTerrain()}
+  const es=effSeason();if(es!==G.lastSeason){if(G.lastSeason>=0)log(`${SEASONS[es]} arrives.`,'green');G.lastSeason=es;renderTerrain();lapseCapture()}
   weatherHour();
   // nature
   const es2=effSeason(),tC=G.wx?G.wx.temp:15,rate=[1/22,1/18,1/34,1/110][es2]*(1+catB('farm'))*(isRaining()?2.2:1)*(tC<5?0:tC<10?.4:1)*(G.wx&&G.wx.wet<.15&&es2===1?.4:1);
@@ -978,7 +981,7 @@ function humanTick(h,hr){
   h.social=Math.min(100,h.social+.85);
   if(G.rules.hunger&&h.hunger>=100){h.health-=1.3;h.cause='starvation'}
   else if(h.hunger<75&&(h.thirst||0)<75)h.health=Math.min(100,h.health+(h.knows.medicine?.7:.3)+catB('health'));
-  if(G.rules.weather&&!nearWarmth(h)&&!(G.disc.electricity&&G.power>=8)){const ft=feltTemp(h);if(ft<5){h.health-=(5-ft)*.032;h.cause='the cold';if(R()<.12)think(h,ft<-3?'So cold… my fingers won\'t move. Fire. Walls. Anything.':'I\'m shivering. I need warmth.')}}
+  if(G.rules.weather&&!nearWarmth(h)&&!infantWarm(h)&&!(G.disc.electricity&&G.power>=8)){const ft=feltTemp(h);if(ft<5){h.health-=(5-ft)*.032;h.cause='the cold';if(R()<.12)think(h,ft<-3?'So cold… my fingers won\'t move. Fire. Walls. Anything.':'I\'m shivering. I need warmth.')}}
   if(G.rules.weather&&G.wx&&G.wx.temp>31&&!inHut(h)){h.thirst=Math.min(100,(h.thirst||0)+.6);if(R()<.05)think(h,'The heat presses down on me.')}
   if(G.rules.aging){h.age+=1/TPY;if(h.age>=h.lifespan){die(h,'old age');return}}
   else if(h.age<18)h.age+=1/TPY; // children still grow up
@@ -1019,7 +1022,7 @@ function decide(h,hr){
   const W=[];const add=(k,w)=>{if(h.obey[k])w*=.04;if(h.defy[k])w*=1.8;if(w>0)W.push([k,w])};
   if(evening||night){
     if(!isRaining())add('stargaze',.55*cu*(h.knows.astronomy?1.6:1)+hint('stars'));
-    if(h.knows.fire&&evening)add('campfire',.9);
+    if(h.knows.fire&&evening)add('campfire',.9+(effSeason()>=2&&h.children.map(byId).some(k=>isAlive(k)&&k.age<2)?1.6:0));
     if(h.social>45)add('talk',.6);
     add('ponder',.25);
     if(h.faith>30&&h.knows.language&&G.tick-h.lastPray>72)add('pray',.12+.2*f);
@@ -1257,7 +1260,7 @@ function finishTask(h){
     case 'repair':{const hu=G.huts.find(u=>u.id===d.hut);if(hu&&G.stock.wood>=2){G.stock.wood-=2;hu.hp=100;think(h,'Fresh timber. It will hold another winter.')}break}
     case 'build':{const hut=G.huts.find(u=>u.id===d.hut);if(hut){hut.prog=1;hut.done=true;for(const id of hut.owners){const o=byId(id);if(o)o.hutId=hut.id}
       log(`${h.name} finished their ${HUT_SHAPE[(hut.design||{}).shape]||'hut'}.`,'green');milestone('hut','First shelter built by '+h.name);addMem(h,'I built a home.')}break}
-    case 'farm':{if(!G.occ[d.plot]){addBush(d.plot%N,(d.plot/N)|0,0);think(h,'Grow, little one.');if(!G.milestones.farm)milestone('farm',h.name+' planted the first garden')}break}
+    case 'farm':{if(!G.occ[d.plot]){addBush(d.plot%N,(d.plot/N)|0,0);G.plots=G.plots||[];if(!G.plots.includes(d.plot)){G.plots.push(d.plot);if(G.plots.length>80)G.plots.shift()}think(h,'Grow, little one.');if(!G.milestones.farm)milestone('farm',h.name+' planted the first garden')}break}
     case 'write':humanWrites(h);break;
     case 'teach':{const kid=byId(d.kid);if(isAlive(kid)){const ks=Object.keys(h.knows).filter(k=>!kid.knows[k]);
       if(ks.length){const k2=pick(ks);partLearn(kid,k2,h,h.knows.language&&kid.knows.language?1:.35,true)}
@@ -1682,7 +1685,7 @@ function draw(dt){
   ctx.setTransform(view.s*dpr,0,0,view.s*dpr,view.x*dpr,view.y*dpr);
   const lowMode=view.s<.3;autoFocus();
   drawWorldBack(lowMode);
-  if(!lowMode){drawWater(rain);jumpingFish();drawGrassSway()}
+  if(!lowMode){drawWater(rain);jumpingFish();drawVillage();drawGrassSway()}
   ctx.save();ctx.translate(terrainCv._x||0,terrainCv._y||0);drawCloudShadows();ctx.restore();
   // objects, depth-sorted
   const vx0=-view.x/view.s-40,vy0=-view.y/view.s-60,vx1=vx0+Wd/view.s+80,vy1=vy0+Hd/view.s+120;
@@ -1762,7 +1765,7 @@ function drawWater(rain){
       for(const[e,p]of FB[b]){const d=(1-p)*11*storm,x=e[0]+e[2]*(4-d),y=e[1]+e[3]*(2-d*.5),nx=-e[3],ny=e[2],L=7+e[4]*4;ctx.moveTo(x-nx*L,y-ny*L*.5);ctx.quadraticCurveTo(x+e[2]*2,y+e[3]*1.5,x+nx*L,y+ny*L*.5)}ctx.stroke()}
     ctx.lineCap='butt'}
   if(R2()<.03&&waterCells.length){const w=waterCells[(R2()*waterCells.length)|0];if(w[4]===T.WATER)for(let k=0;k<5;k++)particles.push({wx:w[0],wy:w[1],vx:rr2(-12,12),vy:rr2(-30,-12),life:.6,max:.6,c:'#e6faff',r:1.2,grav:70,screen:1})}
-  drawWaterGlints();drawReflections();seasonFx();
+  drawWaterGlints();drawReflections();drawRiverFlow();drawPeopleReflections();seasonFx();
 }
 const R2=Math.random,rr2=(a,b)=>a+Math.random()*(b-a);
 function initAmbient(){
@@ -2150,7 +2153,8 @@ function drawHuman(h,wx,wy){
     if(k==='sleep'&&R2()<.02)particles.push({wx:wx-8*s,wy:wy-9*s,vx:8,vy:-12,life:1.6,max:1.6,txt:'z',c:'#dfe9ff',screen:1});
     bubbleQ.push([h,wx,wy-10*s]);return}
   const kneel=acting&&poseOf(h,k)==='kneel';
-  const legH=kneel?4*s:8*s,bodyY=wy-legH;
+  if(acting&&k==='play'&&h.age<13)wy-=Math.abs(Math.sin(realTime*7+h.id))*3*s;
+  const legH=kneel?4*s:8*s,bodyY=wy-legH-(moving?Math.abs(Math.sin(ph))*.9*s:0)+(!moving&&!kneel?Math.sin(realTime*1.7+h.id)*.18*s:0);
   ctx.strokeStyle=rgb(cloth,.55);ctx.lineWidth=2.2*s;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(wx-1.8*s,bodyY);ctx.lineTo(wx-1.8*s+sw,wy-.5);ctx.moveTo(wx+1.8*s,bodyY);ctx.lineTo(wx+1.8*s-sw,wy-.5);ctx.stroke();
   // body
@@ -2163,7 +2167,7 @@ function drawHuman(h,wx,wy){
   ctx.fillStyle='rgba(60,40,20,.55)';ctx.fillRect(wx-bw/2,bodyY-3.5*s,bw,1.2*s);
   if(h.pregnant>0){ctx.fillStyle=rgb(cloth,.9);ctx.beginPath();ctx.ellipse(wx+h.face*2.5*s,bodyY-4*s,3*s,3.2*s,0,0,7);ctx.fill()}
   if(h.clothed&&G.tick-h.clothed<TPY*2){ctx.fillStyle=rgb(mix(cloth,[90,70,50],.45));ctx.beginPath();ctx.moveTo(wx-bw/2-.6*s,bodyY-bh+1*s);ctx.lineTo(wx+bw/2+.6*s,bodyY-bh+1*s);ctx.lineTo(wx+bw/2+1.2*s,bodyY-bh*.35);ctx.lineTo(wx-bw/2-1.2*s,bodyY-bh*.35);ctx.closePath();ctx.fill()}
-  drawHands(h,acting?k:'walk',wx,bodyY,bh,s,skin,cloth);drawCarry(h,wx,bodyY,bh,s);
+  drawHands(h,acting?k:'walk',wx,bodyY,bh,s,skin,cloth);drawCarry(h,wx,bodyY,bh,s);if(acting)workProps(h,k,wx,bodyY,s,h.face);
   // head
   const kid=h.age<12,hr=(kid?4.1:3.6)*s,hy=bodyY-bh-(kid?3.8:3.4)*s,f=h.face;
   ctx.fillStyle=rgb(skin,.85);ctx.fillRect(wx-1*s,hy+hr*.6,2*s,1.4*s);
@@ -2314,7 +2318,7 @@ function updateUI(force){
       <div>☉ Same hand: <b>${s.realized?esc(s.realized.by)+' · '+dateStr(s.realized.t):'not yet'}</b></div><div style="margin-top:4px;color:var(--dim)">${L.filter(h=>h.sig.realized).length} of ${L.length} believe the world is signed · ${lit} can read.</div></div></div>`;
     const sc=$('#sigCv').getContext('2d');sc.strokeStyle='#ffeec2';sc.lineWidth=2;for(const line of(GLYPHS[G.glyph]||{lines:[]}).lines){sc.beginPath();line.forEach((p,k)=>{const x=45+p[0]*34,y=45+p[1]*34;k?sc.lineTo(x,y):sc.moveTo(x,y)});sc.stroke()}
   }
-  if(tab==='chron'){drawChart();$('#timeline').innerHTML=renderTimeline();$('#logList').innerHTML=G.log.slice(0,160).map(e=>`<div class="e ${e.cls}"><span class="t">${dateStr(e.t)}</span><span>${esc(e.text)}</span></div>`).join('')}
+  if(tab==='chron'){drawChart();$('#timeline').innerHTML=renderTimeline();{const n=(G.lapse||[]).length,k=n+'|'+G.id;if(!LAPSE.play&&LAPSE.k!==k){LAPSE.k=k;LAPSE.i=-1;$('#lapse').innerHTML=renderLapse()}}$('#logList').innerHTML=G.log.slice(0,160).map(e=>`<div class="e ${e.cls}"><span class="t">${dateStr(e.t)}</span><span>${esc(e.text)}</span></div>`).join('')}
   if(tab==='ledger')$('#ledgerList').innerHTML=G.ledger.map(e=>`<div class="e"><span class="t">${dateStr(e.t)}<br>${esc(e.real)}</span><span><b style="color:var(--mint)">${esc(e.by||'')}</b> ${esc(e.text)}</span></div>`).join('')||'<div class="hint">Nothing yet.</div>';
   updateInspector();drawMinimapDots();
 }
@@ -3405,13 +3409,24 @@ function startWeave(h){if((G.stock.fiber||0)<4)return false;const hu=ownHut(h);i
 function finishWeave(h){if((G.stock.fiber||0)<4)return;G.stock.fiber-=4;h.clothed=G.tick;addMem(h,'I wove myself something warm to wear.');think(h,'Warm cloth on my shoulders. The wind can\'t bite as hard now.');milestone('cloth',`${h.name} wove the first clothing`)}
 /* ---------- bodies in motion ---------- */
 function limb(x1,y1,x2,y2,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
-const KNEEL=new Set(['pray','study','write','experiment','replant','sticks','fiber','weave','drink','makefire','tend','eat','eatstore']);
+const KNEEL=new Set(['campfire','heal','study','stream','pray','study','write','experiment','replant','sticks','fiber','weave','drink','makefire','tend','eat','eatstore']);
 function poseOf(h,k){if(k==='farm')return toolName(h,'farm')==='bare hands'?'kneel':'stand';if(k==='fish'&&fishGear(h)==='hands')return'kneel';return KNEEL.has(k)?'kneel':'stand'}
 function drawHands(h,k,wx,bodyY,bh,s,skin,cloth){const f=h.face,t=realTime*(SPEEDS[speedIdx]>0?1:.25),sh=[wx+4*s*f,bodyY-bh+2*s],sb=[wx-4*s*f,bodyY-bh+2*s],sk=rgb(skin),M=hasMetal(h);
   let hf=[wx+5*s*f,bodyY-2*s],hb=[wx-4.5*s*f,bodyY-2*s];const wood='#7a5230',stone='#8c9196',metal='#c3ccd4';
   const swing=(a0,a1,sp)=>a0+(a1-a0)*(.5+.5*Math.sin(t*sp));
   const tool=(len,ang,head)=>{const ex=hf[0]+Math.cos(ang)*len*s*f,ey=hf[1]+Math.sin(ang)*len*s;limb(hf[0],hf[1],ex,ey,1.1*s,wood);if(head)head(ex,ey,ang);return[ex,ey]};
   switch(k){
+    case 'walk':{if(h.path.length&&SPEEDS[speedIdx]>0){const a=Math.sin(h.walk);hf=[wx+(2.2+a*2.6)*s*f,bodyY-2.6*s+Math.abs(a)*.6*s];hb=[wx-(2.2+a*2.6)*s*f,bodyY-2.6*s+Math.abs(a)*.6*s];if(h.carry){hf=[wx+4.5*s*f,bodyY-5*s];hb=[wx+3*s*f,bodyY-5.5*s]}}
+      else{const b=Math.sin(realTime*1.7+h.id)*.3*s,st=((realTime*.13+h.id*.37)%1)<.06;hf=[wx+4.6*s*f,bodyY-1.6*s+b];hb=[wx-4.2*s*f,bodyY-1.6*s+b];if(st){hf=[wx+3*s*f,bodyY-bh-5*s];hb=[wx-3*s*f,bodyY-bh-5*s]}}break}
+    case 'idle':{const b=Math.sin(realTime*1.7+h.id)*.3*s,st=((realTime*.13+h.id*.37)%1)<.06;hf=[wx+4.6*s*f,bodyY-1.6*s+b];hb=[wx-4.2*s*f,bodyY-1.6*s+b];if(st){hf=[wx+3*s*f,bodyY-bh-5*s];hb=[wx-3*s*f,bodyY-bh-5*s]}break}
+    case 'campfire':{const r=Math.sin(t*3+h.id)*1.1*s;hf=[wx+6*s*f+r*.3,bodyY-4.5*s+r];hb=[wx+5*s*f-r*.3,bodyY-4*s-r];break}
+    case 'climb':{const a=Math.sin(t*3);hf=[wx+2.5*s*f,bodyY-bh-6*s-a*2.5*s];hb=[wx-2*s*f,bodyY-bh-6*s+a*2.5*s];break}
+    case 'heal':{const a=t*4;hf=[wx+6*s*f+Math.cos(a)*1.6*s,bodyY+1*s+Math.sin(a)*.9*s];hb=[wx+4.5*s*f,bodyY+1.8*s];const bx=wx+6*s*f,by=bodyY+2.5*s;ctx.fillStyle='#e9e1cf';ctx.beginPath();ctx.ellipse(bx,by,2.6*s,1*s,0,0,7);ctx.fill();
+      ctx.fillStyle='#6b4428';ctx.beginPath();ctx.ellipse(wx+9*s*f,bodyY+4.5*s,2*s,.9*s,0,0,Math.PI);ctx.fill();ctx.fillStyle='#5d8c3a';ctx.fillRect(wx+8*s*f-1*s,bodyY+3.6*s,2*s,.8*s);break}
+    case 'play':{const a=Math.sin(t*7+h.id);hf=[wx+3.5*s*f,bodyY-bh-3*s+a*2*s];hb=[wx-3.5*s*f,bodyY-bh-3*s-a*2*s];break}
+    case 'ponder':case 'think':{const sc=((realTime*.2+h.id*.31)%1)<.15;hf=sc?[wx+1.2*s*f,bodyY-bh-6.2*s+Math.sin(t*14)*.5*s]:[wx+2.4*s*f,bodyY-bh-1.2*s];hb=[wx+1*s*f,bodyY-bh*.55];break}
+    case 'study':{const a=Math.sin(t*1.6);hf=[wx+7*s*f+a*1.5*s,bodyY-2*s+Math.cos(t*1.6)*.8*s];hb=[wx-2*s*f,bodyY+.5*s];break}
+    case 'stream':{const a=Math.max(0,Math.sin(t*1.4));hf=[wx+6*s*f,bodyY+2*s+a*2*s];hb=[wx+2*s*f,bodyY+1*s];if(a>.95&&R2()<.12)splash(h.x+.4*f,h.y+.4);break}
     case 'chop':{const a=swing(-2.2,.2,9);hf=[sh[0]+Math.cos(a)*6*s*f,sh[1]+Math.sin(a)*6*s];hb=[hf[0]-1.5*s*f,hf[1]+1*s];tool(8,a,(x,y)=>{ctx.fillStyle=M?metal:stone;ctx.beginPath();ctx.ellipse(x,y,2.2*s,1.4*s,a,0,7);ctx.fill()});
       if(Math.sin(t*9)>.97&&R2()<.5)for(let n=0;n<3;n++)particles.push({screen:1,wx:hf[0]+8*s*f,wy:hf[1],vx:rr2(-20,20),vy:rr2(-30,-10),life:.5,max:.5,c:'#d9b27a',r:1,grav:80});break}
     case 'quarry':case 'build':case 'construct':case 'repair':{const big=k==='quarry',a=swing(-2.4,-.3,big?7:11);hf=[sh[0]+Math.cos(a)*5.5*s*f,sh[1]+Math.sin(a)*5.5*s];hb=[wx+2*s*f,bodyY-4*s];
@@ -4133,6 +4148,65 @@ function showGuide(force){let seen=false;try{seen=localStorage.getItem('genesis-
   <ul><li>👆 <b>Tap a person</b> to see their thoughts, portrait, memories and beliefs.</li><li>✎ <b>Write</b> is the only thing you can do. They may read it, or not.</li>
   <li>▶ <b>Speed buttons</b> on the map. Time waits while AI minds think.</li><li>🔔 <b>My People</b> has news about your people, like a diary.</li></ul>
   <button class="btn" id="guideOk">Got it</button>`;$('#viewWrap').appendChild(el);$('#guideOk').onclick=()=>{el.remove();try{localStorage.setItem('genesis-guide','1')}catch(e){}}}
+
+/* =====================================================================================
+   v31 — flowing rivers, reflections of people, work props, village paths & fields,
+   a time-lapse of each island, and parents keeping infants warm
+   ===================================================================================== */
+/* ---------- river flow direction (computed when the terrain is built) ---------- */
+function streamFlow(x,y){const i=y*N+x,h0=G.h[i];let best=null,bh=h0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const j=Y*N+X,t=G.type[j];if((t===T.STREAM||t===T.WATER||t===T.DEEP)&&G.h[j]<bh){bh=G.h[j];best=[dx,dy]}}
+  if(!best)return[1,0];const sx=(best[0]-best[1])*TW/2,sy=(best[0]+best[1])*TH/2,l=Math.hypot(sx,sy)||1;return[sx/l,sy/l]}
+function drawRiverFlow(){if(LOWQ||view.s<.9||iceOn())return;const t=realTime,[x0,y0,x1,y1]=waterView();ctx.fillStyle='rgba(235,250,255,.5)';
+  for(const w of waterCells){if(w[4]!==T.STREAM||w[0]<x0||w[0]>x1||w[1]<y0||w[1]>y1)continue;if(!w[5]){const f=streamFlow(w[2],w[3]);w[5]=f[0];w[6]=f[1]}
+    for(let k=0;k<2;k++){const ph=((t*.55+w[2]*.37+w[3]*.61+k*.5)%1),px=w[0]+w[5]*(ph-.5)*16+(k?2:-2)*w[6],py=w[1]+w[6]*(ph-.5)*16-(k?1:-1)*w[5]*.5,a=Math.sin(ph*Math.PI);ctx.globalAlpha=a*.7;ctx.fillRect(px-1.2,py-.4,2.4,.8)}}ctx.globalAlpha=1}
+/* ---------- reflections of people standing at the water's edge ---------- */
+function drawPeopleReflections(){if(LOWQ||view.s<1.2)return;if(G.wx&&G.rules.weather&&(G.wx.type==='storm'||isRaining()))return;
+  for(const h of G.humans){if(!h.alive||h.away)continue;const x=Math.floor(h.x),y=Math.floor(h.y);let wx=null;for(const[dx,dy]of[[1,0],[0,1],[1,1]]){const X=x+dx,Y=y+dy;if(X<N&&Y<N){const tt=G.type[Y*N+X];if(tt===T.WATER||tt===T.STREAM||tt===T.DEEP){wx=[dx,dy];break}}}if(!wx)continue;
+    const[px,py]=W2(h.x+wx[0]*.55,h.y+wx[1]*.55),s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*HUMAN_SCALE,cloth=h.look?CLOTH[h.look.cloth]:[120,90,60],sw=Math.sin(realTime*2+h.id)*.8;
+    ctx.fillStyle=rgb(cloth,.7,.22);ctx.beginPath();ctx.ellipse(px+sw,py+7*s,3.6*s,6*s,0,0,7);ctx.fill();ctx.fillStyle=h.look?rgb(SKIN[h.look.skin],.8,.18):'rgba(200,160,120,.18)';ctx.beginPath();ctx.arc(px+sw*1.4,py+15*s,2.8*s,0,7);ctx.fill()}}
+/* ---------- work props: potter's wheel, anvil with glowing metal ---------- */
+function workProps(h,k,wx,bodyY,s,f){const t=realTime;
+  if(k==='experiment'&&h.task&&h.task.data&&h.task.data.what==='craft'&&h.knows.pottery){const cx=wx+6*s*f,cy=bodyY+5*s;ctx.fillStyle='#5b3d24';ctx.beginPath();ctx.ellipse(cx,cy,4.4*s,1.9*s,0,0,7);ctx.fill();ctx.strokeStyle='rgba(255,230,200,.35)';ctx.lineWidth=.5;for(let n=0;n<3;n++){const a=t*9+n*2.1;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*4*s,cy+Math.sin(a)*1.7*s);ctx.stroke()}
+    const ht=(2.5+((t*.4)%1)*3.5)*s;ctx.fillStyle='#b36b3f';ctx.beginPath();ctx.moveTo(cx-1.8*s,cy-.4*s);ctx.quadraticCurveTo(cx-2.6*s,cy-ht*.6,cx-1.2*s,cy-ht);ctx.lineTo(cx+1.2*s,cy-ht);ctx.quadraticCurveTo(cx+2.6*s,cy-ht*.6,cx+1.8*s,cy-.4*s);ctx.fill();ctx.fillStyle='rgba(255,220,190,.25)';ctx.fillRect(cx-1.4*s,cy-ht*.8,.8*s,ht*.6)}
+  if(k==='smelt'){const ax=wx+7*s*f,ay=bodyY+5*s;ctx.fillStyle='#3a3d42';ctx.fillRect(ax-3*s,ay-3*s,6*s,3*s);ctx.fillRect(ax-1.2*s,ay,2.4*s,2*s);ctx.fillStyle='#55595f';ctx.fillRect(ax-3.4*s,ay-3.6*s,6.8*s,1*s);
+    const glow=.6+.4*Math.sin(t*5);ctx.fillStyle=`rgba(255,${120+80*glow|0},40,.95)`;ctx.fillRect(ax-1.8*s,ay-4.4*s,3.6*s,.9*s);lights.push([ax,ay-4*s,16,'255,140,50',.35*glow]);
+    if(Math.sin(t*6*Math.PI/3)>.96)for(let n=0;n<6;n++)particles.push({screen:1,wx:ax,wy:ay-4.5*s,vx:rr2(-30,30),vy:rr2(-40,-10),life:.5,max:.5,c:'#ffd27a',r:.7,grav:60})}}
+/* ---------- village paths between homes, fires and wells; tilled field plots ---------- */
+let VNET={key:'',edges:[]};
+function villageNet(){const nodes=[...G.huts.filter(u=>u.done).map(u=>[u.x,u.y]),...G.fires.filter(f=>!f.wild).slice(0,3).map(f=>[f.x,f.y]),...(G.fixtures||[]).filter(f=>f.kind==='well'||f.kind==='granary'||f.kind==='oven').map(f=>[f.x,f.y])];
+  const key=nodes.map(n=>n.join(',')).join(';');if(key===VNET.key)return VNET.edges;const E=[];if(nodes.length>=2){const inT=[0],out=nodes.map((_,i)=>i).slice(1);while(out.length){let bi=-1,bj=-1,bd=1e9;for(const i of inT)for(const j of out){const d=Math.hypot(nodes[i][0]-nodes[j][0],nodes[i][1]-nodes[j][1]);if(d<bd){bd=d;bi=i;bj=j}}if(bd>22)break;E.push([nodes[bi],nodes[bj]]);inT.push(bj);out.splice(out.indexOf(bj),1)}}
+  VNET={key,edges:E};return E}
+function drawVillage(){if(view.s<.6)return;const E=villageNet(),plots=G.plots||[];if(!E.length&&!plots.length)return;const snow=G.wx&&G.rules.weather?(G.wx.snow||0):0;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(const pass of[0,1]){ctx.strokeStyle=pass?`rgba(196,166,120,${snow>.3?.15:.4})`:`rgba(110,82,50,${snow>.3?.12:.35})`;ctx.lineWidth=pass?3.2:5.4;ctx.beginPath();
+    for(const[a,b]of E){const L=Math.max(2,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])*2));for(let k=0;k<=L;k++){const u=k/L,wob=Math.sin(u*Math.PI*2+a[0])*.25*Math.sin(u*Math.PI),x=lerp(a[0],b[0],u)+.5+wob,y=lerp(a[1],b[1],u)+.5-wob,[px,py]=W2(x,y);k?ctx.lineTo(px,py):ctx.moveTo(px,py)}}ctx.stroke()}
+  for(const i of plots){const x=i%N,y=(i/N)|0,c=[W2(x,y),W2(x+1,y),W2(x+1,y+1),W2(x,y+1)];ctx.fillStyle=snow>.3?'rgba(230,236,238,.5)':'rgba(92,62,36,.55)';ctx.beginPath();c.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(50,32,18,.45)';ctx.lineWidth=.7;ctx.beginPath();for(let k=1;k<5;k++){const u=k/5,p=[lerp(c[0][0],c[3][0],u),lerp(c[0][1],c[3][1],u)],q=[lerp(c[1][0],c[2][0],u),lerp(c[1][1],c[2][1],u)];ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1])}ctx.stroke()}
+  ctx.restore()}
+/* ---------- time-lapse: a small picture of the island every season ---------- */
+function lapseFrame(g){const n=g.N||N,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),es=g.wx&&g.rules.weather?Math.floor(((g.tick/24)%DPY)/DPS):0;
+  const col={[T.DEEP]:'#0d4f72',[T.WATER]:'#1e7fa0',[T.STREAM]:'#45b8d8',[T.SAND]:'#d9c088',[T.GRASS]:['#6aa84f','#5f9e3c','#b4a45a','#d8e0e2'][es],[T.FOREST]:['#5f9e4a','#55913c','#a9973f','#cfd8da'][es],[T.HILL]:'#8f9a73',[T.ROCK]:'#8b8d8f',[T.SNOW]:'#eef3f5'};
+  for(let y=0;y<n;y++)for(let X=0;X<n;X++){x.fillStyle=col[g.type[y*n+X]]||'#333';x.fillRect(X,y,1,1)}
+  for(const t of g.trees){x.fillStyle=t.stump?(t.charred?'#2a2220':'#8a6a48'):es===2?'#c9802e':es===3?'#dfe6e8':'#2f7a3a';x.fillRect(t.x,t.y,1,1)}
+  for(const i of g.plots||[]){x.fillStyle='#6b4a2a';x.fillRect(i%n,(i/n)|0,1,1)}
+  for(const u of g.huts){x.fillStyle=u.burning?'#ff6a2a':u.stone?'#bfc2c5':'#7a4b28';x.fillRect(u.x,u.y,2,2)}
+  for(const s of g.structs||[]){if(s.away)continue;x.fillStyle='#e0b070';x.fillRect(s.x,s.y,s.w,s.d)}
+  for(const f of g.fires){x.fillStyle='#ffb347';x.fillRect(f.x,f.y,1,1)}
+  for(const h of g.humans)if(h.alive&&!h.away){x.fillStyle='#ffffff';x.fillRect(Math.floor(h.x),Math.floor(h.y),1,1)}
+  return c.toDataURL('image/jpeg',.72)}
+function lapseCapture(){if(isRemote(G)||isWild(G))return;G.lapse=G.lapse||[];try{G.lapse.push({t:G.tick,img:lapseFrame(G),pop:living().length,age:G.age||0})}catch(e){return}
+  if(G.lapse.length>80)G.lapse=G.lapse.filter((f,i)=>i%2===0||i>=G.lapse.length-16)}
+let LAPSE={i:-1,play:null};
+function renderLapse(){const L=G.lapse||[];if(!L.length)return'<div class="hint">The first picture is taken when the season turns.</div>';const i=LAPSE.i<0||LAPSE.i>=L.length?L.length-1:LAPSE.i,f=L[i];
+  const ev=(G.timeline||[]).filter(e=>e.t<=f.t).slice(-1)[0];
+  return`<img id="lapseImg" src="${f.img}" alt=""><div class="lapseCap"><b>${dateStr(f.t)}</b> · ${f.pop} ${f.pop===1?'person':'people'} · ${AGES[f.age]||''}${ev?`<br><span style="opacity:.8">${ev.ic} ${esc(ev.text.slice(0,90))}</span>`:''}</div>
+    <div class="row" style="gap:8px;align-items:center"><button class="btn small" id="lapsePlay">${LAPSE.play?'❚❚':'▶'}</button><input type="range" id="lapseSlider" min="0" max="${L.length-1}" value="${i}" style="flex:1"></div>`}
+function lapseShow(i){LAPSE.i=i;const el=$('#lapse');if(el)el.innerHTML=renderLapse()}
+document.addEventListener('input',e=>{if(e.target.id==='lapseSlider')lapseShow(+e.target.value)});
+document.addEventListener('click',e=>{if(e.target.id!=='lapsePlay')return;if(LAPSE.play){clearInterval(LAPSE.play);LAPSE.play=null;lapseShow(LAPSE.i);return}
+  const L=G.lapse||[];if(!L.length)return;if(LAPSE.i<0||LAPSE.i>=L.length-1)LAPSE.i=0;LAPSE.play=setInterval(()=>{const n=(G.lapse||[]).length;if(LAPSE.i>=n-1){clearInterval(LAPSE.play);LAPSE.play=null;lapseShow(n-1);return}lapseShow(LAPSE.i+1)},380);lapseShow(LAPSE.i)});
+/* ---------- infants are kept warm by a parent's body and drawn to the fire ---------- */
+function infantWarm(h){if(h.age>=2)return false;return h.parents.map(byId).some(p=>p&&p.alive&&!p.away&&dist(p,h)<1.6)}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
