@@ -420,7 +420,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v22 dogs+goats+timeline</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v23 seasons fx+reflections+play</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -886,7 +886,7 @@ function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -1014,7 +1014,7 @@ function decide(h,hr){
     if(G.structs.some(s=>s.done&&s.purpose==='storage')&&effSeason()===2&&G.bushes.some(b=>b.fruit>=2))add('harvest',.45);
   }
   if(ai)return mindDecide(h,hr,W.map(w=>w[0]));
-  beliefWeights(h,W,night,evening);if(beliefAct(h,hr))return;
+  beliefWeights(h,W,night,evening);if(beliefAct(h,hr))return;if(kidPlay(h,night))return;
   let tot=W.reduce((s,w)=>s+w[1],0),r=R()*tot,k='explore';
   for(const w of W){r-=w[1];if(r<=0){k=w[0];break}}
   if(!startActivity(h,k,hr))wander(h);
@@ -1637,6 +1637,7 @@ function draw(dt){
   for(const b of G.bushes){const X=b.x+.5+b.ox,Y=b.y+.5+b.oy;if(inV(X,Y))objs.push([X+Y,1,b,X,Y])}
   for(const a of G.animals){if(inV(a.x,a.y))objs.push([a.x+a.y,8,a,a.x,a.y])}
   for(const f of G.fixtures||[])if(inV(f.x+.5,f.y+.5))objs.push([f.x+f.y+.4,10,f,f.x+.5,f.y+.5]);
+  for(const o of G.toys||[])if(inV(o.x+.5,o.y+.5))objs.push([o.x+o.y+.4,11,o,o.x+.5,o.y+.5]);
   for(const st of G.structs||[]){if(st.away)continue;const X=st.x+st.w/2,Y=st.y+st.d/2;objs.push([X+Y+(st.purpose==='monument'||st.purpose==='crossing'?-.6:.2),9,st,X,Y])}
   for(const k of G.rocks){const X=k.x+.5+k.ox,Y=k.y+.5+k.oy;if(inV(X,Y))objs.push([X+Y,2,k,X,Y])}
   for(const u of G.huts)objs.push([u.x+u.y+1,3,u,u.x+.5,u.y+.5]);
@@ -1650,7 +1651,7 @@ function draw(dt){
   lights=[];bubbleQ=[];
   for(const o of objs){const[wx,wy]=W2(o[3],o[4]);
     switch(o[1]){case 0:drawTree(o[2],wx,wy,es);break;case 1:drawBush(o[2],wx,wy,es);break;case 2:drawRock(o[2],wx,wy,es);break;
-      case 3:drawHut(o[2],wx,wy,es);break;case 4:drawFire(o[2],wx,wy);break;case 5:drawGrave(o[2],wx,wy);break;case 6:drawMark(o[2],wx,wy);break;case 8:drawAnimal(o[2],wx,wy);break;case 10:drawFixture(o[2],wx,wy);break;case 9:drawStruct(o[2],wx,wy,es);break;case 7:drawHuman(o[2],wx,wy);break}}
+      case 3:drawHut(o[2],wx,wy,es);break;case 4:drawFire(o[2],wx,wy);break;case 5:drawGrave(o[2],wx,wy);break;case 6:drawMark(o[2],wx,wy);break;case 8:drawAnimal(o[2],wx,wy);break;case 10:drawFixture(o[2],wx,wy);break;case 11:drawToy(o[2],wx,wy);break;case 9:drawStruct(o[2],wx,wy,es);break;case 7:drawHuman(o[2],wx,wy);break}}
   drawParticles(dt);
   drawFireflies(dl);
   drawBoats();
@@ -1702,7 +1703,7 @@ function drawWater(rain){
       ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=1+p*.8;ctx.beginPath();ctx.moveTo(x-nx*L,y-ny*L*.5);ctx.quadraticCurveTo(x+e[2]*2,y+e[3]*1.5,x+nx*L,y+ny*L*.5);ctx.stroke();
       if(p>.85){ctx.fillStyle=`rgba(255,255,255,${(1-p)*2.5})`;ctx.fillRect(x+e[2]*3-1,y+e[3]*1.5-1,2,1.5)}}ctx.lineCap='butt'}
   if(R2()<.03&&waterCells.length){const w=waterCells[(R2()*waterCells.length)|0];if(w[4]===T.WATER)for(let k=0;k<5;k++)particles.push({wx:w[0],wy:w[1],vx:rr2(-12,12),vy:rr2(-30,-12),life:.6,max:.6,c:'#e6faff',r:1.2,grav:70,screen:1})}
-  drawWaterGlints();
+  drawWaterGlints();drawReflections();seasonFx();
 }
 const R2=Math.random,rr2=(a,b)=>a+Math.random()*(b-a);
 function initAmbient(){
@@ -2110,6 +2111,7 @@ function drawParticles(dt){
     if(p.screen){p.wx+=p.vx*dt;p.wy+=p.vy*dt;if(p.grav)p.vy+=p.grav*dt}
     else{const w=W2(p.x,p.y,p.z);p.wx=w[0]+(p.dx||0);p.wy=w[1]+(p.dy||0);p.dx=(p.dx||0)+p.vx*dt;p.dy=(p.dy||0)+p.vy*dt;if(p.grav)p.vy+=p.grav*dt}
     const a=clamp(p.life/p.max,0,1);
+    if(p.leaf){p.vx+=Math.sin(realTime*2+p.ph)*8*dt;ctx.fillStyle=p.c;ctx.globalAlpha=Math.min(1,a*1.6);ctx.save();ctx.translate(p.wx,p.wy);ctx.rotate(realTime*3+p.ph);ctx.fillRect(-p.r,-p.r*.5,p.r*2,p.r);ctx.restore();ctx.globalAlpha=1;continue}
     if(p.txt){ctx.fillStyle=`rgba(220,235,255,${a})`;ctx.font='bold 7px sans-serif';ctx.fillText(p.txt,p.wx,p.wy);continue}
     if(p.smoke){ctx.fillStyle=p.c+(a*.35)+')';ctx.beginPath();ctx.arc(p.wx,p.wy,p.r*(2-a)*1.6,0,7);ctx.fill();continue}
     ctx.globalAlpha=a;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.wx,p.wy,p.r,0,7);ctx.fill();ctx.globalAlpha=1;
@@ -2259,7 +2261,7 @@ function updateInspector(){
     ${Object.keys(h.knows).length?`<div class="sec">KNOWS</div><div class="chips">${Object.keys(h.knows).map(k=>`<span class="chip">${KNOW[k].icon} ${KNOW[k].name}</span>`).join('')}</div>`:''}
     ${h.questions.length?`<div class="sec">WONDERING</div><div class="chips">${h.questions.map(q=>`<span class="chip q">${esc(q)}</span>`).join('')}</div>`:''}
     ${Object.keys(h.obey).length||Object.keys(h.defy).length?`<div class="sec">THEIR CHOICES ABOUT YOUR WORDS</div><div class="chips">${Object.keys(h.obey).map(k=>`<span class="chip">obeys: no ${k}</span>`).join('')}${Object.keys(h.defy).map(k=>`<span class="chip" style="border-color:#f87171">defies: ${k}</span>`).join('')}</div>`:''}
-    ${(par.length||kids.length||top.length)?`<div class="sec">PEOPLE</div><div class="chips">${par.map(x=>`<span class="chip">parent: ${esc(x.name)}${x.alive?'':' ✝'}</span>`).join('')}${kids.map(x=>`<span class="chip">child: ${esc(x.name)}${x.alive?'':' ✝'}</span>`).join('')}${top.map(([x,v])=>`<span class="chip">${esc(x.name)} ${v>0?'♥':'·'}${Math.round(v)}</span>`).join('')}</div>`:''}
+    ${(par.length||kids.length||top.length)?`<div class="sec">PEOPLE</div><div class="chips">${ownsChips(h)}${par.map(x=>`<span class="chip">parent: ${esc(x.name)}${x.alive?'':' ✝'}</span>`).join('')}${kids.map(x=>`<span class="chip">child: ${esc(x.name)}${x.alive?'':' ✝'}</span>`).join('')}${top.map(([x,v])=>`<span class="chip">${esc(x.name)} ${v>0?'♥':'·'}${Math.round(v)}</span>`).join('')}</div>`:''}
     ${(h.beliefs||[]).length?`<div class="sec">BELIEFS</div><ul class="mem">${h.beliefs.map(b=>`<li>💭 ${esc(b.text)} <span style="color:var(--dim)">· ${b.src==='own'||b.src==='experience'?'from experience':b.src==='own mind'?'own thinking':'from '+esc(b.src)}</span></li>`).join('')}</ul>`:''}
     <div class="sec">MEMORIES ${G.rules.memory?'':'(MEMORY RULE OFF — fading daily)'}</div><ul class="mem">${h.mem.slice(0,7).map(m=>`<li><span style="color:var(--dim)">${dateStr(m.t)}</span> ${esc(m.text)}</li>`).join('')||'<li>Nothing yet.</li>'}</ul>`;
   $('#closeInsp').onclick=()=>{selected=null;follow=false;updateInspector()};
@@ -2976,8 +2978,10 @@ function resolveVoyage(h){const a=h.away;if(!a)return;
     log(`🏝 ${crew.map(c=>c.name).join(', ')} reached ${to.name}: ${D.text}.`,'gold',true);milestone('landfall','First landfall on another island');
     for(const c of crew){addMem(c,`I walked on ${to.name}: ${D.text}.`);addAware(c,10)}
     const crowded=living().length>=8,settle=!inhabited&&!isRemote(to)&&men.length&&women.length&&D.stream&&D.food>12&&(crowded||R()<.3*crew[0].tr.curiosity);
-    if(settle){settleIsland(crew,G,to);if(v)G.structs.splice(G.structs.indexOf(v),1);return}
-    if(inhabited&&!isRemote(to)&&R()<.25){for(const c of crew)migrate(c,G,to);if(v)v.away=false;return}
+    const leavesKids=crew.some(c=>(c.children||[]).map(byId).some(k=>k&&k.alive&&k.age<14&&!crew.includes(k))),adultsLeft=living().filter(x=>!crew.includes(x)&&x.age>=16).length,canLeave=!leavesKids&&adultsLeft>=2;
+    if(settle&&!canLeave)for(const c of crew)addMem(c,`${to.name} would be a good home, but we cannot leave the little ones behind.`);
+    if(settle&&canLeave){settleIsland(crew,G,to);if(v)G.structs.splice(G.structs.indexOf(v),1);return}
+    if(inhabited&&!isRemote(to)&&canLeave&&R()<.25){for(const c of crew)migrate(c,G,to);if(v)v.away=false;return}
     const stay=24*ri(2,5);for(const c of crew)Object.assign(c.away,{phase:'stay',t0:G.tick,until:G.tick+stay});return}
   if(a.phase==='stay'){const hours=Math.round(seaDist(G,to)/(crew[0].knows.sailing?1.5:.9))+4;for(const c of crew)Object.assign(c.away,{phase:'back',t0:G.tick,until:G.tick+hours});return}
   // home again
@@ -3378,7 +3382,7 @@ const MOOD_FACE=m=>m>75?'😊':m>55?'🙂':m>35?'😐':m>18?'😟':'😢';
 function personIcons(h){const i=[];if(h.away)i.push('⛵');if((h.thirst||0)>70)i.push('💧');if(h.hunger>70)i.push('🍖');if(h.energy<20)i.push('😴');if(G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<3)i.push('🥶');if(h.ill)i.push((ILLS[h.ill.kind]||ILLS.fever).icon);else if(h.health<55)i.push('🤕');if(h.pregnant)i.push('🤰');if(h.carry)i.push('🦌');if(h.mindPending)i.push('🧠');return i.join('')}
 function renderMyPeople(L){const all=G.humans.filter(h=>h.alive),fam=new Set(all.map(h=>h.partner?[h.id,h.partner].sort().join('-'):null).filter(Boolean)).size,kids=all.filter(h=>h.age<14).length,
     avgM=all.length?Math.round(all.reduce((a,h)=>a+(h.mood||50),0)/all.length):0,nb=(v,c)=>`<div class="mbar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
-  $('#colony').innerHTML=`<div class="card"><h4 style="display:flex;align-items:center">MY PEOPLE · ${esc(placeName('island')||G.name)} · ${all.length} living<button class="btn small" id="famBtn" style="margin-left:auto">🌳 Family & legends</button></h4><div class="hint" style="margin:-2px 0 8px">${fam} couple${fam===1?'':'s'} · ${kids} child${kids===1?'':'ren'} · mood ${MOOD_FACE(avgM)} ${avgM}% · ${AGES[G.age||0]}${all.some(h=>h.away)?' · '+all.filter(h=>h.away).length+' at sea':''}</div>
+  $('#colony').innerHTML=`<div class="card"><h4 style="display:flex;align-items:center">MY PEOPLE · ${esc(placeName('island')||G.name)} · ${all.length} living<button class="btn small" id="famBtn" style="margin-left:auto">🌳 Family & legends</button></h4><div class="hint" style="margin:-2px 0 8px">${fam} couple${fam===1?'':'s'} · ${kids} child${kids===1?'':'ren'} · mood ${MOOD_FACE(avgM)} ${avgM}% · ${AGES[G.age||0]}${careLine()}${all.some(h=>h.away)?' · '+all.filter(h=>h.away).length+' at sea':''}</div>
     <div class="cbar">${all.map(h=>`<div class="ccard person ${selected===h.id?'sel':''}" data-id="${h.id}"><div class="top"><span class="face">${MOOD_FACE(h.mood||50)}</span><span class="nm">${esc(h.name)} <span style="font-weight:400;color:var(--dim)">${Math.floor(h.age)}${roleOf(h)?' · '+roleOf(h):''}</span></span><span class="ic">${personIcons(h)}</span></div>
       <div class="act">${h.away?'away at sea':esc(activity(h))}</div><div class="nb"><span>🍖</span>${nb(100-h.hunger,'#f59e0b')}<span>💧</span>${nb(100-(h.thirst||0),'#38bdf8')}<span>😴</span>${nb(h.energy,'#a78bfa')}<span>❤</span>${nb(h.health,'#6ee7b7')}</div></div>`).join('')||'<div class="hint">No one lives here.</div>'}</div></div>${langCard()}`;
   const A=[],add=(lvl,t)=>A.push(`<div class="alert ${lvl}">${t}</div>`);
@@ -3788,6 +3792,32 @@ function tlPush(ic,text,kind){G.timeline=G.timeline||[];if(ic==='⭐'&&G.timelin
 function renderTimeline(){const T0=(G.timeline||[]);if(!T0.length)return'<div class="hint">Nothing remembered yet.</div>';const byY={};for(const e of T0){const y=Math.floor(e.t/TPY)+1;(byY[y]=byY[y]||[]).push(e)}
   const col={disc:'#7dd3fc',age:'#f6c76b',war:'#f87171',peace:'#6ee7b7',culture:'#c4b5fd',people:'#fda4af',other:'#cbd5e1'};
   return Object.entries(byY).reverse().map(([y,es])=>`<div class="tly"><div class="tlyh">Year ${y}</div>${es.slice().reverse().map(e=>`<div class="tle"><i style="background:${col[e.kind]||col.other}"></i><span class="tic">${e.ic}</span><div><div>${esc(e.text)}</div><div class="tlt">${dateStr(e.t)}</div></div></div>`).join('')}</div>`).join('')}
+
+/* ---------- seasonal particles: autumn leaves, spring petals, winter frost ---------- */
+function seasonFx(){if(LOWQ||!G.rules.weather||!G.trees.length)return;const d=doyF(),hr=hourOf(),wind=(G.wx&&G.wx.wind)||.3;
+  const autumn=d>14&&d<24,spring=d>2&&d<7;
+  if((autumn||spring)&&particles.length<260&&R2()<.5){const t=G.trees[(R2()*G.trees.length)|0];if(!t||t.stump)return;const st=treeState(t);
+    if(autumn&&st.leaf>.1&&t.kind!=='pine'&&t.kind!=='palm'){const[wx,wy]=W2(t.x+.5+t.ox,t.y+.5+t.oy,14*t.s);particles.push({screen:1,leaf:1,wx:wx+rr2(-6,6),wy,vx:rr2(4,10)*(1+wind),vy:rr2(5,9),life:4,max:4,c:pick2(['#e8b23a','#e07b28','#c8402a','#d99a2b'],R2()),r:1.3,ph:R2()*6})}
+    else if(spring&&st.bloom){const[wx,wy]=W2(t.x+.5+t.ox,t.y+.5+t.oy,14*t.s);particles.push({screen:1,leaf:1,wx:wx+rr2(-6,6),wy,vx:rr2(3,8)*(1+wind),vy:rr2(3,6),life:4.5,max:4.5,c:pick2(['#ffd6e7','#ffffff','#ffc2d6'],R2()),r:1,ph:R2()*6})}}
+  if((G.wx?G.wx.snow||0:0)>.2&&hr>=6&&hr<11&&R2()<.6){const x=(R2()*N)|0,y=(R2()*N)|0;if(walk(y*N+x)){const[wx,wy]=W2(x+R2(),y+R2());particles.push({screen:1,txt:'✦',wx,wy,vx:0,vy:0,life:.9,max:.9})}}}
+/* ---------- reflections of trees and huts in the water ---------- */
+let REFL={src:null,t:-9,list:[]};
+function drawReflections(){if(LOWQ||!waterCells.length)return;if(G.wx&&G.rules.weather&&(G.wx.type==='storm'||G.wx.type==='rain'))return;const t=realTime;
+  if(REFL.src!==waterCells||t-REFL.t>2.5){REFL.src=waterCells;REFL.t=t;REFL.list=[];const hutAt=new Set(G.huts.filter(u=>u.done).map(u=>u.y*N+u.x));
+    for(const w of waterCells){const x=w[2],y=w[3];let k=0,c=null;for(const[dx,dy]of[[-1,0],[0,-1],[-1,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0)continue;const i=Y*N+X;if(G.occ[i]===1){k++;c='20,60,40'}else if(hutAt.has(i)){k++;c='70,45,25'}}
+      if(k)REFL.list.push([w[0],w[1],x,y,`rgba(${c},${.12+.05*k})`,w[4]])}}
+  const ice=iceOn();for(const r of REFL.list){if(ice&&r[5]===T.STREAM)continue;ctx.fillStyle=r[4];ctx.beginPath();ctx.ellipse(r[0]-4+Math.sin(t*1.3+r[2]*.7+r[3]*.5)*1.2,r[1]+1,3.5,6.5,0,0,7);ctx.fill()}}
+/* ---------- children's games ---------- */
+function kidPlay(h,night){if(night||h.age<4||h.age>=13||R()>.3)return false;const kid=living().find(o=>o!==h&&!o.away&&o.age>=3&&o.age<13&&dist(o,h)<9);
+  if(kid&&R()<.6){const kt=tileOf(kid);if(goTask(h,'play',i=>cheb(i,kt)<=1,1,{},500)){say(h,pick([`Catch me, ${kid.name}!`,'You\'re it!','Hide!','Race you!',islandSpeech(h,'greet')||'Hehe!']),2.5);kid.rel[h.id]=Math.min(100,(kid.rel[h.id]||0)+1);h.rel[kid.id]=Math.min(100,(h.rel[kid.id]||0)+1);return true}}
+  G.toys=G.toys||[];if(G.toys.length<6&&R()<.5){const t=tileOf(h);for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]]){const X=t%N+dx,Y=((t/N)|0)+dy,i=Y*N+X;if(X>0&&Y>0&&X<N-1&&Y<N-1&&walk(i)&&!G.occ[i]&&G.type[i]!==T.STREAM&&!(G.fixtures||[]).some(f=>f.x===X&&f.y===Y)){
+      const ex=G.toys.find(o=>o.x===X&&o.y===Y);if(ex)ex.n=Math.min(6,ex.n+1);else G.toys.push({x:X,y:Y,n:2,t:G.tick,by:h.name});stayTask(h,'play',2);say(h,pick(['One more stone…','Look how tall!','It stands!']),2.5);return true}}}
+  return false}
+function toysDay(){if(G.toys)G.toys=G.toys.filter(o=>G.tick-o.t<24*4)}
+function drawToy(o,wx,wy){for(let k=0;k<o.n;k++){ctx.fillStyle=k%2?'#a3a6a8':'#878b8e';ctx.beginPath();ctx.ellipse(wx+(k%2?.6:-.5),wy-1-k*1.7,2.6-k*.25,1.1,0,0,7);ctx.fill()}}
+/* ---------- animals in people's care ---------- */
+function careLine(){const d=G.animals.filter(a=>a.kind==='dog').length,g=G.animals.filter(a=>a.kind==='goat'&&a.tame).length;return d||g?` · ${d?'🐕 '+d+' dog'+(d>1?'s':''):''}${d&&g?' · ':''}${g?'🐐 '+g+' goat'+(g>1?'s':'')+' penned':''}`:''}
+function ownsChips(h){return G.animals.filter(a=>a.kind==='dog'&&a.owner===h.id).map(()=>'<span class="chip">🐕 their dog</span>').join('')}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
