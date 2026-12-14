@@ -418,7 +418,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v19 fixtures+sky+rivalry</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v20 beliefs+language+water</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -882,7 +882,7 @@ function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();rivalryDay();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -1691,6 +1691,7 @@ function drawWater(rain){
     if(w[4]===T.STREAM){const fl=(t*1.2+w[2]*.5+w[3]*.5)%1;ctx.fillStyle='rgba(230,250,255,.35)';ctx.fillRect(w[0]-8+fl*16,w[1]-.5+fl*0,2,1)}}
   for(const e of shoreEdges){const a=.25+.25*Math.sin(t*2+e[4]*.6);ctx.strokeStyle=`rgba(255,255,255,${a})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(e[0],e[1]);ctx.lineTo(e[2],e[3]);ctx.stroke()}
   if(R2()<.03&&waterCells.length){const w=waterCells[(R2()*waterCells.length)|0];if(w[4]===T.WATER)for(let k=0;k<5;k++)particles.push({wx:w[0],wy:w[1],vx:rr2(-12,12),vy:rr2(-30,-12),life:.6,max:.6,c:'#e6faff',r:1.2,grav:70,screen:1})}
+  drawWaterGlints();
 }
 const R2=Math.random,rr2=(a,b)=>a+Math.random()*(b-a);
 function initAmbient(){
@@ -2246,6 +2247,7 @@ function updateInspector(){
     ${h.questions.length?`<div class="sec">WONDERING</div><div class="chips">${h.questions.map(q=>`<span class="chip q">${esc(q)}</span>`).join('')}</div>`:''}
     ${Object.keys(h.obey).length||Object.keys(h.defy).length?`<div class="sec">THEIR CHOICES ABOUT YOUR WORDS</div><div class="chips">${Object.keys(h.obey).map(k=>`<span class="chip">obeys: no ${k}</span>`).join('')}${Object.keys(h.defy).map(k=>`<span class="chip" style="border-color:#f87171">defies: ${k}</span>`).join('')}</div>`:''}
     ${(par.length||kids.length||top.length)?`<div class="sec">PEOPLE</div><div class="chips">${par.map(x=>`<span class="chip">parent: ${esc(x.name)}${x.alive?'':' ✝'}</span>`).join('')}${kids.map(x=>`<span class="chip">child: ${esc(x.name)}${x.alive?'':' ✝'}</span>`).join('')}${top.map(([x,v])=>`<span class="chip">${esc(x.name)} ${v>0?'♥':'·'}${Math.round(v)}</span>`).join('')}</div>`:''}
+    ${(h.beliefs||[]).length?`<div class="sec">BELIEFS</div><ul class="mem">${h.beliefs.map(b=>`<li>💭 ${esc(b.text)} <span style="color:var(--dim)">· ${b.src==='own'||b.src==='experience'?'from experience':b.src==='own mind'?'own thinking':'from '+esc(b.src)}</span></li>`).join('')}</ul>`:''}
     <div class="sec">MEMORIES ${G.rules.memory?'':'(MEMORY RULE OFF — fading daily)'}</div><ul class="mem">${h.mem.slice(0,7).map(m=>`<li><span style="color:var(--dim)">${dateStr(m.t)}</span> ${esc(m.text)}</li>`).join('')||'<li>Nothing yet.</li>'}</ul>`;
   $('#closeInsp').onclick=()=>{selected=null;follow=false;updateInspector()};
   $('#followBtn').onclick=()=>{follow=!follow;updateInspector()};
@@ -2995,9 +2997,9 @@ function tradeDay(){G.trips=G.trips||[];
     if(!tr.back){const back={};withIsland(B,()=>{for(const m in tr.goods)G.stock[m]=(G.stock[m]||0)+tr.goods[m];
         for(const m of TRADE_GOODS){const have=G.stock[m]||0,want=(tr.want||[]).includes(m);if(want&&have>12){const n=Math.min(10,Math.floor(have-8));G.stock[m]-=n;back[m]=n}}
         const L=living();if(L.length&&tr.teach){const o=pick(L);partLearn(o,tr.teach,{name:'the traders',knows:{},literacy:0},1,true)}
-        log(`⚖ Traders from ${tr.fromName} arrived with ${fmtGoods(tr.goods)||'stories'}${Object.keys(back).length?' and left with '+fmtGoods(back):''}.`,'gold',true);G.known=G.known||{};const k=G.known[tr.from]||(G.known[tr.from]={});k.visited=k.visited||G.tick;k.trade=(k.trade||0)+1});
+        log(`⚖ Traders from ${tr.fromName} arrived with ${fmtGoods(tr.goods)||'stories'}${Object.keys(back).length?' and left with '+fmtGoods(back):''}.`,'gold',true);G.known=G.known||{};const k=G.known[tr.from]||(G.known[tr.from]={});k.visited=k.visited||G.tick;k.trade=(k.trade||0)+1;const FI=islands.find(x=>x.id===tr.from),bw=FI&&borrowWords(FI,G);if(bw)log(`🗣 ${G.name} picked up the traders' word “${bw[1]}” for ${bw[0]}.`,'',true)});
       tr.back=true;tr.goods=back;const d=tr.t1-tr.t0;tr.t0=G.tick;tr.t1=G.tick+d}
-    else{for(const m in tr.goods)G.stock[m]=(G.stock[m]||0)+tr.goods[m];if(Object.keys(tr.goods).length)log(`⚖ The traders came home from ${B.name} with ${fmtGoods(tr.goods)}.`,'gold',true);G.trips.splice(G.trips.indexOf(tr),1)}}
+    else{{const bw=borrowWords(B,G);if(bw)log(`🗣 The traders brought home ${B.name}'s word “${bw[1]}” for ${bw[0]}.`,'',true)}for(const m in tr.goods)G.stock[m]=(G.stock[m]||0)+tr.goods[m];if(Object.keys(tr.goods).length)log(`⚖ The traders came home from ${B.name} with ${fmtGoods(tr.goods)}.`,'gold',true);G.trips.splice(G.trips.indexOf(tr),1)}}
   if(G.trips.length||!living().some(h=>h.knows.boats&&h.age>=16)||!G.structs.some(s=>s.done&&s.purpose==='vessel'&&!s.away)||R()>.08)return;
   const K=G.known||{},partners=islands.filter(o=>o!==G&&!isRemote(o)&&K[o.id]&&K[o.id].visited&&o.humans.some(x=>x.alive)&&seaDist(G,o)<(living().some(h=>h.knows.sailing)?70:26));if(!partners.length)return;
   const B=pick(partners),goods={},want=[];for(const m of TRADE_GOODS){const a=G.stock[m]||0,b=B.stock[m]||0;if(a>25&&b<10){const n=Math.min(12,Math.floor(a-18));G.stock[m]-=n;goods[m]=n}if(a<6&&b>15)want.push(m)}
@@ -3158,7 +3160,7 @@ function mindSystem(h){const lang=h.knows.language;
 You know ONLY what is listed under YOU KNOW, what you can see now, and what you remember. You have never heard of farming, metal, writing, gods, science or anything you have not personally learned here. Do not use knowledge you have not earned.
 You are deeply, restlessly curious about everything. Your body is real: if you never drink, eat, sleep or keep warm you will die.
 ${lang?'You can speak with words.':'You have NO language yet. Anything you "say" must be sounds or gestures only (like "Hm!", "Ba?", pointing), never real words.'}
-Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"do":"<action id from the list>","why":"under 9 words","with":"<a person's name, only for talk>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters"}. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
+Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"do":"<action id from the list>","why":"under 9 words","with":"<a person's name, only for talk>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters","belief":"only if something has truly changed how you see the world: a new belief under 12 words, else empty"}. Your beliefs are yours and may be wrong. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
 function mindUser(h,opts,reason){const hr=hourOf(),part=hr<5?'deep night':hr<8?'dawn':hr<12?'morning':hr<17?'afternoon':hr<21?'evening':'night';
   const mem=h.mem.slice(0,7).map(m=>'- '+m.text).join('\n')||'- nothing yet';
   const kk=Object.keys(h.knows),core=kk.filter(k=>!KNOW[k].minor),mn=kk.filter(k=>KNOW[k].minor);const kn=(core.concat(mn.slice(-10)).map(k=>KNOW[k].name.toLowerCase()).join(', ')+(mn.length>10?` and ${mn.length-10} other small skills`:''))||'nothing — you must find out everything by trying';
@@ -3172,7 +3174,7 @@ ${seeList(h).map(s=>'- '+s).join('\n')||'- nothing special'}
 YOU REMEMBER (newest first):
 ${mem}
 YOU KNOW: ${kn}.
-${h.questions.length?'YOU WONDER: '+h.questions.slice(0,3).join(' / ')+'\n':''}${rel?'PEOPLE: '+rel+'\n':''}${h.homeDesign?'':''}ACTIONS YOU CAN TAKE NOW (use the id):
+${(h.beliefs||[]).length?'YOU BELIEVE: '+h.beliefs.map(b=>b.text).join(' / ')+'\n':''}${h.knows.language&&G.lex&&Object.keys(G.lex).length?'WORDS YOUR PEOPLE USE (use them when you speak): '+Object.entries(G.lex).slice(0,14).map(([c,e])=>e.w+'='+c).join(', ')+'\n':''}${h.questions.length?'YOU WONDER: '+h.questions.slice(0,3).join(' / ')+'\n':''}${rel?'PEOPLE: '+rel+'\n':''}${h.homeDesign?'':''}ACTIONS YOU CAN TAKE NOW (use the id):
 ${opts.map(k=>{const tn=toolName(h,k);return`${k}: ${ACT_DESC[k]}${tn?' (with '+(tn==='bare hands'||tn==='hands'?'your bare hands':'your '+tn)+')':''}`}).join('\n')}`}
 
 function mindDecide(h,hr,keys){
@@ -3185,6 +3187,7 @@ function mindDecide(h,hr,keys){
     if(j&&j.thought)think(h2,String(j.thought).slice(0,160));
     if(j&&j.say&&String(j.say).trim()){h2.sayQ=[String(j.say).slice(0,110)]}
     if(j&&j.write)h2.writeText=String(j.write).slice(0,60);
+    if(j&&j.belief&&String(j.belief).trim().length>4)addBelief(h2,String(j.belief).trim().slice(0,90),'own mind');
     h2.lastPlan=h2.plan.map(s=>s.do+(s.why?' — '+s.why:'')).join(' · ')});
   think(h,h.thought&&h.thought!=='…'?h.thought:'…');stayTask(h,'think',1)}
 function runStep(h,st,hr){const k=st.do;if(st.why)h.stepWhy=st.why;
@@ -3363,7 +3366,7 @@ function renderMyPeople(L){const all=G.humans.filter(h=>h.alive),fam=new Set(all
     avgM=all.length?Math.round(all.reduce((a,h)=>a+(h.mood||50),0)/all.length):0,nb=(v,c)=>`<div class="mbar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
   $('#colony').innerHTML=`<div class="card"><h4 style="display:flex;align-items:center">MY PEOPLE · ${esc(placeName('island')||G.name)} · ${all.length} living<button class="btn small" id="famBtn" style="margin-left:auto">🌳 Family & legends</button></h4><div class="hint" style="margin:-2px 0 8px">${fam} couple${fam===1?'':'s'} · ${kids} child${kids===1?'':'ren'} · mood ${MOOD_FACE(avgM)} ${avgM}% · ${AGES[G.age||0]}${all.some(h=>h.away)?' · '+all.filter(h=>h.away).length+' at sea':''}</div>
     <div class="cbar">${all.map(h=>`<div class="ccard person ${selected===h.id?'sel':''}" data-id="${h.id}"><div class="top"><span class="face">${MOOD_FACE(h.mood||50)}</span><span class="nm">${esc(h.name)} <span style="font-weight:400;color:var(--dim)">${Math.floor(h.age)}${roleOf(h)?' · '+roleOf(h):''}</span></span><span class="ic">${personIcons(h)}</span></div>
-      <div class="act">${h.away?'away at sea':esc(activity(h))}</div><div class="nb"><span>🍖</span>${nb(100-h.hunger,'#f59e0b')}<span>💧</span>${nb(100-(h.thirst||0),'#38bdf8')}<span>😴</span>${nb(h.energy,'#a78bfa')}<span>❤</span>${nb(h.health,'#6ee7b7')}</div></div>`).join('')||'<div class="hint">No one lives here.</div>'}</div></div>`;
+      <div class="act">${h.away?'away at sea':esc(activity(h))}</div><div class="nb"><span>🍖</span>${nb(100-h.hunger,'#f59e0b')}<span>💧</span>${nb(100-(h.thirst||0),'#38bdf8')}<span>😴</span>${nb(h.energy,'#a78bfa')}<span>❤</span>${nb(h.health,'#6ee7b7')}</div></div>`).join('')||'<div class="hint">No one lives here.</div>'}</div></div>${langCard()}`;
   const A=[],add=(lvl,t)=>A.push(`<div class="alert ${lvl}">${t}</div>`);
   const thirsty=all.filter(h=>(h.thirst||0)>80),hungry=all.filter(h=>h.hunger>80),cold=all.filter(h=>G.rules.weather&&!nearWarmth(h)&&feltTemp(h)<0),sick=all.filter(h=>h.health<40),tired=all.filter(h=>h.energy<10);
   const names=a=>a.map(h=>esc(h.name)).join(', ');
@@ -3588,7 +3591,7 @@ function drawFixture(f,wx,wy){const P=(x,y,z)=>isoP(wx,wy,x,y,z),wood='#8a5f38',
     case 'scarecrow':{const p=P(0,0,0);ctx.strokeStyle=dw;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1]-16);ctx.moveTo(p[0]-6,p[1]-11);ctx.lineTo(p[0]+6,p[1]-11);ctx.stroke();ctx.fillStyle='#b98f4f';ctx.beginPath();ctx.arc(p[0],p[1]-17,2.6,0,7);ctx.fill();ctx.fillStyle='#8a4b3a';ctx.fillRect(p[0]-3,p[1]-11,6,5);break}
     case 'oven':{const p=P(0,0,0);const g=ctx.createRadialGradient(p[0]-3,p[1]-9,1,p[0],p[1]-5,8);g.addColorStop(0,'#d19a6a');g.addColorStop(1,'#8e5c36');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p[0],p[1],7,3.4,0,0,Math.PI);ctx.ellipse(p[0],p[1],7,9,0,Math.PI,0);ctx.fill();
       const lit=hourOf()>=6&&hourOf()<=19&&R2()<.5;ctx.fillStyle=lit?'#ffb347':'#2a1a10';ctx.beginPath();ctx.ellipse(p[0]+2,p[1]-2,2.2,2.6,0,Math.PI,0);ctx.fill();if(lit)lights.push([p[0]+2,p[1]-3,14,'255,170,70',.4]);break}
-    case 'painting':{const p=P(0,0,0);ctx.strokeStyle='rgba(170,60,40,.85)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p[0]-3,p[1]-6);ctx.lineTo(p[0]-1,p[1]-8);ctx.lineTo(p[0]+1,p[1]-6);ctx.moveTo(p[0]-1,p[1]-8);ctx.lineTo(p[0]-1,p[1]-4);ctx.moveTo(p[0]+3,p[1]-7);ctx.arc(p[0]+3,p[1]-7,1.2,0,7);ctx.stroke();break}
+    case 'painting':{drawPaintings(f,P);break;const p=P(0,0,0);ctx.strokeStyle='rgba(170,60,40,.85)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(p[0]-3,p[1]-6);ctx.lineTo(p[0]-1,p[1]-8);ctx.lineTo(p[0]+1,p[1]-6);ctx.moveTo(p[0]-1,p[1]-8);ctx.lineTo(p[0]-1,p[1]-4);ctx.moveTo(p[0]+3,p[1]-7);ctx.arc(p[0]+3,p[1]-7,1.2,0,7);ctx.stroke();break}
     case 'stonering':{for(let k=0;k<8;k++){const a=k/8*Math.PI*2,p=P(Math.cos(a)*.28,Math.sin(a)*.28,0);ctx.fillStyle='#8f9396';ctx.beginPath();ctx.ellipse(p[0],p[1]-1,2,1.4,0,0,7);ctx.fill()}break}
     case 'cairn':{const p=P(0,0,0);for(let k=0;k<5;k++){ctx.fillStyle=k%2?'#9a9ea1':'#83878a';ctx.beginPath();ctx.ellipse(p[0]+(k%2?1:-1)*.6,p[1]-1-k*2.4,4-k*.6,1.8,0,0,7);ctx.fill()}break}
     case 'sundial':{const p=P(0,0,0);ctx.fillStyle='#a9acae';ctx.beginPath();ctx.ellipse(p[0],p[1]-1,6,2.8,0,0,7);ctx.fill();ctx.strokeStyle='#4a4a4a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p[0],p[1]-1);ctx.lineTo(p[0]+2,p[1]-6);ctx.stroke();break}
@@ -3624,6 +3627,70 @@ function rivalryDay(){if(isRemote(G)||isWild(G))return;const L=living();if(L.len
     log(`⚔️ Hungry and desperate, people from ${G.name} sailed to ${o.name} and took ${took} food by force.`,'red',true);
     const nm=G.name;withIsland(o,()=>{log(`⚔️ Raiders from ${nm} came by boat and took ${took} food.`,'red',true);for(const h of living()){addThought(h,'raided','Our food was stolen',-8,4);addMem(h,`People from ${nm} came and took our food.`);if(R()<.15){h.health-=rr(5,15);h.cause='a raid'}}});return}
   for(const o of others){const r=islRel(G,o);if(r<-25&&R()<.03){setRel(G,o,15);log(`🕊 Envoys from ${G.name} and ${o.name} met and made peace. Gifts were exchanged.`,'gold',true);{const nm=G.name;withIsland(o,()=>log(`🕊 ${nm} and ${o.name} made peace.`,'gold',true))}}}}
+
+/* =====================================================================================
+   BELIEFS — each person slowly forms a few beliefs from what happens to them.
+   They differ by temperament, pass imperfectly to children, and AI minds see them.
+   ===================================================================================== */
+const BELIEF_RULES=[
+  [/died|was killed|lost .* to|did not wake/i,['Those who die do not come back.','The dead are still near us, watching.','The dead walk somewhere far away.','Death comes for the slow and the weak.']],
+  [/storm|blizzard|lightning|thunder/i,['The sky has moods, like a person.','Storms come when something is angry.','A strong shelter is worth more than anything.','Storms always pass.']],
+  [/wolf|wolves|boar|gored/i,['Fire keeps the wild things away.','Never walk alone at night.','The beasts are cleverer than they look.']],
+  [/discovered|figured out|found how/i,['Anything can be learned by trying.','The world hides its secrets for those who look.','The old ways are not always best.']],
+  [/born|baby|first child/i,['Children are the future of this place.','New life comes after hard times.']],
+  [/fell ill|sick|fever|cough/i,['Sickness spreads from person to person.','Bad water brings sickness.','Rest heals what the body cannot fight.']],
+  [/raid|took our food|stole/i,['Strangers from the sea cannot be trusted.','Keep food hidden and guarded.','Hunger makes people do terrible things.']],
+  [/traded|traders|gifts/i,['Strangers can be friends.','Sharing makes everyone richer.']],
+  [/frozen|snow|cold|freez/i,['Winter must be prepared for in summer.','The cold returns every year, like a circle.']],
+  [/stars|pattern|signature|shouldn.t be there/i,['Someone made this world.','The patterns in the stars mean nothing.','Something is trying to speak through the stars and rivers.','The world was made with care.']],
+  [/hungry|starv/i,['Food must be stored before it is needed.','The land gives only to those who work.']],
+];
+function addBelief(h,text,src){h.beliefs=h.beliefs||[];if(h.beliefs.some(b=>b.text===text))return false;h.beliefs.unshift({text,t:G.tick,src:src||'own'});if(h.beliefs.length>5)h.beliefs.pop();
+  addMem(h,`I have come to believe: ${text}`);return true}
+function pickBelief(h,opts){const sk=h.tr?h.tr.skeptic:.5,i=Math.min(opts.length-1,Math.floor((sk*.6+R()*.6)*opts.length));return opts[(opts.length-1)-i]}
+function beliefDay(){const L=living();
+  for(const h of L){if(h.away||h.age<6)continue;h.beliefs=h.beliefs||[];
+    if(h.age<14&&!h.beliefs.length&&!h._inh){h._inh=1;const par=(h.parents||[]).map(byId).filter(Boolean),pb=par.flatMap(p=>p.beliefs||[]);
+      if(pb.length&&R()<.65){const b=pick(pb);if(R()<.25){const alt=BELIEF_RULES.find(r=>r[1].includes(b.text));if(alt){addBelief(h,pick(alt[1]),'garbled from parents');continue}}addBelief(h,b.text,'parents')}continue}
+    if(R()>.06)continue;const recent=h.mem.filter(m=>G.tick-m.t<24*8&&!/^I have come to believe/.test(m.text));if(!recent.length)continue;
+    for(const rule of BELIEF_RULES){const m=recent.find(x=>rule[0].test(x.text));if(m){if(addBelief(h,pickBelief(h,rule[1]),'experience')){think(h,h.beliefs[0].text);log(`💭 ${h.name} has come to believe: “${h.beliefs[0].text}”`,'',false)}break}}
+    if(h.beliefs.length&&R()<.15){const o=L.find(x=>x!==h&&!x.away&&Math.hypot(x.x-h.x,x.y-h.y)<3&&(h.rel[x.id]||0)>30&&x.age>=6);if(o&&o.knows.language!==false){const b=h.beliefs[0];if(R()<(1-(o.tr?o.tr.skeptic:.5))*.5)addBelief(o,b.text,h.name)}}}
+  // shared beliefs become customs that shape a little behaviour (rule-based minds)
+  const cnt={};for(const h of L)for(const b of h.beliefs||[])cnt[b.text]=(cnt[b.text]||0)+1;G.creed=Object.entries(cnt).filter(([,n])=>n>=Math.max(2,L.length*.5)).map(([t])=>t)}
+const believes=(h,re)=>(h.beliefs||[]).some(b=>re.test(b.text));
+
+/* =====================================================================================
+   LANGUAGE — each island coins its own words; they drift over generations and borrow
+   words from trading partners.
+   ===================================================================================== */
+const LEX_CONCEPTS=[['water',null],['fire','fire'],['food',null],['friend',null],['home','shelter'],['sun',null],['moon',null],['tree',null],['stone',null],['child',null],['death',null],['sky',null],
+  ['sea',null],['spear','tools'],['boat','boats'],['seed','farming'],['clay','pottery'],['metal','metal'],['song','music'],['god',null],['yes',null],['no',null],['hello',null],['stranger',null]];
+function coinWord(g,salt){const w=coinName(g,500+salt*13);return w.toLowerCase().slice(0,Math.max(2,Math.min(6,w.length-(salt%3))))}
+function langDay(){if(!G.disc.language)return;G.lex=G.lex||{};const L=living();if(!L.length)return;
+  for(const[c,req]of LEX_CONCEPTS){if(G.lex[c])continue;if(req&&!G.disc[req])continue;if(R()<.05){const by=pick(L.filter(h=>h.knows.language)||L);if(!by)continue;G.lex[c]={w:coinWord(G,Object.keys(G.lex).length+3),by:by.name,t:G.tick,src:'coined'};break}}
+  if(R()<.012){const ks=Object.keys(G.lex).filter(k=>G.lex[k].src!=='loan'||R()<.5);if(ks.length){const k=pick(ks),e=G.lex[k],old=e.w,nw=driftWord(old);if(nw!==old){e.old=(e.old||[]).concat(old).slice(-3);e.w=nw;e.drift=G.tick}}}}
+function driftWord(w){const V='aeiou',r=R();if(r<.3)return w.replace(/[aeiou]/,v=>V[(V.indexOf(v)+1)%5]);if(r<.5&&w.length>3)return w.slice(0,-1);if(r<.65)return w.replace(/k/,'g').replace(/t(?=[aeiou])/,'d');if(r<.8)return w.replace(/s/,'sh');if(r<.9)return w+(V[Math.floor(R()*5)]);return w.replace(/([aeiou])([aeiou])/,'$1')}
+function borrowWords(from,to){if(!from.lex||!to.disc||!to.disc.language)return;to.lex=to.lex||{};const ks=Object.keys(from.lex).filter(k=>!to.lex[k]||R()<.08);if(!ks.length||R()>.45)return;
+  const k=pick(ks),w=from.lex[k].w;to.lex[k]={w,by:from.name,t:to.tick,src:'loan',from:from.name};return[k,w]}
+function langCard(){const lx=Object.entries(G.lex||{}),cr=G.creed||[];if(!lx.length&&!cr.length)return'';return`<div class="card"><h4>WAYS OF ${esc((placeName('island')||G.name).toUpperCase())}</h4>${cr.length?`<div class="hint" style="margin:0 0 6px">💭 Most here believe: ${cr.map(t=>'“'+esc(t)+'”').join(' · ')}</div>`:''}${lx.length?`<div class="hint" style="margin:0 0 4px">🗣 Their words (${lx.length}):</div><div class="chips">${lx.map(([c,e])=>`<span class="chip" title="${e.src==='loan'?'borrowed from '+esc(e.from):'coined by '+esc(e.by)}${e.old?' · once '+esc(e.old.join(', ')):''}"><b>${esc(e.w)}</b> = ${c}${e.src==='loan'?' ↩':''}${e.old?' ~':''}</span>`).join('')}</div><div class="hint" style="margin-top:4px;font-size:11px">↩ borrowed from traders · ~ changed over time</div>`:''}</div>`}
+const wordFor=(g,c)=>g.lex&&g.lex[c]?g.lex[c].w:null;
+
+/* ---------- richer rock paintings as culture grows ---------- */
+function paintingCount(){return Math.min(9,1+Math.floor(((G.myths||[]).length*2+Object.keys(G.names||{}).length+Object.keys(G.disc).length/8+(G.creed||[]).length*2)/3))}
+function drawPaintings(f,P){const n=f.n||1,base=P(0,0,0);ctx.lineWidth=.8;const r=mulberry32(f.seed*31+7);
+  for(let k=0;k<n;k++){const x=base[0]-8+(k%3)*6+r()*2,y=base[1]-9+Math.floor(k/3)*4-r()*2,t=Math.floor(r()*5);ctx.strokeStyle=['rgba(170,60,40,.85)','rgba(60,40,30,.8)','rgba(220,200,160,.8)'][k%3];ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();
+    if(t===0){ctx.moveTo(x-1.5,y+2);ctx.lineTo(x,y);ctx.lineTo(x+1.5,y+2);ctx.moveTo(x,y);ctx.lineTo(x,y-2);ctx.moveTo(x+.8,y-2.8);ctx.arc(x,y-2.8,.8,0,7);ctx.stroke()}
+    else if(t===1){ctx.ellipse(x,y,2,1,0,0,7);ctx.moveTo(x+2,y-.5);ctx.lineTo(x+3,y-2);ctx.moveTo(x-1,y+1);ctx.lineTo(x-1,y+2.2);ctx.moveTo(x+1,y+1);ctx.lineTo(x+1,y+2.2);ctx.stroke()}
+    else if(t===2){ctx.arc(x,y,1.4,0,7);for(let j=0;j<6;j++){const a=j/6*6.28;ctx.moveTo(x+Math.cos(a)*1.8,y+Math.sin(a)*1.8);ctx.lineTo(x+Math.cos(a)*2.8,y+Math.sin(a)*2.8)}ctx.stroke()}
+    else if(t===3){ctx.arc(x,y,1.6,0,7);ctx.fill()}
+    else{for(let j=0;j<4;j++)ctx.fillRect(x-2+j*1.2,y-1+(j%2),.8,.8)}}}
+
+/* ---------- sunlight glints and moonlight on open water ---------- */
+function drawWaterGlints(){if(!waterCells.length||iceOn())return;const dl=daylight(),night=dl<.3,t=realTime;if(G.wx&&G.rules.weather&&G.wx.cloud>.8)return;
+  const step=Math.max(1,Math.floor(waterCells.length/220));ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=((Math.floor(Math.abs(t)*3)%step)+step)%step;i<waterCells.length;i+=step){const w=waterCells[i];if(!w||w[4]!==T.WATER)continue;const v=Math.sin(t*2.3+w[2]*1.7+w[3]*2.9);if(v<.86)continue;const a=(v-.86)/.14*(night?.35:.6);
+    ctx.fillStyle=night?`rgba(190,210,255,${a})`:`rgba(255,250,225,${a})`;const x=w[0]+Math.sin(w[2]*12.9)*6,y=w[1]+Math.cos(w[3]*7.3)*3;ctx.fillRect(x-2.5,y-.4,5,.8);ctx.fillRect(x-.4,y-1.5,.8,3)}
+  ctx.restore()}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
