@@ -465,7 +465,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v48 photo mode</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v49 water & sky</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -473,6 +473,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v49</b> · WATER & SKY: waves curl and break into white water on the beaches and leave a lingering wash line; foam lines run along river banks; water near the shore mirrors the dark of the land; clouds glow orange from beneath at sunrise and sunset with silver linings toward the sun; the moon waxes and wanes through its phases</li>
       <li><b>v48</b> · PHOTO MODE (📷 button): the world fills the whole screen with every panel hidden, to look around and take pictures; things out of view are no longer drawn so it runs faster; river cascades now show only as foam riding over the rocks</li>
       <li><b>v47</b> · SETTLEMENTS: every home's yard fills with the life of its family — a chopping block with the axe left in it and chips around, tools leaning on the wall, a vegetable patch once they farm, drying racks hung with fish and hides, washing flapping on a line once they weave, a torch on a post after dark; fences around the fields and stepping stones along well-worn paths; smoke and spray now dim with the night</li>
       <li><b>v46</b> · PEOPLE: feet settle onto slopes with the uphill knee bending, people sit on logs around the fire, faces smile, frown and furrow with mood and sickness, long hair and braids swing as they walk and in the wind, hunters carry the deer, boar or rabbit home on their shoulders, and children jump as they play</li>
@@ -4824,13 +4825,15 @@ if(st){float edge=vWet+(n2(vW.xz*2.6)-.5)*.12;a=smoothstep(.36,.47,edge);if(a<.0
   vec2 gr=mix(vec2(h0x,h0z),vec2(h1x,h1z),w)/e;n=normalize(vec3(-gr.x*.09*(.6+sp),1.,-gr.y*.09*(.6+sp)));
   vec2 dir=sp>.01?vFlow/sp:vec2(1,0),pp=vec2(-dir.y,dir.x);float along=dot(vW.xz,dir),across=dot(vW.xz,pp);
   float streak=smoothstep(.62,.9,n2(vec2(along*1.1-uTime*(.5+sp*1.6),across*7.)));float sf=mix(fn(q0*2.),fn(q1*2.),w);
-  foam=smoothstep(.42,.16,depth)*smoothstep(.45,.75,sf)*.8+streak*.35*(.4+sp)+smoothstep(.9,1.6,sp)*smoothstep(.5,.8,sf)*.6;}
+  foam=smoothstep(.42,.16,depth)*smoothstep(.45,.75,sf)*.8+smoothstep(.12,.02,abs(edge-.5))*smoothstep(.35,.7,n2(vec2(along*2.-uTime*(.6+sp),across*3.)))*.7+streak*.35*(.4+sp)+smoothstep(.9,1.6,sp)*smoothstep(.5,.8,sf)*.6;}
 else{vec2 q=vW.xz;float e=.05;float hx=wn(q+vec2(e,0))-wn(q-vec2(e,0)),hz=wn(q+vec2(0,e))-wn(q-vec2(0,e));n=normalize(normalize(vN)+vec3(-hx,0.,-hz)/e*.033);
   float sh=1.-smoothstep(0.,2.2,vDep),lace=n2(vW.xz*3.+uTime*.2);
   foam=smoothstep(.55,1.,vCrest)*sh*smoothstep(.3,.7,lace)*1.2+smoothstep(.3,0.,depth)*(.55+.45*sin(uTime*1.6+vW.x*2.3+vW.z*1.9+lace*4.))*smoothstep(.2,.6,n2(vW.xz*5.+uTime*.3));
-  foam+=smoothstep(.06,0.,depth)*.6;}
+  foam+=smoothstep(.06,0.,depth)*.6;
+  {float ph=vDep*3.6+uTime*1.5+sin(vW.x*.13+vW.z*.11)*1.2;float brk=smoothstep(1.3,.35,vDep)*smoothstep(.0,.15,vDep);float crestBand=smoothstep(.92,1.,sin(ph))*brk;float spill=smoothstep(.2,.9,sin(ph-.7))*brk*smoothstep(.35,.75,n2(vW.xz*6.+uTime*.6));
+   float wash=smoothstep(.22,.0,depth)*(.5+.5*sin(uTime*.7+(vW.x+vW.z)*.04))*smoothstep(.3,.7,n2(vW.xz*9.-uTime*.25));foam+=crestBand*1.3+spill*.7+wash*.6;}}
 if(uRain>0.){float r=rings(vW.xz,2.2)+rings(vW.xz+.5,3.7)*.7;n=normalize(n+vec3(r*.25,0.,r*.18)*uRain);foam+=r*.15*uRain;}
-float fr=pow(1.-max(dot(n,v),0.),4.)*.8+.06;vec3 r=reflect(-v,n);vec3 sky=mix(uSky,uZen,clamp(r.y*1.4,0.,1.));
+float fr=pow(1.-max(dot(n,v),0.),4.)*.8+.06;vec3 r=reflect(-v,n);vec3 sky=mix(uSky,uZen,clamp(r.y*1.4,0.,1.));{float nearL=st?smoothstep(.75,.45,vWet):smoothstep(1.4,.2,depth);sky=mix(sky,vec3(.16,.24,.14)*(.4+.6*max(uSun.y,0.))*(1.-uNight*.8),nearL*smoothstep(.35,0.,r.y)*.65);}
 vec3 deep=vec3(.02,.17,.27),shal=vec3(.16,.55,.56);if(st){deep=vec3(.06,.24,.27);shal=vec3(.22,.5,.44);}vec3 base=mix(shal,deep,clamp(depth/2.2,0.,1.));
 base*=(.35+.65*max(uSun.y,0.)+.2)*(1.-uNight*.8);vec3 c=mix(base,sky,fr*(.6+.4*(1.-uNight)));
 float sd=max(dot(r,uSun),0.);c+=uSunC*(pow(sd,240.)*3.+pow(sd,30.)*.18)*(1.-uNight);c+=vec3(.75,.8,.9)*(pow(sd,400.)*2.5+pow(sd,25.)*.08)*uNight*(1.-uRain);
@@ -4840,14 +4843,14 @@ float al=st?a*mix(.75,.92,clamp(depth,0.,1.)):clamp(.45+depth*.28+foam*.3,.45,.9
 const VS_SKY=`#version 300 es
 layout(location=0) in vec2 aP;out vec2 vP;void main(){vP=aP;gl_Position=vec4(aP,.9999,1.);}`;
 const FS_SKY=`#version 300 es
-precision highp float;in vec2 vP;uniform mat4 uIVP;uniform vec3 uSun;uniform vec3 uSunC;uniform vec3 uZen;uniform vec3 uHor;uniform float uNight;uniform float uTime;uniform float uCloud;uniform float uBow;uniform float uLin;uniform float uFlash;uniform float uAur;uniform vec4 uMetH;uniform vec4 uMetT;out vec4 o;
+precision highp float;in vec2 vP;uniform mat4 uIVP;uniform vec3 uSun;uniform vec3 uSunC;uniform vec3 uZen;uniform vec3 uHor;uniform float uNight;uniform float uTime;uniform float uCloud;uniform float uBow;uniform float uLin;uniform float uFlash;uniform float uPhase;uniform float uAur;uniform vec4 uMetH;uniform vec4 uMetT;out vec4 o;
 ${GLSL_NOISE}
 void main(){vec4 a=uIVP*vec4(vP,-1.,1.),b=uIVP*vec4(vP,1.,1.);vec3 d=normalize(b.xyz/b.w-a.xyz/a.w);float t=clamp(d.y*1.6,0.,1.);vec3 c=mix(uHor,uZen,pow(t,.6));
 float s=max(dot(d,uSun),0.);c+=vec3(1.,.8,.55)*pow(s,10.)*.35*(1.-uNight)+vec3(1.,.95,.85)*pow(s,900.)*3.*(1.-uNight);
-if(uNight>.3){float md=dot(d,uSun);c+=vec3(.92,.94,1.)*(smoothstep(.99955,.9997,md)*(.85+.15*n3(d*900.))*1.6+pow(max(md,0.),60.)*.12)*smoothstep(.3,.7,uNight)*(1.-uCloud*.7);}
+if(uNight>.3){float md=dot(d,uSun);vec3 mt=normalize(cross(uSun,vec3(0.,1.,0.))+vec3(0.,0.,.001));float mx=dot(d-uSun*md,mt)/.026;float lit2=step(cos(uPhase*6.283)*sqrt(max(0.,1.-mx*mx*0.)),mx*sign(.5-fract(uPhase))+0.*mx)+.04;c+=vec3(.92,.94,1.)*(smoothstep(.99955,.9997,md)*(.85+.15*n3(d*900.))*1.6*mix(.06,1.,clamp(lit2,0.,1.))+pow(max(md,0.),60.)*.12*(.3+.7*(.5-.5*cos(uPhase*6.283))))*smoothstep(.3,.7,uNight)*(1.-uCloud*.7);}
 if(uNight>.2){vec3 q=floor(d*220.);float st=step(.9965,h3(q));c+=vec3(st)*uNight*(.6+.4*sin(uTime*3.+h3(q)*40.))*smoothstep(0.,.2,d.y)*(1.-uCloud);}
 if(d.y>0.){vec2 cp=d.xz/(d.y+.12)*1.6+uTime*vec2(.01,.005);float cn=fbm(vec3(cp,uTime*.004));float cov=mix(.6,.3,uCloud);float cl=smoothstep(cov,cov+.22,cn)*smoothstep(0.,.2,d.y);
-  float lit=.65+.35*s+.25*(cn-cov);vec3 cc=mix(vec3(.5,.53,.58),vec3(1.,.97,.93),clamp(lit,0.,1.))*mix(vec3(1.),uSunC*.9+.2,.35);cc=mix(cc,uHor*.6,uNight*.85)*(1.-uCloud*.3);c=mix(c,cc,cl*.92);}
+  float lit=.65+.35*s+.25*(cn-cov);vec3 cc=mix(vec3(.5,.53,.58),vec3(1.,.97,.93),clamp(lit,0.,1.))*mix(vec3(1.),uSunC*.9+.2,.35);float dusk=(1.-smoothstep(.05,.35,uSun.y))*(1.-uNight);float under=smoothstep(.75,.25,cn-cov+.5)*dusk;cc=mix(cc,vec3(1.,.46,.24)*(.7+.6*pow(s,3.)),under*.8);cc+=vec3(1.,.85,.6)*pow(s,24.)*smoothstep(cov+.18,cov,cn)*1.4*(1.-uNight);cc=mix(cc,uHor*.6,uNight*.85)*(1.-uCloud*.3);c=mix(c,cc,cl*.92);}
 if(uBow>0.&&d.y>0.){float ang=acos(clamp(dot(d,-uSun),-1.,1.));float x=(ang-.70)/.045;if(x>0.&&x<1.){vec3 rb=clamp(abs(fract((1.-x)*.8+vec3(1.,2./3.,1./3.))*6.-3.)-1.,0.,1.);c+=rb*uBow*smoothstep(0.,.2,x)*smoothstep(1.,.8,x)*.4*smoothstep(0.,.1,d.y);}}
 if(uAur>0.&&d.y>.05){vec2 ap=d.xz/(d.y+.25);float band=n2(vec2(ap.x*1.6+uTime*.03,ap.y*.4))*1.2;float cur=exp(-pow((ap.y-.35+band*.5)*3.,2.));float rays=.6+.4*n2(vec2(ap.x*18.+uTime*.2,uTime*.1));
   vec3 ac=mix(vec3(.15,1.,.45),vec3(.55,.25,.95),smoothstep(.1,.5,d.y));c+=ac*cur*rays*uAur*smoothstep(.05,.25,d.y)*(1.-uCloud);}
@@ -5336,7 +5339,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   const usePP=!LOWQ&&(R3.ql||0)<2&&!R3.noPP&&ppInit();if(usePP)ppSize(cvv.width,cvv.height);const LIN=usePP&&R3.pp.ok?1:0;R3.lin=LIN;for(const pr of[R3.pm,R3.pw,R3.ps,R3.pb]){gl.useProgram(pr.p);if(pr.u.uLin)gl.uniform1f(pr.u.uLin,LIN)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,LIN?R3.pp.fb:null);gl.viewport(0,0,cvv.width,cvv.height);gl.clearColor(L.hor[0],L.hor[1],L.hor[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   // sky with clouds and, after rain, a rainbow
-  gl.disable(gl.DEPTH_TEST);const PS=R3.ps.u;gl.useProgram(R3.ps.p);gl.uniformMatrix4fv(PS.uIVP,false,M4.inv(VP));gl.uniform3fv(PS.uSun,L.sun);gl.uniform3fv(PS.uSunC,L.sunC);gl.uniform3fv(PS.uZen,L.zen);gl.uniform3fv(PS.uHor,L.hor);gl.uniform1f(PS.uNight,L.night);gl.uniform1f(PS.uTime,R3.t);gl.uniform1f(PS.uCloud,L.cl);gl.uniform1f(PS.uBow,r3Rainbow());gl.uniform1f(PS.uFlash,Math.min(1,flash*1.6));gl.uniform1f(PS.uAur,r3Aurora(L));const MT=r3Meteor(L);gl.uniform4fv(PS.uMetH,MT[0]);gl.uniform4fv(PS.uMetT,MT[1]);gl.bindVertexArray(R3.skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.disable(gl.DEPTH_TEST);const PS=R3.ps.u;gl.useProgram(R3.ps.p);gl.uniformMatrix4fv(PS.uIVP,false,M4.inv(VP));gl.uniform3fv(PS.uSun,L.sun);gl.uniform3fv(PS.uSunC,L.sunC);gl.uniform3fv(PS.uZen,L.zen);gl.uniform3fv(PS.uHor,L.hor);gl.uniform1f(PS.uNight,L.night);gl.uniform1f(PS.uTime,R3.t);gl.uniform1f(PS.uCloud,L.cl);gl.uniform1f(PS.uBow,r3Rainbow());gl.uniform1f(PS.uFlash,Math.min(1,flash*1.6));gl.uniform1f(PS.uPhase,((G.tick/24)%29.5)/29.5);gl.uniform1f(PS.uAur,r3Aurora(L));const MT=r3Meteor(L);gl.uniform4fv(PS.uMetH,MT[0]);gl.uniform4fv(PS.uMetT,MT[1]);gl.bindVertexArray(R3.skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
   const fog=(G.wx&&G.rules.weather&&G.wx.type==='fog'?.05:0)+.0045+(LOWQ?.002:0),pm=R3.pm,U=pm.u;gl.useProgram(pm.p);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLVP,false,LVP);setCommon(U);gl.uniform3fv(U.uSun,L.sun);gl.uniform3fv(U.uSunC,L.sunC);gl.uniform3fv(U.uSky,L.sky);gl.uniform3fv(U.uGnd,L.gnd);gl.uniform3fv(U.uFogC,L.hor);gl.uniform1f(U.uFog,fog);gl.uniform3fv(U.uCam,eye);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||(R3.ql||0)>=2?0:1);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);
