@@ -459,7 +459,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v43 living vegetation</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v44 landforms</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -467,6 +467,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v44</b> · LANDFORMS: weathered rock outcrops crown the hills, scree spills below steep ground, sea stacks rise off the coast, tide pools sit among rocks on the beaches, and streams pour down steep drops as foaming cascades with spray, rapids and boulders</li>
       <li><b>v43</b> · LIVING VEGETATION: every broadleaf grows its own branching skeleton with leaf clusters at the tips (bare trees show real winter silhouettes), weeping willow strands from the branch tips, ivy on old trunks, moss on north faces of bark and stone; daisies, poppies, bluebells and lupines; heather on the hills; fairy rings of mushrooms in autumn; kelp swaying in the shallows; trees and foliage in front of your people now fade to see-through instead of being cut away</li>
       <li><b>v42</b> · WEATHER & SKY: rain falls as 3D streaks with splashes, everything turns wet and glossy and puddles gather in hollows; snow drifts down as 3D flakes; lightning lights up the clouds; auroras ripple over clear winter nights; shooting stars; weathered rock with natural fissures</li>
       <li><b>v41</b> · PHYSICS EVERYWHERE: felled trees hinge at the cut and crash down as rigid bodies, scattering leaves, then lie as logs; spears, arrows and sling stones fly true ballistic arcs; quarried chunks tumble downhill; work throws wood chips, bark, stone chips, soil and sparks; anything hitting water splashes; leaves flutter down in autumn and wind; cloaks billow in the wind; foliage right in front of the camera steps aside</li>
@@ -4710,6 +4711,8 @@ if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCa
 vec3 n=normalize(vN);if(!gl_FrontFacing&&!is(9.))n=-n;vec3 ng=n;vec3 b=vC;float ao=1.,spec=0.,trans=0.,wrap=0.,H=0.,shin=36.;
 if(vE>0.){vec3 e=uLin>.5?lin(b)*(1.+vE*4.):b*(1.+vE*1.6);float fd=hfog(vW);o=vec4(mix(e,lin(uFogC),fd*.6),1.);return;}
 float aOut=1.;
+if(vM>22.5&&vM<23.5){float sy=vW.y*3.-uTime*4.5;float st=n2(vec2((vO.x+vO.z)*28.,sy))*.6+n2(vec2((vO.x+vO.z)*70.,sy*2.3))*.4;vec3 wc=mix(vec3(.55,.7,.75),vec3(.95,.98,1.),smoothstep(.35,.8,st));float edge=.5-abs(vO.x)-(n2(vec2(vO.y*9.-uTime*3.,vO.x*4.))-.5)*.18;float al=clamp(.5+st*.5,0.,1.)*smoothstep(0.,.18,edge)*smoothstep(1.,.88,vO.y)*smoothstep(0.,.05,vO.y);
+  vec3 Ls2=uSunC*(uLin>.5?2.:1.);vec3 col=lin(wc)*(lin(uSky)*.9+Ls2*.6*max(uSun.y,0.));o=vec4(col,al);return;}
 if(vM>21.5&&vM<22.5){float dep=clamp(vA,0.,1.);float r=length(vO.xz);vec2 off=vW.xz-vCen.xz;float rw=max(length(off),1e-4);float sl=dep*(4.*smoothstep(.1,.75,r)-5.*smoothstep(.8,1.,r));
   n=normalize(vec3(-off.x/rw*sl,1.,-off.y/rw*sl));aOut=smoothstep(1.,.6,r)*clamp(dep*1.8,0.,1.);if(aOut<.01)discard;
   // shade the ground that is already there: light on the hollow versus light on flat ground
@@ -4893,7 +4896,7 @@ function r3Init(){if(R3.ok)return true;try{const vw=$('#viewWrap');const c=docum
   R3.pm=glProg(gl,VS_MESH,FS_MESH);R3.pd=glProg(gl,VS_MESH,FS_DEPTH);R3.pw=glProg(gl,VS_WATER,FS_WATER);R3.ps=glProg(gl,VS_SKY,FS_SKY);R3.pb=glProg(gl,VS_BB,FS_BB);
   R3.prim={box:mkPrim(gBox()),sph:mkPrim(gSphere(2)),cone:mkPrim(gCone(18,0)),cyl:mkPrim(gCone(14,1)),trunk:mkPrim(gCone(12,.55)),pyr:mkPrim(gCone(4,0)),
     leaf:mkPrim(gBlob(1.3,.2,1.6,0)),leaf2:mkPrim(gBlob(7.9,.26,2.2,0)),rock:mkPrim(gBlob(3.1,.24,1.3,.35)),rock2:mkPrim(gBlob(11.7,.3,1.9,.3)),
-    tier:mkPrim(gTier()),blades:mkPrim(gBlades(9,1)),reeds:mkPrim(gBlades(7,.25)),frond:mkPrim(gFrond()),disc:mkPrim(gDisc(16)),ddisc:mkPrim(gDisc(20)),degg:mkPrim(gEgg())};
+    tier:mkPrim(gTier()),blades:mkPrim(gBlades(9,1)),reeds:mkPrim(gBlades(7,.25)),frond:mkPrim(gFrond()),disc:mkPrim(gDisc(16)),ddisc:mkPrim(gDisc(20)),degg:mkPrim(gEgg()),wfall:mkPrim(gBox())};
   R3.skyVAO=gl.createVertexArray();gl.bindVertexArray(R3.skyVAO);const sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   R3.bbVAO=gl.createVertexArray();gl.bindVertexArray(R3.bbVAO);const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,gQuad(),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   R3.bbBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,R3.bbBuf);for(const[l,o]of[[1,0],[2,16]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o);gl.vertexAttribDivisor(l,1)}gl.bindVertexArray(null);
@@ -4955,7 +4958,7 @@ function r3Terrain(g){const es=withIsland(g,()=>effSeason()),snow=Math.round(wit
     const put=(i,arr,loc,sz)=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.b[i]);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0)};put(0,P,0,3);put(1,Nn,1,3);put(2,C,2,4);put(4,TWv,3,4);gl.vertexAttribDivisor(3,0);
     for(let k=4;k<8;k++)gl.disableVertexAttribArray(k);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.b[3]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);m.count=I.length;gl.bindVertexArray(null);
     // rivers: one continuous surface following the smoothed land, edges fade with the wetness field
-    const F=r3Flow(g),Wl=g._w3,RS=4,SP=[];const wv=(fx,fy)=>bil(Wl,n,fx,fy)*H3-.12;for(let y=0;y<n*RS;y++)for(let x=0;x<n*RS;x++){const x0=x/RS,y0=y/RS,x1=(x+1)/RS,y1=(y+1)/RS;
+    const F=r3Flow(g),Wl=g._w3,RS=4,SP=[];g._fl=F;const wv=(fx,fy)=>bil(Wl,n,fx,fy)*H3-.12;for(let y=0;y<n*RS;y++)for(let x=0;x<n*RS;x++){const x0=x/RS,y0=y/RS,x1=(x+1)/RS,y1=(y+1)/RS;
       const wt=(a,b)=>bil(Wt,n-1,a-.5,b-.5),w00=wt(x0,y0),w10=wt(x1,y0),w01=wt(x0,y1),w11=wt(x1,y1);if(Math.max(w00,w10,w01,w11)<.3)continue;
       const V=(fx,fy,w)=>{const fl=flowAt(F,n,fx,fy);SP.push(o.X+fx,wv(fx,fy),o.Y+fy,w,fl[0],fl[1])};V(x0,y0,w00);V(x1,y0,w10);V(x1,y1,w11);V(x0,y0,w00);V(x1,y1,w11);V(x0,y1,w01)}
     m.sVAO=m.sVAO||gl.createVertexArray();gl.bindVertexArray(m.sVAO);m.sb=m.sb||gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(SP.length?SP:[0,0,0,0,0,0]),gl.STATIC_DRAW);
@@ -5046,7 +5049,7 @@ function r3Static(g,o,full){const c=R3.cam,day=(g.tick/24)|0,sn=Math.round(withI
   for(const t of g.trees)sig+=(t.stump?1:0)+(t.charred?2:0)+(t.burning?4:0)+(t.age<3?((t.age*2)|0)*8:24)+(t.x*31+t.y)%97*(t.stump?1:0);for(const b of g.bushes||[])sig+=(b.fruit|0)*3;
   const lod=(R3.ql||0)+':'+(full?Math.round(c.tx/5)+','+Math.round(c.tz/5)+','+Math.round(Math.log(c.dist)*4)+','+(c.dist<42?1:0):'far'),key=[sig,day,sn,es,lod,LOWQ?1:0].join('|');
   let S=g._st3;if(S&&S.key===key)return S;const sg=sig+'|'+day+'|'+sn+'|'+es;if(S&&S.lod!==lod&&S.sg===sg&&R3.t-S.t<.35)return S;if(S&&S.lod===lod&&S.sg!==sg&&S.sg.split('|').slice(1).join('|')===sg.split('|').slice(1).join('|')&&R3.t-S.t<6)return S;const t0=performance.now();// don't rebuild twice in a moment while the camera glides
-  R3.rec={};withIsland(g,()=>{r3Trees(g,o,full);if(full){r3Ground(g,o)}});const rec=R3.rec;R3.rec=null;const gl=R3.gl;S=S||{k:{}};
+  if(full)R3.falls=[];R3.rec={};withIsland(g,()=>{r3Trees(g,o,full);if(full){r3Ground(g,o)}});const rec=R3.rec;R3.rec=null;const gl=R3.gl;S=S||{k:{}};
   for(const k in S.k)S.k[k].n=0;for(const kd in rec){const r=rec[kd],p=R3.prim[kd];let e=S.k[kd];if(!e){const buf=gl.createBuffer();e=S.k[kd]={buf,vao:mkVAO(p,buf),n:0}}gl.bindBuffer(gl.ARRAY_BUFFER,e.buf);gl.bufferData(gl.ARRAY_BUFFER,r.data.subarray(0,r.n*20),gl.STATIC_DRAW);e.n=r.n}
   S.key=key;S.lod=lod;S.sg=sg;S.t=R3.t;S.ms=performance.now()-t0;g._st3=S;return S}
 /* ---------- trees: layered conifers, clumped broadleaves, white birches, weeping willows, palms ---------- */
@@ -5090,6 +5093,7 @@ function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp
     for(let j=0;j<4;j++){const a=j*1.7+k,d=j?.14:0,r=j?.2:.27;P3(j%2?'leaf2':'leaf',TRS(X+Math.cos(a)*d,Y+.1+(j?0:.05),Z+Math.sin(a)*d,a,r,r*.85,r),c[0],c[1],c[2],MF.leaf+.3)}
     for(let j=0;j<Math.min(8,(b.fruit||0)*2);j++){const a=j*1.9+k*.3;P3('sph',TRS(X+Math.cos(a)*.24,Y+.14+(j%3)*.07,Z+Math.sin(a)*.24,0,.035,.035,.035),.78,.07,.12,0)}}
   for(const q of g.graves){const X=o.X+q.x+.5,Z=o.Y+q.y+.5,Y=hAt3(g,q.x+.5,q.y+.5);P3('rock',TRS(X,Y-.06,Z,.3,.3,.13,.42),.42,.33,.22,0);P3('rock2',TRS(X,Y,Z-.32,0,.1,.24,.06),.6,.6,.58,MF.stone);if(es<2&&sn<.3)for(let j=0;j<4;j++)P3('sph',TRS(X-.1+j*.07,Y+.08,Z+(j%2)*.1,0,.025,.02,.025),[1,.95,.6,1][j],[.6,.9,.5,.8][j],[.7,.4,.9,.9][j],0)}
+  r3Landforms(g,o,Rg);
   // fields: soft furrows and the crop of the season
   for(const i of g.plots||[]){const px=i%n,py=(i/n)|0;if(Math.hypot(o.X+px-cam.tx,o.Y+py-cam.tz)>Rg*1.6)continue;for(let r=0;r<3;r++){const fy=py+.2+r*.3,X=o.X+px+.5,Z=o.Y+fy,Y=hAt3(g,px+.5,fy);
       P3('cyl',TRS(X,Y-.02,Z,0,.05,.95,.07,0,Math.PI/2),.33,.23,.14,0);
@@ -5288,7 +5292,7 @@ function r3Rainbow(){if(!G.rules.weather||!G.wx)return 0;const raining=isRaining
   if(RAINBOW.was&&!raining&&daylight()>.55&&G.wx.cloud<.85&&G.tick-(G._lastRain||-99)<=2&&G.tick-(G._rbDay??-99)>=24){RAINBOW.t=realTime;G._rbDay=G.tick}RAINBOW.was=raining;
   const ra=realTime-RAINBOW.t,dayK=clamp((daylight()-.4)*4,0,1);return ra>=0&&ra<25&&dayK>0&&!raining?Math.sin(Math.min(1,ra/25)*Math.PI)*dayK:0}
 /* ---------- frame ---------- */
-const DECALS={ddisc:1,degg:1};
+const DECALS={ddisc:1,degg:1,wfall:1};
 function drawSet(prog,list,shadow){const gl=R3.gl;for(const k in R3.prim){if(DECALS[k]||shadow&&(k==='blades'||k==='reeds'||k==='disc'))continue;const p=R3.prim[k];if(p.n){gl.bindVertexArray(p.vao);gl.drawElementsInstanced(gl.TRIANGLES,p.count,gl.UNSIGNED_SHORT,0,p.n)}}
   for(const S of list)for(const k in S.k){if(shadow&&(k==='blades'||k==='reeds'||k==='disc'))continue;const e=S.k[k];if(!e.n)continue;gl.bindVertexArray(e.vao);gl.drawElementsInstanced(gl.TRIANGLES,R3.prim[k].count,gl.UNSIGNED_SHORT,0,e.n)}}
 function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95+dt*.05;R3.qt=(R3.qt||0)+dt;if(R3.qt>4&&!R3.noAuto){R3.qt=0;if(R3.ft>1/22&&(R3.ql||0)<2){R3.ql=(R3.ql||0)+1}else if(R3.ft<1/52&&(R3.ql||0)>-1)R3.ql--}
@@ -5325,7 +5329,9 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   gl.uniform1f(U.uInst,0);for(const m of terr){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
   gl.uniform1f(U.uInst,1);drawSet(pm,stat,false);
   // imprints: soft hollows blended into the ground
-  if(R3.prim.ddisc.n||R3.prim.degg.n){gl.enable(gl.BLEND);gl.blendFunc(gl.DST_COLOR,gl.ZERO);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-6);for(const k in DECALS){const p=R3.prim[k];if(!p.n)continue;gl.bindVertexArray(p.vao);gl.drawElementsInstanced(gl.TRIANGLES,p.count,gl.UNSIGNED_SHORT,0,p.n)}gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND)}
+  if(R3.prim.ddisc.n||R3.prim.degg.n||R3.prim.wfall.n||stat.some(S=>S.k.wfall&&S.k.wfall.n)){gl.enable(gl.BLEND);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-6);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const S of stat){const e=S.k.wfall;if(e&&e.n){gl.bindVertexArray(e.vao);gl.drawElementsInstanced(gl.TRIANGLES,R3.prim.wfall.count,gl.UNSIGNED_SHORT,0,e.n)}}if(R3.prim.wfall.n){gl.bindVertexArray(R3.prim.wfall.vao);gl.drawElementsInstanced(gl.TRIANGLES,R3.prim.wfall.count,gl.UNSIGNED_SHORT,0,R3.prim.wfall.n)}
+    gl.blendFunc(gl.DST_COLOR,gl.ZERO);for(const k of['ddisc','degg']){const p=R3.prim[k];if(!p.n)continue;gl.bindVertexArray(p.vao);gl.drawElementsInstanced(gl.TRIANGLES,p.count,gl.UNSIGNED_SHORT,0,p.n)}gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND)}
   // water: rivers, then the sea
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const pw=R3.pw,WU=pw.u;gl.useProgram(pw.p);gl.uniformMatrix4fv(WU.uVP,false,VP);gl.uniform1f(WU.uTime,R3.t);gl.uniform3fv(WU.uCam,eye);gl.uniform3fv(WU.uSun,L.sun);gl.uniform3fv(WU.uSunC,L.sunC);gl.uniform3fv(WU.uSky,L.hor);gl.uniform3fv(WU.uZen,L.zen);gl.uniform3fv(WU.uFogC,L.hor);gl.uniform1f(WU.uFog,fog);gl.uniform1f(WU.uNight,L.night);gl.uniform1f(WU.uRain,isRaining()?(G.wx.type==='storm'?1:.7):0);
   gl.uniform4fv(WU.uPL,plA);gl.uniform3fv(WU.uPLC,plC);gl.uniform1i(WU.uNPL,PLs.length);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(WU.uHgt,1);gl.uniform4f(WU.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);
@@ -5333,7 +5339,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   gl.uniform1f(WU.uIce,0);gl.uniform1f(WU.uStream,0);gl.bindVertexArray(R3.wVAO);gl.vertexAttrib1f(1,1);gl.vertexAttrib2f(2,0,0);const snap=1.4*8;for(let sx=-1;sx<=1;sx++)for(let sz=-1;sz<=1;sz++){if(cam.dist<60&&(sx||sz))continue;gl.uniform3f(WU.uOff,Math.round(cam.tx/snap)*snap+sx*R3.wSize,0,Math.round(cam.tz/snap)*snap+sz*R3.wSize);gl.drawElements(gl.TRIANGLES,R3.wCount,gl.UNSIGNED_INT,0)}
   // fire, smoke, spray
   const right=[V[0],V[4],V[8]],up=[V[1],V[5],V[9]],pb=R3.pb;gl.useProgram(pb.p);gl.uniformMatrix4fv(pb.u.uVP,false,VP);gl.uniform3fv(pb.u.uR,right);gl.uniform3fv(pb.u.uU,up);gl.uniform1f(pb.u.uTime,R3.t);gl.bindVertexArray(R3.bbVAO);
-  r3Mist(g,o);
+  r3Mist(g,o);if(R3.falls&&!LOWQ){const cam2=R3.cam;for(const f of R3.falls){if(Math.hypot(f[0]-cam2.tx,f[2]-cam2.tz)>cam2.dist*1.6+8)continue;if(R2()<.5)R3.smoke.push({x:f[0]+(R2()-.5)*.3,y:f[1],z:f[2]+(R2()-.5)*.3,vy:.35,life:1.6,max:1.6,s:.25+f[3]*.4,w:1});if(typeof fxBurst==='function'&&R2()<.4)fxBurst(f[0],f[1],f[2],'drop',2,.6,1.6)}}
   if(R3.smoke.length){const d=new Float32Array(R3.smoke.length*8);R3.smoke.forEach((p,i)=>d.set([p.x,p.y,p.z,p.s,i*.37%1,p.w||0,Math.min(1,p.life/p.max)*(p.w?.3:.45),0],i*8));gl.bindBuffer(gl.ARRAY_BUFFER,R3.bbBuf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);gl.uniform1f(pb.u.uType,1);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,R3.smoke.length)}
   {const pr=r3Precip(L);if(pr.n){gl.bindBuffer(gl.ARRAY_BUFFER,R3.bbBuf);gl.bufferData(gl.ARRAY_BUFFER,pr.d.subarray(0,pr.n*8),gl.DYNAMIC_DRAW);gl.uniform1f(pb.u.uType,pr.snow?2:3);gl.uniform1f(pb.u.uTypeV,pr.snow?2:3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,pr.n);gl.uniform1f(pb.u.uTypeV,0)}}
   if(R3.flames.length){const d=new Float32Array(R3.flames.length*8);R3.flames.forEach((f,i)=>d.set([f[0],f[1],f[2],f[3],f[4]*.37%1,0,1,0],i*8));gl.bindBuffer(gl.ARRAY_BUFFER,R3.bbBuf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);gl.uniform1f(pb.u.uType,0);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLES,0,6,R3.flames.length)}
@@ -5384,6 +5390,25 @@ function r3Aurora(L){if(!G.wx||L.night<.6)return 0;const es=effSeason(),day=(G.t
 function r3Meteor(L){const z=[[0,0,0,0],[0,0,0,0]];if(L.night<.6)return z;const per=7,slot=Math.floor(R3.t/per),u=(R3.t%per)/.8;if(u>1||vh(slot,5,3)>.55)return z;const a=vh(slot,1,3)*6.283,el=.5+vh(slot,2,3)*.6,dx=Math.cos(a)*Math.cos(el),dz=Math.sin(a)*Math.cos(el),dy=Math.sin(el),ta=a+.35,te=el-.18;
   const T0=[Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el)],T1=[Math.cos(ta)*Math.cos(te),Math.sin(te),Math.sin(ta)*Math.cos(te)],H=T0.map((v,i)=>v+(T1[i]-v)*u),Tt=T0.map((v,i)=>v+(T1[i]-v)*Math.max(0,u-.35));return[[...H,Math.sin(u*Math.PI)],[...Tt,0]]}
 function smoothstep(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
+
+/* ---------- landforms: outcrops, scree, sea stacks, tide pools, waterfalls and rapids ---------- */
+function r3Landforms(g,o,Rg){const n=N,cam=R3.cam,cx=cam.tx-o.X,cz=cam.tz-o.Y,sn=snowAmt(),H=r3Heights(g),Wl=g._w3,F=g._fl,tb=i=>tileBedH(i);
+  for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=y*n+x,t=G.type[i],hh=vh(x,y,71);const far=Math.hypot(x+.5-cx,y+.5-cz);
+    // outcrops: tall weathered slabs crowning rocky ground and some hills (seen from afar)
+    if((t===T.ROCK&&hh<.4)||(t===T.HILL&&hh<.07)){if(G.occ[i])continue;const fx=x+.5,fy=y+.5,Y=hAt3(g,fx,fy),k=2+((hh*40)|0)%3;for(let j=0;j<k;j++){const a=j*2.2+hh*20,d=j?.22+vh(x,y,72+j)*.2:0,sc=(.35+vh(x,y,80+j)*.3)*(t===T.ROCK?1.2:.9),tall=.6+vh(x,y,90+j)*.9;
+        P3(j%2?'rock2':'rock',TRS(o.X+fx+Math.cos(a)*d,Y-.05,o.Y+fy+Math.sin(a)*d,a,sc,sc*tall,sc*.8),.5+vh(x,y,95+j)*.08,.49,.46,MF.stone)}}
+    // scree below steep ground (only near the eye)
+    if(far<Rg&&(t===T.HILL||t===T.ROCK||t===T.GRASS)){const dh=Math.max(Math.abs(tb(i)-tb(i+1)),Math.abs(tb(i)-tb(i+n)));if(dh>.9&&hh<.6&&!G.occ[i])for(let j=0;j<7;j++){const fx=x+vh(x,y,100+j),fy=y+vh(y,x,110+j);P3('rock2',TRS(o.X+fx,hAt3(g,fx,fy),o.Y+fy,j,.04+vh(x,y,120+j)*.05,.03+vh(x,y,121+j)*.03,.04),.52,.51,.49,MF.stone)}}
+    // sea stacks a little off the coast, and tide pools on sandy shores
+    if(t===T.WATER&&hh<.012){const fx=x+.5,fy=y+.5,bed=hAt3(g,fx,fy);let land=0;for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2]]){const j=(y+dy)*n+x+dx;if(j>=0&&j<n*n&&G.type[j]!==T.WATER)land++}if(land&&bed>-1.4){const tall=.8+hh*60;P3('rock',TRS(o.X+fx,bed-.1,o.Y+fy,hh*99,.42,tall+(-bed),.36),.46,.45,.43,MF.stone);P3('rock2',TRS(o.X+fx+.3,bed-.1,o.Y+fy+.15,1,.2,(tall-bed)*.5,.18),.44,.44,.42,MF.stone)}}
+    if(t===T.SAND&&hh<.05&&far<Rg*1.3){let sea=false;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(G.type[(y+dy)*n+x+dx]===T.WATER)sea=true;if(sea){const fx=x+.5,fy=y+.5,Y=hAt3(g,fx,fy);P3('disc',TRS(o.X+fx,Y+.008,o.Y+fy,hh*50,.2,1,.15),.26,.36,.4,0);for(let j=0;j<6;j++){const a=j*1.05+hh;P3('rock2',TRS(o.X+fx+Math.cos(a)*.22,Y,o.Y+fy+Math.sin(a)*.17,a,.06,.04,.05),.42,.42,.4,MF.stone)}if(hh<.02)P3('sph',TRS(o.X+fx,Y+.01,o.Y+fy,0,.03,.012,.03),.85,.35,.3,0)}}
+    // falling water where a stream drops away
+    if(t===T.STREAM&&F){const fvx=F.VX[i],fvy=F.VY[i],m=Math.hypot(fvx,fvy);if(m<.01)continue;const nx=Math.round(fvx/m),ny=Math.round(fvy/m),j=(y+ny)*n+x+nx;if(j<0||j>=n*n)continue;
+      const wy0=bil(Wl,n,x+.5,y+.5)*H3-.12,wy1=G.type[j]===T.WATER?0:bil(Wl,n,x+.5+nx,y+.5+ny)*H3-.12,drop=wy0-wy1;if(drop<.13)continue;
+      const ex=o.X+x+.5+nx*.5,ez=o.Y+y+.5+ny*.5,yaw=Math.atan2(nx,ny),wd=.55;
+      {const sx0=o.X+x+.5-nx*.2,sz0=o.Y+y+.5-ny*.2,L=Math.hypot(1.25,drop),pit=Math.acos(clamp(-drop/L,-1,1)),yw=Math.atan2(nx,ny);for(const[wf,off]of[[.62,0],[.42,.012]])P3('wfall',M4.mul(M4.T(sx0,wy0+.025+off,sz0),M4.mul(M4.RY(yw),M4.mul(M4.RX(pit),M4.mul(M4.T(0,0,0),M4.S(wf,L,.02))))),1,1,1,230);
+        if(drop>.28){P3('disc',TRS(ex+nx*.3,wy1+.015,ez+ny*.3,yaw,.3,1,.2),.88,.93,.96,0);(R3.falls||(R3.falls=[])).push([ex+nx*.3,wy1+.05,ez+ny*.3,drop])}}
+      for(let q=0;q<3;q++){const a=q*2.1+hh*7,r=.18+q*.06;P3('rock2',TRS(ex+Math.cos(a)*r,wy1-.06,ez+Math.sin(a)*r,a,.09,.08,.08),.36,.37,.36,MF.stone)}}}}
 
 /* ---------- CLOTHING ENGINE: whatever people invent to wear becomes a unique garment ----------
    An invented item's name and materials decide what it is (hat, hood, crown, mask, necklace, bracelet,
