@@ -467,7 +467,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v52 cinematic tour</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v53 biomes</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -475,6 +475,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v53</b> · BIOMES: every island now has its own character — volcanic isles of black sand and dark basalt with a smoking, glowing crater; coral islands of pale sand ringed by turquoise shallows; rocky isles of grey stone; lush, vivid meadows; warmer and cooler islands tint their greens</li>
       <li><b>v52</b> · CINEMATIC TOUR (🎬 button): the camera drifts on its own between your people, their homes, the fire, the coast and sweeping views of the whole island — pair it with 📷 for a full-screen film of your world; tap or drag to take the camera back</li>
       <li><b>v51</b> · NIGHT & SEASONS: bats flit at dusk and dawn, an owl keeps watch from a branch with glowing eyes, glow-worms shine in summer grass, dew glistens in the moonlight; spring petals drift from blossoming trees, summer pollen floats in the sunlight, frost sparkles on winter mornings and icicles hang from the eaves</li>
       <li><b>v50</b> · FIRE: flames now rise in layered, licking tongues with a hot core over a glowing, pulsing ember bed; smoke bends and drifts with the wind; blackened charcoal marks stay where old fires burned</li>
@@ -4817,7 +4818,7 @@ if(uStream<.5){float dep=3.;if(uIsl.w>.5){vec2 uv=(p.xz-uIsl.xy)/uIsl.z;if(uv.x>
   float sw=sin(uTime*.7+(p.x+p.z)*.04);p.y+=wv(p.xz)*(1.-sh*.6)+sh*.05*max(crest,0.)*(1.-sh*.3)+sh*sh*.075*sw;
   float e=.08;vN=normalize(vec3(wv(p.xz-vec2(e,0))-wv(p.xz+vec2(e,0)),2.*e,wv(p.xz-vec2(0,e))-wv(p.xz+vec2(0,e))));}else vN=vec3(0,1,0);vW=p;gl_Position=uVP*vec4(p,1.);}`;
 const FS_WATER=`#version 300 es
-precision highp float;in vec3 vW;in vec3 vN;in float vWet;in vec2 vFlow;in float vDep;in float vCrest;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uSunC;uniform vec3 uSky;uniform vec3 uZen;uniform vec3 uFogC;uniform float uFog;uniform float uTime;uniform sampler2D uHgt;uniform vec4 uIsl;uniform float uStream;uniform float uNight;uniform float uIce;uniform float uRain;uniform float uLin;
+precision highp float;in vec3 vW;in vec3 vN;in float vWet;in vec2 vFlow;in float vDep;in float vCrest;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uSunC;uniform vec3 uSky;uniform vec3 uZen;uniform vec3 uFogC;uniform float uFog;uniform float uTime;uniform sampler2D uHgt;uniform vec4 uIsl;uniform float uStream;uniform float uNight;uniform float uIce;uniform float uRain;uniform float uLin;uniform vec3 uShal;
 uniform vec4 uPL[12];uniform vec3 uPLC[12];uniform int uNPL;out vec4 o;
 ${GLSL_NOISE}
 float wn(vec2 p){return n2(p*1.1+uTime*vec2(.32,.18))*.5+n2(p*2.9-uTime*vec2(.22,.37))*.3+n2(p*7.3+uTime*vec2(.55,-.3))*.2;}
@@ -4842,7 +4843,7 @@ else{vec2 q=vW.xz;float e=.05;float hx=wn(q+vec2(e,0))-wn(q-vec2(e,0)),hz=wn(q+v
    float wash=smoothstep(.22,.0,depth)*(.5+.5*sin(uTime*.7+(vW.x+vW.z)*.04))*smoothstep(.3,.7,n2(vW.xz*9.-uTime*.25));foam+=crestBand*1.3+spill*.7+wash*.6;}}
 if(uRain>0.){float r=rings(vW.xz,2.2)+rings(vW.xz+.5,3.7)*.7;n=normalize(n+vec3(r*.25,0.,r*.18)*uRain);foam+=r*.15*uRain;}
 float fr=pow(1.-max(dot(n,v),0.),4.)*.8+.06;vec3 r=reflect(-v,n);vec3 sky=mix(uSky,uZen,clamp(r.y*1.4,0.,1.));{float nearL=st?smoothstep(.75,.45,vWet):smoothstep(1.4,.2,depth);sky=mix(sky,vec3(.16,.24,.14)*(.4+.6*max(uSun.y,0.))*(1.-uNight*.8),nearL*smoothstep(.35,0.,r.y)*.65);}
-vec3 deep=vec3(.02,.17,.27),shal=vec3(.16,.55,.56);if(st){deep=vec3(.06,.24,.27);shal=vec3(.22,.5,.44);}vec3 base=mix(shal,deep,clamp(depth/2.2,0.,1.));
+vec3 deep=vec3(.02,.17,.27),shal=uShal;if(st){deep=vec3(.06,.24,.27);shal=vec3(.22,.5,.44);}vec3 base=mix(shal,deep,clamp(depth/2.2,0.,1.));
 base*=(.35+.65*max(uSun.y,0.)+.2)*(1.-uNight*.8);vec3 c=mix(base,sky,fr*(.6+.4*(1.-uNight)));
 float sd=max(dot(r,uSun),0.);c+=uSunC*(pow(sd,240.)*3.+pow(sd,30.)*.18)*(1.-uNight);c+=vec3(.75,.8,.9)*(pow(sd,400.)*2.5+pow(sd,25.)*.08)*uNight*(1.-uRain);
 for(int i=0;i<12;i++){if(i>=uNPL)break;vec3 lv=uPL[i].xyz-vW;float ds=length(lv);c+=uPLC[i]*uPL[i].w*.35/(1.+ds*ds*.4);}
@@ -4962,9 +4963,10 @@ function r3Terrain(g){const es=withIsland(g,()=>effSeason()),snow=Math.round(wit
   if(g._m3&&g._m3k&&g._m3k.startsWith(hard+'|')&&R3.t-(g._m3t||0)<8&&!g._h3dirty)return g._m3;g._m3t=R3.t;
   const gl=R3.gl;return withIsland(g,()=>{const n=N,H=r3Heights(g),Wt=g._wt3,SUB=n<=80?4:3,M=n*SUB,o=wo3(g),P=new Float32Array((M+1)*(M+1)*3),Nn=new Float32Array((M+1)*(M+1)*3),C=new Float32Array((M+1)*(M+1)*4),TWv=new Float32Array((M+1)*(M+1)*4);
     const sn=snowAmt(),plots=new Set(g.plots||[]),rain=(g.wx&&g.wx.wet)||0;
+    const BK=g.kind||'forest',warm=((g.wx&&g.wx.cOff)||0)/3,BIO={volcanic:{sand:[.22,.21,.21],rock:[.24,.23,.23],hill:[.36,.36,.27],gk:.85},sandy:{sand:[.95,.9,.74],rock:[.7,.66,.58],hill:[.55,.58,.36],gk:1.05},rocky:{sand:[.74,.7,.6],rock:[.5,.5,.5],hill:[.46,.48,.38],gk:.92},meadow:{sand:[.86,.78,.56],rock:[.55,.53,.48],hill:[.48,.6,.3],gk:1.15},forest:{sand:[.84,.76,.55],rock:[.52,.5,.47],hill:[.5,.54,.35],gk:1}}[BK]||{sand:[.86,.78,.56],rock:[.52,.5,.47],hill:[.5,.54,.35],gk:1};
     const TC=new Array(n*n),TW=new Array(n*n);for(let i=0;i<n*n;i++){const t=G.type[i];let c;
-      if(t===T.STREAM)c=[.36,.38,.3];else if(t===T.WATER)c=[.7,.64,.48];else if(t===T.SAND)c=[.86,.78,.56];else if(t===T.ROCK)c=[.52,.5,.47];else if(t===T.HILL)c=[.5,.54,.35];else if(t===T.SNOW)c=[.93,.95,.97];
-      else{const gr=[[.38,.62,.25],[.34,.58,.21],[.6,.55,.26],[.46,.48,.35]][es],fo=[[.25,.45,.19],[.23,.43,.17],[.44,.36,.17],[.36,.38,.29]][es];c=t===T.FOREST?fo:gr}
+      if(t===T.STREAM)c=[.36,.38,.3];else if(t===T.WATER)c=[.7,.64,.48];else if(t===T.SAND)c=BIO.sand.slice();else if(t===T.ROCK)c=BIO.rock.slice();else if(t===T.HILL)c=BIO.hill.slice();else if(t===T.SNOW)c=BK==='volcanic'?[.2,.19,.19]:[.93,.95,.97];
+      else{const gr=[[.38,.62,.25],[.34,.58,.21],[.6,.55,.26],[.46,.48,.35]][es],fo=[[.25,.45,.19],[.23,.43,.17],[.44,.36,.17],[.36,.38,.29]][es];c=t===T.FOREST?fo:gr;c=[c[0]*(1+(BIO.gk-1)*.3)+warm*.03,c[1]*BIO.gk,c[2]*(1-(BIO.gk-1)*.5)-warm*.02]}
       if(G.paths&&G.paths[i]>3&&t!==T.STREAM){const w=clamp(G.paths[i]/30,0,.75);c=[lerp(c[0],.5,w),lerp(c[1],.41,w),lerp(c[2],.28,w)]}
       if(plots.has(i))c=[.36,.26,.16];TC[i]=c;const pw=G.paths&&G.paths[i]>3?clamp(G.paths[i]/30,0,.85):0;TW[i]=t===T.SAND||t===T.WATER?[0,1,0,0]:t===T.ROCK||t===T.SNOW?[0,0,1,0]:t===T.STREAM||plots.has(i)?[0,.2,0,1]:t===T.FOREST?[.55*(1-pw),0,0,.45+pw*.55]:[1-pw,0,0,pw]}
     const tc=(X,Y)=>TC[clamp(Y,0,n-1)*n+clamp(X,0,n-1)],tw=(X,Y)=>TW[clamp(Y,0,n-1)*n+clamp(X,0,n-1)];
@@ -5214,6 +5216,8 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
   // animals and people
   for(const a of g.animals){const X=o.X+a.x,Z=o.Y+a.y;if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)>R3.cam.dist*2.2+20)continue;if(!inView(X,hAt3(g,a.x,a.y)+.3,Z,.8))continue;const Y=hAt3(g,a.x,a.y),dx=a.tx-a.x,dz=a.ty-a.y,mv=a.mv&&Math.hypot(dx,dz)>.02,ry=yawTo(a,mv?dx:0,mv?dz:0,dt),sc=AI_(a).size*(a.age<1?.65:1),w=a.walk||0,rest=!a.mv&&daylight()<.25,run=a.mv&&a.flee&&g.tick<=a.flee;r3Animal(a,X,Y,Z,ry,sc,w,mv,rest,run)}
   R3.pick=[];for(const h of g.humans){if(!h.alive||h.away)continue;if(indoors(h))continue;if(!inView(o.X+h.x,hAt3(g,h.x,h.y)+.5,o.Y+h.y,.9)&&selected!==h.id)continue;r3Person(g,h,o,dt)}
+  if(g.kind==='volcanic'){if(!g._peak){let b=-1e9,bi=0;for(let i=0;i<N*N;i++){const h=tileBedH(i);if(h>b){b=h;bi=i}}g._peak=[bi%N+.5,((bi/N)|0)+.5]}const px=o.X+g._peak[0],pz=o.Y+g._peak[1],py=hAt3(g,g._peak[0],g._peak[1]);
+    if(R2()<dt*5)R3.smoke.push({x:px+(R2()-.5)*.6,y:py+.2,z:pz+(R2()-.5)*.6,vy:.7+R2()*.4,life:12,max:12,s:1.6+R2()*1.2});P3("disc",TRS(px,py+.03,pz,0,.45,1,.4),1,.35,.08,2.2+.4*Math.sin(realTime*1.3));R3.lights.push([px,py+.6,pz,3,[1,.4,.12]])}
   r3Tracks(g,o);r3Critters(g,o,dt);r3Wild(g,o,dt);r3Night(g,o,dt);r3Season(g,o,dt);if(typeof leafFall==='function'){leafFall(g,o,dt);r3FX()}r3Bolts(o);
   R3.embers=(R3.embers||[]).filter(e=>(e.life-=dt)>0).slice(-90);for(const e of R3.embers){e.x+=(e.vx+Math.sin(realTime*3+e.ph)*.15)*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;e.vy*=.995;P3('sph',TRS(e.x,e.y,e.z,0,.012,.012,.012),1,.55,.15,2+Math.min(.9,e.life))}}
 /* ---------- dawn mist lying on the water and in the hollows ---------- */
@@ -5365,7 +5369,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);for(const S of stat){const e=S.k.wfall;if(e&&e.n){gl.bindVertexArray(e.vao);gl.drawElementsInstanced(gl.TRIANGLES,R3.prim.wfall.count,gl.UNSIGNED_SHORT,0,e.n)}}if(R3.prim.wfall.n){gl.bindVertexArray(R3.prim.wfall.vao);gl.drawElementsInstanced(gl.TRIANGLES,R3.prim.wfall.count,gl.UNSIGNED_SHORT,0,R3.prim.wfall.n)}
     gl.blendFunc(gl.DST_COLOR,gl.ZERO);for(const k of['ddisc','degg']){const p=R3.prim[k];if(!p.n)continue;gl.bindVertexArray(p.vao);gl.drawElementsInstanced(gl.TRIANGLES,p.count,gl.UNSIGNED_SHORT,0,p.n)}gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.disable(gl.BLEND)}
   // water: rivers, then the sea
-  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const pw=R3.pw,WU=pw.u;gl.useProgram(pw.p);gl.uniformMatrix4fv(WU.uVP,false,VP);gl.uniform1f(WU.uTime,R3.t);gl.uniform3fv(WU.uCam,eye);gl.uniform3fv(WU.uSun,L.sun);gl.uniform3fv(WU.uSunC,L.sunC);gl.uniform3fv(WU.uSky,L.hor);gl.uniform3fv(WU.uZen,L.zen);gl.uniform3fv(WU.uFogC,L.hor);gl.uniform1f(WU.uFog,fog);gl.uniform1f(WU.uNight,L.night);gl.uniform1f(WU.uRain,isRaining()?(G.wx.type==='storm'?1:.7):0);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const pw=R3.pw,WU=pw.u;gl.useProgram(pw.p);gl.uniformMatrix4fv(WU.uVP,false,VP);gl.uniform1f(WU.uTime,R3.t);gl.uniform3fv(WU.uCam,eye);gl.uniform3fv(WU.uSun,L.sun);gl.uniform3fv(WU.uSunC,L.sunC);gl.uniform3fv(WU.uSky,L.hor);gl.uniform3fv(WU.uZen,L.zen);gl.uniform3fv(WU.uFogC,L.hor);gl.uniform1f(WU.uFog,fog);gl.uniform1f(WU.uNight,L.night);gl.uniform3fv(WU.uShal,{sandy:[.12,.68,.66],volcanic:[.08,.32,.38],rocky:[.14,.45,.5],meadow:[.16,.55,.56],forest:[.15,.5,.5]}[g.kind]||[.16,.55,.56]);gl.uniform1f(WU.uRain,isRaining()?(G.wx.type==='storm'?1:.7):0);
   gl.uniform4fv(WU.uPL,plA);gl.uniform3fv(WU.uPLC,plC);gl.uniform1i(WU.uNPL,PLs.length);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(WU.uHgt,1);gl.uniform4f(WU.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);
   gl.uniform3f(WU.uOff,0,0,0);gl.uniform1f(WU.uStream,1);gl.uniform1f(WU.uIce,iceOn()?.85:0);for(const isl of islands){const m=isl._m3;if(!m||!m.sCount)continue;gl.bindVertexArray(m.sVAO);gl.drawArrays(gl.TRIANGLES,0,m.sCount)}
   gl.uniform1f(WU.uIce,0);gl.uniform1f(WU.uStream,0);gl.bindVertexArray(R3.wVAO);gl.vertexAttrib1f(1,1);gl.vertexAttrib2f(2,0,0);const snap=1.4*8;for(let sx=-1;sx<=1;sx++)for(let sz=-1;sz<=1;sz++){if(cam.dist<60&&(sx||sz))continue;gl.uniform3f(WU.uOff,Math.round(cam.tx/snap)*snap+sx*R3.wSize,0,Math.round(cam.tz/snap)*snap+sz*R3.wSize);gl.drawElements(gl.TRIANGLES,R3.wCount,gl.UNSIGNED_INT,0)}
