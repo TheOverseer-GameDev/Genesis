@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v60 homes in detail</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v61 skies</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v61</b> · SKIES: clouds billow with shaded undersides and sunlit tops beneath a high layer of wispy cirrus; golden hour glows warmer and the blue hour after sunset turns cool and deep</li>
       <li><b>v60</b> · HOMES IN DETAIL: thatched roofs end in a ragged fringe of loose straw, timber houses show their logs crossing at the corners, and walled homes sit on footings of fitted stones</li>
       <li><b>v59</b> · SCULPTED ANIMALS: deer, wolves, dogs, goats and boar have contoured bodies from rump to chest, muscled haunches and shoulders, and legs that taper down to the hoof or paw, with shaggy fur and woolly fleece</li>
       <li><b>v58</b> · SCULPTED PEOPLE: bodies are now shaped — hips, waist, chest and shoulders flow into one another, heads have jaws and cheekbones, arms and legs taper smoothly from shoulder to wrist and hip to ankle, and feet are real feet; clothes are fitted over the body's shape</li>
@@ -4875,8 +4876,9 @@ float s=max(dot(d,uSun),0.);c+=vec3(1.,.8,.55)*pow(s,10.)*.35*(1.-uNight)+vec3(1
 if(uNight>.3){float md=dot(d,uSun);vec3 mt=normalize(cross(uSun,vec3(0.,1.,0.))+vec3(0.,0.,.001));float mx=dot(d-uSun*md,mt)/.026;float lit2=step(cos(uPhase*6.283)*sqrt(max(0.,1.-mx*mx*0.)),mx*sign(.5-fract(uPhase))+0.*mx)+.04;c+=vec3(.92,.94,1.)*(smoothstep(.99955,.9997,md)*(.85+.15*n3(d*900.))*1.6*mix(.06,1.,clamp(lit2,0.,1.))+pow(max(md,0.),60.)*.12*(.3+.7*(.5-.5*cos(uPhase*6.283))))*smoothstep(.3,.7,uNight)*(1.-uCloud*.7);}
 if(uNight>.3&&d.y>0.){vec3 ax=normalize(vec3(.3,.25,1.));float band=exp(-pow(dot(d,ax)*4.5,2.));float mw=band*(.55+.45*fbm(d*9.+1.))*smoothstep(.0,.35,d.y);float dust=smoothstep(.55,.75,fbm(d*14.+3.))*band;c+=vec3(.55,.58,.75)*(mw*.22-dust*.08)*smoothstep(.3,.9,uNight)*(1.-uCloud);vec3 q2=floor(d*600.);c+=vec3(step(.985,h3(q2)))*band*.35*smoothstep(.3,.9,uNight)*(1.-uCloud);}
 if(uNight>.2){vec3 q=floor(d*220.);float st=step(.9965,h3(q));c+=vec3(st)*uNight*(.6+.4*sin(uTime*3.+h3(q)*40.))*smoothstep(0.,.2,d.y)*(1.-uCloud);}
-if(d.y>0.){vec2 cp=d.xz/(d.y+.12)*1.6+uTime*vec2(.01,.005);float cn=fbm(vec3(cp,uTime*.004));float cov=mix(.6,.3,uCloud);float cl=smoothstep(cov,cov+.22,cn)*smoothstep(0.,.2,d.y);
-  float lit=.65+.35*s+.25*(cn-cov);vec3 cc=mix(vec3(.5,.53,.58),vec3(1.,.97,.93),clamp(lit,0.,1.))*mix(vec3(1.),uSunC*.9+.2,.35);float dusk=(1.-smoothstep(.05,.35,uSun.y))*(1.-uNight);float under=smoothstep(.75,.25,cn-cov+.5)*dusk;cc=mix(cc,vec3(1.,.46,.24)*(.7+.6*pow(s,3.)),under*.8);cc+=vec3(1.,.85,.6)*pow(s,24.)*smoothstep(cov+.18,cov,cn)*1.4*(1.-uNight);cc=mix(cc,uHor*.6,uNight*.85)*(1.-uCloud*.3);c=mix(c,cc,cl*.92);}
+if(d.y>0.){vec2 cp=d.xz/(d.y+.12)*1.6+uTime*vec2(.01,.005);float base=fbm(vec3(cp*.55,uTime*.003));float cn=base*.65+fbm(vec3(cp*1.9,uTime*.006+4.))*.35;float cov=mix(.58,.3,uCloud);float cl=smoothstep(cov,cov+.16,cn)*smoothstep(0.,.2,d.y);
+  {vec2 sd=normalize(uSun.xz+vec2(.001))*.08;float cn2=fbm(vec3((cp+sd)*.55,uTime*.003))*.65+fbm(vec3((cp+sd)*1.9,uTime*.006+4.))*.35;float self=clamp((cn2-cn)*5.,-1.,1.);cn+=0.;s=clamp(s+.0,0.,1.);cl*=1.;base=self;}
+  float lit=.7+.3*s+.25*(cn-cov)-base*.45;vec3 cc=mix(vec3(.5,.53,.58),vec3(1.,.97,.93),clamp(lit,0.,1.))*mix(vec3(1.),uSunC*.9+.2,.35);float dusk=(1.-smoothstep(.05,.35,uSun.y))*(1.-uNight);float under=smoothstep(.75,.25,cn-cov+.5)*dusk;cc=mix(cc,vec3(1.,.46,.24)*(.7+.6*pow(s,3.)),under*.8);cc+=vec3(1.,.85,.6)*pow(s,24.)*smoothstep(cov+.18,cov,cn)*1.4*(1.-uNight);cc=mix(cc,uHor*.6,uNight*.85)*(1.-uCloud*.3);c=mix(c,cc,cl*.92);{vec2 hp=d.xz/(d.y+.05)*.5+uTime*vec2(.02,.004);float ci=smoothstep(.55,.85,fbm(vec3(hp.x*3.,hp.y*.6,7.)))*smoothstep(0.,.3,d.y)*(1.-cl);c=mix(c,mix(vec3(1.),uSunC*.8+.3,.4)*(1.-uNight*.85),ci*.35);}}
 if(uBow>0.&&d.y>0.){float ang=acos(clamp(dot(d,-uSun),-1.,1.));float x=(ang-.70)/.045;if(x>0.&&x<1.){vec3 rb=clamp(abs(fract((1.-x)*.8+vec3(1.,2./3.,1./3.))*6.-3.)-1.,0.,1.);c+=rb*uBow*smoothstep(0.,.2,x)*smoothstep(1.,.8,x)*.4*smoothstep(0.,.1,d.y);}}
 if(uAur>0.&&d.y>.05){vec2 ap=d.xz/(d.y+.25);float band=n2(vec2(ap.x*1.6+uTime*.03,ap.y*.4))*1.2;float cur=exp(-pow((ap.y-.35+band*.5)*3.,2.));float rays=.6+.4*n2(vec2(ap.x*18.+uTime*.2,uTime*.1));
   vec3 ac=mix(vec3(.15,1.,.45),vec3(.55,.25,.95),smoothstep(.1,.5,d.y));c+=ac*cur*rays*uAur*smoothstep(.05,.25,d.y)*(1.-uCloud);}
@@ -5066,7 +5068,7 @@ void main(){vec3 c=hdr(vU);
     float fall=1.-smoothstep(0.,.9,length((vU-uSunUV.xy)*vec2(1.6,1.)));add+=uSunC*acc/28.*fall*uSunUV.z*1.4;}
   col=mix(col,tm(c+add),1.)+0.*col;col=tm(c+add);if(mx-mn>max(.04,mx*.12)){float hz=abs(ln+ls-2.*lc),vt=abs(le+lw-2.*lc);col=mix(col,hz>vt?(cn+cs)*.5:(ce+cw)*.5,.4);}
   // grade: gentle S-curve, a touch of warmth by day and blue by night, vignette, dither
-  col=mix(col,col*col*(3.-2.*col),.25);col*=mix(vec3(1.02,1.,.96),vec3(.9,.95,1.08),uNight);float l=lum(col);col=mix(vec3(l),col,1.06);
+  col=mix(col,col*col*(3.-2.*col),.25);{float gold=smoothstep(.45,.0,uSunUV.z>0.?1.-uSunC.g/max(uSunC.r,.01):0.);col*=mix(vec3(1.02,1.,.96),vec3(.9,.95,1.08),uNight);col=mix(col,col*vec3(1.08,.98,.86),clamp(1.-uSunC.b/max(uSunC.r,.01),0.,1.)*.45*(1.-uNight));col=mix(col,col*vec3(.86,.94,1.12),smoothstep(.2,.6,uNight)*smoothstep(1.,.75,uNight)*.6);}float l=lum(col);col=mix(vec3(l),col,1.06);
   vec2 q=vU-.5;col*=1.-dot(q,q)*.55;col+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.98,78.23)))*43758.5)-.5)/255.;o=vec4(col,1.);}`;
 function ppTex(gl,w,h,fmt){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);const F=fmt||R3.pp.fmt;gl.texImage2D(gl.TEXTURE_2D,0,F[0],w,h,0,F[1],F[2],null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
 function ppFBO(gl,tex,depth){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);if(depth)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);return ok?f:null}
