@@ -585,7 +585,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v75 Ultra PC, peoples, calmer days</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v76 crystal clear</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -593,6 +593,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v76</b> · CRYSTAL CLEAR: sharpening that brings out fine detail without halos; far less distance haze and only a whisper of morning mist; gentler glow; edge smoothing only on true edges; phones draw closer to their screen's real resolution (and still step down if they slow); the miniature blur and depth of field are now off unless you switch them on in ⚙; the see-through patch in trees in front of your people is smaller</li>
       <li><b>v75</b> · ULTRA, PEOPLES &amp; PACE: capable PCs switch to Ultra by themselves (sharper 16-tap shadows over the whole view, a 4096 shadow map, full-resolution soft shading with light bouncing colour off the ground, depth of field, water that reflects the shore and trees, supersampled edges, longer grass and detailed trees further out; phones unchanged). Every person now belongs to a tribe with its own name, colour and sign: see ‘Peoples of the world’ in the World tab, coloured dots on each island tab, a chip on each person, and a dot by their name in 3D. Families who settle far apart can become a new people. Time is calmer: ▶ is now a 75-second day, with long, gentle dawns and dusks, so people walk at a natural pace. Rivers no longer show zig-zag lines; their foam drifts smoothly with the current. Misty mornings.</li>
       <li><b>v74</b> · A SOFTER, SUNNIER WORLD (first Tiny Glade-style pass): warmer sunlight and softer shadows; brighter yellow-green meadows with gentle lighter and darker patches; warmer, paler stone; puffier, softly lit tree canopies and fresher pines; thicker, taller grass; wildflowers in white, yellow, pink, lavender and orange drifting through meadows in spring and summer; a miniature (tilt-shift) blur at the top and bottom of the view when you look from above (⚙ to turn off)</li>
       <li><b>v73</b> · PEOPLE &amp; LIGHT: people now steer around tree trunks, big boulders, bushes, fires and each other, scramble up and over small rocks, and still walk straight into huts and buildings; when they stop to work or rest they stand beside a tree, never inside it, and they face the way they are actually walking. New lighting: a tone curve that keeps colours as rich as they are lit, eyes that adapt to bright meadows and dark forests, brighter sky and bounce light, more saturated colour and a lighter vignette, and phones on lower settings are much brighter too</li>
@@ -4914,7 +4915,7 @@ vec3 bumpN(vec3 n,float h){vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(h),hy=dF
 vec2 courses(vec2 uv,vec2 sz){float row=floor(uv.y/sz.y);float x=uv.x/sz.x+mod(row,2.)*.5;vec2 f=vec2(fract(x),fract(uv.y/sz.y));float e=min(min(f.x,1.-f.x)*sz.x,min(f.y,1.-f.y)*sz.y);return vec2(e,h3(vec3(floor(x),row,9.)));}
 void main(){
 if(vM>.5&&vM<2.5&&length(vW-uCam)<1.1)discard;
-if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCam;float t=clamp(dot(vW-uCam,ab)/dot(ab,ab),0.,1.);float d=length(uCam+ab*t-vW);if(t<.96&&d<.85){vec2 f=mod(floor(gl_FragCoord.xy),4.);float bay=(mod(f.x+f.y*2.,4.)*4.+mod(f.y+f.x*3.,4.))/16.;float keep=mix(.32,1.,smoothstep(.45,.85,d));if(bay>=keep)discard;}}}
+if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCam;float t=clamp(dot(vW-uCam,ab)/dot(ab,ab),0.,1.);float d=length(uCam+ab*t-vW);if(t<.93&&d<.6){vec2 f=mod(floor(gl_FragCoord.xy),4.);float bay=(mod(f.x+f.y*2.,4.)*4.+mod(f.y+f.x*3.,4.))/16.;float keep=mix(.4,1.,smoothstep(.3,.6,d));if(bay>=keep)discard;}}}
 vec3 n=normalize(vN);if(!gl_FrontFacing&&!is(9.))n=-n;vec3 ng=n;vec3 b=vC;float ao=1.,spec=0.,trans=0.,wrap=0.,H=0.,shin=36.;
 if(vE>0.){vec3 e=uLin>.5?lin(b)*(1.+vE*4.):b*(1.+vE*1.6);float fd=hfog(vW);o=vec4(mix(e,lin(uFogC),fd*.6),1.);return;}
 float aOut=1.;
@@ -4995,7 +4996,7 @@ c+=mix(gndL,skyL*1.2,smoothstep(-.2,.4,R.y))*(F0*AB.x+AB.y)*ao*(1.-rough*.5);
 if(trans>0.){float bl=pow(max(dot(-v,uSun),0.),2.5)+max(-nd,0.)*.4;c+=b*Ls*bl*trans*sh*cs*.9;}
 for(int i=0;i<12;i++){if(i>=uNPL)break;vec3 lv=uPL[i].xyz-vW;float ds=length(lv);vec3 ld=lv/ds;float at=uPL[i].w/(1.+ds*ds*.8)*(uLin>.5?.75:1.);vec3 lc=lin(uPLC[i]);
   vec3 h2=normalize(ld+v);float nh=max(dot(n,h2),0.),dd=nh*nh*(a2-1.)+1.;c+=at*lc*(diff*(max(dot(n,ld),0.)*.85+.25)+F0*(a2/(3.14159*dd*dd))*.25*max(dot(n,ld),0.));}
-vec3 vd=-v;float fd=hfog(vW);float dist=length(vW-uCam);float aer=smoothstep(25.,140.,dist)*.55;vec3 fc=lin(uFogC)+Ls*pow(max(dot(vd,uSun),0.),6.)*.15;c=mix(c,lin(mix(uFogC,uSky*1.05,.5))*(1.-uNight*.6),aer*(1.-fd));c=mix(c,fc,fd);
+vec3 vd=-v;float fd=hfog(vW);float dist=length(vW-uCam);float aer=smoothstep(45.,220.,dist)*.28;vec3 fc=lin(uFogC)+Ls*pow(max(dot(vd,uSun),0.),6.)*.15;c=mix(c,lin(mix(uFogC,uSky*1.05,.5))*(1.-uNight*.6),aer*(1.-fd));c=mix(c,fc,fd);
 if(uLin>.5){o=vec4(c,aOut);return;}
 c*=1.3-uNight*.25;c=mix(c,.8+(c-.8)/(1.+(c-.8)*2.5),step(.8,c));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.2-uNight*.15);o=vec4(pow(max(c,0.),vec3(.92)),aOut);}`;
 const FS_DEPTH=`#version 300 es
@@ -5248,7 +5249,7 @@ const FS_LUM=`#version 300 es
 precision highp float;in vec2 vU;uniform sampler2D uScene;out vec4 o;
 void main(){float a=0.,w=0.;for(int j=0;j<9;j++)for(int i=0;i<9;i++){vec2 u=(vec2(float(i),float(j))+.5)/9.;float cw=1.4-length(u-.5)*1.3;vec3 c=texture(uScene,u).rgb;a+=log2(dot(c,vec3(.2126,.7152,.0722))+1e-3)*cw;w+=cw;}o=vec4((a/w+10.)/14.,0.,0.,1.);}`;
 const FS_COMP=`#version 300 es
-precision highp float;in vec2 vU;uniform sampler2D uScene;uniform sampler2D uAO;uniform sampler2D uBloom;uniform sampler2D uDepth;uniform vec2 uPx;uniform vec3 uSunUV;uniform vec3 uSunC;uniform float uExp;uniform float uAOon;uniform float uBl;uniform float uNight;uniform float uT;uniform sampler2D uLum;uniform float uVib;uniform float uTS;uniform float uGI;uniform float uDOF;uniform mat4 uIPc;out vec4 o;
+precision highp float;in vec2 vU;uniform sampler2D uScene;uniform sampler2D uAO;uniform sampler2D uBloom;uniform sampler2D uDepth;uniform vec2 uPx;uniform vec3 uSunUV;uniform vec3 uSunC;uniform float uExp;uniform float uAOon;uniform float uBl;uniform float uNight;uniform float uT;uniform sampler2D uLum;uniform float uVib;uniform float uTS;uniform float uGI;uniform float uDOF;uniform mat4 uIPc;uniform float uSharp;out vec4 o;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 // Khronos PBR Neutral: keeps colours as bright and saturated as they were lit, compressing only highlights
 vec3 neutral(vec3 c){float x=min(c.r,min(c.g,c.b));float of=x<.08?x-6.25*x*x:.04;c-=of;float pk=max(c.r,max(c.g,c.b));if(pk<.76)return c;float d=.24,np=1.-d*d/(pk+d-.76);c*=np/pk;float g=1.-1./(.15*(pk-np)+1.);return mix(c,vec3(np),g);}
@@ -5262,12 +5263,14 @@ void main(){{float La=exp2(texture(uLum,vec2(.5)).r*14.-10.);EXA=uExp*clamp(.30/
   if(uTS>0.||uDOF>0.){float coc=smoothstep(.16,.5,abs(vU.y-.52))*uTS;if(uDOF>0.){float zf=(LZ(vec2(.5,.52))+LZ(vec2(.47,.5))+LZ(vec2(.53,.5)))/3.,z=LZ(vU);coc=max(coc,clamp((abs(z-zf)/max(zf,1.)-.12)*1.6,0.,1.)*uDOF);}if(coc>.03){vec3 acc=c;float a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*437.5)*6.283;for(int i=0;i<12;i++){float f=sqrt((float(i)+.5)/12.);vec2 d=vec2(cos(a),sin(a))*f*coc*14.*uPx;a+=2.39996;acc+=texture(uScene,vU+d).rgb;}c=mix(c,acc/13.,min(1.,coc*1.6));}}
   // FXAA-style edge smoothing in tonemapped space
   vec3 cn=tm(hdr(vU+vec2(0,uPx.y))),cs=tm(hdr(vU-vec2(0,uPx.y))),ce=tm(hdr(vU+vec2(uPx.x,0))),cw=tm(hdr(vU-vec2(uPx.x,0)));vec3 cc=tm(c);float ln=lum(cn),ls=lum(cs),le=lum(ce),lw=lum(cw),lc=lum(cc);
-  float mx=max(lc,max(max(ln,ls),max(le,lw))),mn=min(lc,min(min(ln,ls),min(le,lw)));vec3 col=cc;if(mx-mn>max(.04,mx*.12)){float hz=abs(ln+ls-2.*lc),vt=abs(le+lw-2.*lc);col=hz>vt?mix(cc,(cn+cs)*.5,.5):mix(cc,(ce+cw)*.5,.5);}
+  float mx=max(lc,max(max(ln,ls),max(le,lw))),mn=min(lc,min(min(ln,ls),min(le,lw)));vec3 col=cc;if(mx-mn>max(.07,mx*.2)){float hz=abs(ln+ls-2.*lc),vt=abs(le+lw-2.*lc);col=hz>vt?mix(cc,(cn+cs)*.5,.35):mix(cc,(ce+cw)*.5,.35);}
   vec3 add=texture(uBloom,vU).rgb*uBl;
   // light shafts: march toward the sun and gather open sky
   if(uSunUV.z>0.){vec2 d=(uSunUV.xy-vU)/28.;vec2 u=vU;float acc=0.,w=1.,j=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5);u+=d*j;for(int i=0;i<28;i++){u+=d;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;acc+=step(.99999,texture(uDepth,u).r)*w;w*=.955;}
     float fall=1.-smoothstep(0.,.9,length((vU-uSunUV.xy)*vec2(1.6,1.)));add+=uSunC*acc/28.*fall*uSunUV.z*1.4;}
-  col=mix(col,tm(c+add),1.)+0.*col;col=tm(c+add);if(mx-mn>max(.04,mx*.12)){float hz=abs(ln+ls-2.*lc),vt=abs(le+lw-2.*lc);col=mix(col,hz>vt?(cn+cs)*.5:(ce+cw)*.5,.4);}
+  col=mix(col,tm(c+add),1.)+0.*col;col=tm(c+add);if(mx-mn>max(.07,mx*.2)){float hz=abs(ln+ls-2.*lc),vt=abs(le+lw-2.*lc);col=mix(col,hz>vt?(cn+cs)*.5:(ce+cw)*.5,.25);}
+  // contrast-adaptive sharpening: crisp detail without halos
+  {vec3 avg=(cn+cs+ce+cw)*.25;float amt=uSharp*(1.-smoothstep(.0,.35,mx-mn));col=clamp(col+(col-avg)*amt,min(min(cn,cs),min(ce,cw))*.9,max(max(cn,cs),max(ce,cw))*1.1+.02);}
   // grade: gentle S-curve, a touch of warmth by day and blue by night, vignette, dither
   col=mix(col,col*col*(3.-2.*col),.18);{float gold=smoothstep(.45,.0,uSunUV.z>0.?1.-uSunC.g/max(uSunC.r,.01):0.);col*=mix(vec3(1.02,1.,.96),vec3(.9,.95,1.08),uNight);col=mix(col,col*vec3(1.08,.98,.86),clamp(1.-uSunC.b/max(uSunC.r,.01),0.,1.)*.45*(1.-uNight));col=mix(col,col*vec3(.86,.94,1.12),smoothstep(.2,.6,uNight)*smoothstep(1.,.75,uNight)*.6);}float l=lum(col);{float sat=max(col.r,max(col.g,col.b))-min(col.r,min(col.g,col.b));col=mix(vec3(l),col,1.+uVib*(1.-sat)*(1.-uNight*.6));}
   vec2 q=vU-.5;col*=1.-dot(q,q)*.28;col+=(fract(sin(dot(gl_FragCoord.xy+uT,vec2(12.98,78.23)))*43758.5)-.5)/255.;o=vec4(col,1.);}`;
@@ -5293,10 +5296,10 @@ function ppFinish(VP,Pm,L,eye,W,H){const gl=R3.gl,P=R3.pp,QL=R3.ql||0;gl.disable
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,P.w,P.h);const c=P.comp.u;gl.useProgram(P.comp.p);
   const T=[[P.scene,'uScene'],[P.aoT,'uAO'],[P.lv[0].t,'uBloom'],[P.depth,'uDepth'],[P.lumT,'uLum']];T.forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(c[n],i)});
   const sp=M4.xf(VP,eye[0]+L.sun[0]*400,eye[1]+L.sun[1]*400,eye[2]+L.sun[2]*400);let sun=[.5,.5,0];if(sp[3]>0&&L.night<.6){const x=(sp[0]/sp[3])*.5+.5,y=(sp[1]/sp[3])*.5+.5;const inn=x>-.3&&x<1.3&&y>-.3&&y<1.3;sun=[x,y,inn&&QL<1?(1-L.night)*(1-L.cl*.7)*.7:0]}
-  gl.uniform2f(c.uPx,1/P.w,1/P.h);gl.uniform3fv(c.uSunUV,sun);gl.uniform3fv(c.uSunC,L.sunC);gl.uniform1f(c.uExp,1);gl.uniform1f(c.uVib,.3);gl.uniform1f(c.uGI,aoOn&&R3.ultra?1:0);gl.uniform1f(c.uDOF,R3.ultra&&gfx('dof')&&!R3.photo?1:0);gl.uniformMatrix4fv(c.uIPc,false,M4.inv(Pm));gl.uniform1f(c.uTS,gfx('tilt')&&!R3.photo?clamp((R3.cam.dist-7)/18,0,1)*(R3.mob?.8:1):0);gl.uniform1f(c.uAOon,aoOn?1:0);gl.uniform1f(c.uBl,QL<2&&gfx('bloom')?.09:0);gl.uniform1f(c.uNight,L.night);gl.uniform1f(c.uT,R3.t%100);ppDraw(P.comp);gl.activeTexture(gl.TEXTURE0)}
+  gl.uniform2f(c.uPx,1/P.w,1/P.h);gl.uniform3fv(c.uSunUV,sun);gl.uniform3fv(c.uSunC,L.sunC);gl.uniform1f(c.uExp,1);gl.uniform1f(c.uVib,.3);gl.uniform1f(c.uSharp,R3.ultra?.45:R3.mob?.8:.65);gl.uniform1f(c.uGI,aoOn&&R3.ultra?1:0);gl.uniform1f(c.uDOF,R3.ultra&&gfx('dof')&&!R3.photo?1:0);gl.uniformMatrix4fv(c.uIPc,false,M4.inv(Pm));gl.uniform1f(c.uTS,gfx('tilt')&&!R3.photo?clamp((R3.cam.dist-7)/18,0,1)*(R3.mob?.8:1):0);gl.uniform1f(c.uAOon,aoOn?1:0);gl.uniform1f(c.uBl,QL<2&&gfx('bloom')?.05:0);gl.uniform1f(c.uNight,L.night);gl.uniform1f(c.uT,R3.t%100);ppDraw(P.comp);gl.activeTexture(gl.TEXTURE0)}
 
 /* graphics settings chosen by the player */
-const GFX_DEF={ultra:1,dof:1,reflect:1,cine:1,music:1,score:1,uisfx:1,haptic:1,tilt:1,shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1};
+const GFX_DEF={ultra:1,dof:0,reflect:1,cine:1,music:1,score:1,uisfx:1,haptic:1,tilt:0,shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1};
 function gfx(k){if(!R3.gfx){try{R3.gfx=Object.assign({},GFX_DEF,JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(e){R3.gfx=Object.assign({},GFX_DEF)}}return R3.gfx[k]}
 /* ---------- scene: everything on the islands, as parts ---------- */
 function personCloth(h){return!G.disc.weaving?mix(hex('#8a6a4a'),hex('#6e5238'),(h.id%3)/3):!(G.disc.dyes||G.disc.c_clothdye)?mix(hex('#cdbb94'),hex('#b8a47c'),(h.id%3)/3):CLOTH[h.look.cloth]}
@@ -5589,9 +5592,9 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;if(R3.mob==null){R3.mob=/Mobi|
   R3.ultra=!MOB&&(R3.ql||0)<0&&!!gfx('ultra');
   const QL=R3.ql||0,cvv=R3.cv,W=cvv.clientWidth,H=cvv.clientHeight,RM=R3.res||(R3.res=(()=>{try{return localStorage.getItem('genesis-res')||'auto'}catch(e){return'auto'}})()),base=devicePixelRatio||1;
   let DPR;if(RM==='ultra')DPR=base*2;else if(RM==='sharp')DPR=base*1.5;else if(RM==='battery')DPR=Math.min(1,base)*.75;
-  else if(MOB)DPR=QL<=0?Math.min(base,1.75):QL===1?Math.min(base,1.35):QL===2?1:.8;
+  else if(MOB)DPR=QL<=0?Math.min(base,2.2):QL===1?Math.min(base,1.7):QL===2?Math.min(base,1.25):1;
   else DPR=QL<0?Math.min(2,base)*1.5:QL===1?1:QL===2?.8:QL>=3?.7:Math.min(2,base);
-  if(RM==='auto'&&LOWQ)DPR*=.8;DPR=Math.min(DPR,Math.sqrt((MOB?3.2e6:8.3e6)/Math.max(1,W*H)));R3.dpr=DPR;if(cvv.width!==Math.round(W*DPR)||cvv.height!==Math.round(H*DPR)){cvv.width=Math.round(W*DPR);cvv.height=Math.round(H*DPR)}
+  if(RM==='auto'&&LOWQ)DPR*=.8;DPR=Math.min(DPR,Math.sqrt((MOB?4.2e6:8.3e6)/Math.max(1,W*H)));R3.dpr=DPR;if(cvv.width!==Math.round(W*DPR)||cvv.height!==Math.round(H*DPR)){cvv.width=Math.round(W*DPR);cvv.height=Math.round(H*DPR)}
   R3.t+=dt;const g=viewI;if(!g)return;useIsland(g);const o=wo3(g),cam=R3.cam;if(R3.isl!==g){R3.isl=g;cam.tx=o.X+N/2;cam.tz=o.Y+N/2}
   if(R3.tour)r3Tour(g,o,dt);
   if(follow&&selected&&!R3.tour){const h=byId(selected);if(h&&h.alive&&!h.away){cam.tx=lerp(cam.tx,o.X+h.x,Math.min(1,dt*3));cam.tz=lerp(cam.tz,o.Y+h.y,Math.min(1,dt*3))}}
@@ -5617,7 +5620,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;if(R3.mob==null){R3.mob=/Mobi|
   // sky with clouds and, after rain, a rainbow
   gl.disable(gl.DEPTH_TEST);const PS=R3.ps.u;gl.useProgram(R3.ps.p);gl.uniformMatrix4fv(PS.uIVP,false,M4.inv(VP));gl.uniform3fv(PS.uSun,L.sun);gl.uniform3fv(PS.uSunC,L.sunC);gl.uniform3fv(PS.uZen,L.zen);gl.uniform3fv(PS.uHor,L.hor);gl.uniform1f(PS.uNight,L.night);gl.uniform1f(PS.uTime,R3.t);gl.uniform1f(PS.uCloud,L.cl);gl.uniform1f(PS.uBow,r3Rainbow());gl.uniform1f(PS.uFlash,Math.min(1,flash*1.6));gl.uniform1f(PS.uPhase,((G.tick/24)%29.5)/29.5);gl.uniform1f(PS.uAur,r3Aurora(L));const MT=r3Meteor(L);gl.uniform4fv(PS.uMetH,MT[0]);gl.uniform4fv(PS.uMetT,MT[1]);gl.bindVertexArray(R3.skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
-  const hrM=hourOf()+frac,mistK=Math.exp(-Math.pow((hrM-6.4)/1.3,2))*(G.wx&&G.wx.type==='clear'?1:.6)*(effSeason()===1?.5:1),fog=(G.wx&&G.rules.weather&&G.wx.type==='fog'?.05:0)+.0045+mistK*.011+(LOWQ?.002:0),pm=R3.pm,U=pm.u;gl.useProgram(pm.p);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLVP,false,LVP);setCommon(U);gl.uniform3fv(U.uSun,L.sun);gl.uniform3fv(U.uSunC,L.sunC);gl.uniform3fv(U.uSky,L.sky);gl.uniform3fv(U.uGnd,L.gnd);gl.uniform3fv(U.uFogC,L.hor);gl.uniform1f(U.uFog,fog);gl.uniform3fv(U.uCam,eye);
+  const hrM=hourOf()+frac,mistK=Math.exp(-Math.pow((hrM-6.4)/1.3,2))*(G.wx&&G.wx.type==='clear'?1:.6)*(effSeason()===1?.5:1),fog=(G.wx&&G.rules.weather&&G.wx.type==='fog'?.05:0)+.0022+mistK*.0035+(LOWQ?.002:0),pm=R3.pm,U=pm.u;gl.useProgram(pm.p);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLVP,false,LVP);setCommon(U);gl.uniform3fv(U.uSun,L.sun);gl.uniform3fv(U.uSunC,L.sunC);gl.uniform3fv(U.uSky,L.sky);gl.uniform3fv(U.uGnd,L.gnd);gl.uniform3fv(U.uFogC,L.hor);gl.uniform1f(U.uFog,fog);gl.uniform3fv(U.uCam,eye);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);gl.uniform1f(U.uShQ,R3.ultra?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||QL>=2?0:QL>=1?1:2);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);gl.uniform1f(U.uNight,L.night);gl.uniform1f(U.uSeason,effSeason());
   const occ=new Float32Array(16);R3.occ.forEach((p,i)=>occ.set([p[0],p[1],p[2],1],i*4));gl.uniform4fv(U.uOcc,occ);gl.uniform1i(U.uNOcc,R3.occ.length);
   gl.uniform1f(U.uInst,0);for(const m of terr){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
