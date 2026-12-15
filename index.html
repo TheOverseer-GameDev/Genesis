@@ -593,7 +593,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v79 built brick by brick</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v80 they work it out</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -601,6 +601,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v80</b> · THEY WORK IT OUT: nobody tells your people how to build any more. AI minds describe what they imagine in their own words (no lists of options) and whatever they describe is attempted — physics decides if it stands. Building skill now belongs to people: it grows with each thing they finish, spreads to those who work beside them and to children they teach, but only partly, and it dies with them if never passed on. Better ways of working (notched logs, sawn planks, dressed stone, shingles, tiles, window frames, stairs) appear only when a builder has both the knowledge and the practice, and whoever first manages it is remembered. Knowledge flows freely within a people but only as far as a people is open to outsiders, and feuding peoples share nothing; when a tribe's last member dies, what they knew goes with them. New pieces: windows (bare holes at first, then framed, shutters, glass once known), plank doors with hinges, stone foundations with a step, gable ends, chimneys, porches, balconies on posts, ladders then stairs, fences of rails or dry stone, banners and painted trim in the tribe's colour, battlements. New things to build: defensive walls (palisades of sharpened logs or stone walls with gates, towers and battlements), wells, market stalls with striped awnings and goods, and temples with stepped platforms and columns</li>
       <li><b>v79</b> · BUILT BRICK BY BRICK: every part of a building is now made of real units laid one at a time as people work — bricks in running bond, rough rubble or dressed stone, notched logs with crossed corners, sawn planks, wattle stakes and woven rods before the daub, floorboards, rafters, then thatch rows, shingles or clay tiles, and stone columns in drums. Techniques follow what the builders know when they start (saplings → notched logs → sawn planks; rubble → dressed stone; thatch → shingles → tiles), so each island's buildings show its history. Building sites have layout stakes and string, scaffolding that climbs with the walls, piles of logs, stones, bricks or thatch that shrink as they are used, and each new piece settling into place with a puff of dust. Homes go up in stages: stakes, poles raised and lashed one by one, then the covering row by row. Up close you see every piece; from far away whole parts are drawn to keep it smooth</li>
       <li><b>v78</b> · NATURE, NURTURE &amp; DIPLOMACY: every person is born with a temperament from their parents and is reshaped by life — violence hardens, loss marks, hunger makes people grasping, kindness softens, discovery emboldens, faith quiets doubt (children most, elders least). Who they become drives what they do: the kind share food and tend wounds, the desperate steal, the quick-tempered lash out — and each act shapes the people it touches. Their person card shows who life has made them, and AI minds are told too. Every tribe now has its own character that differs every game and shifts with hunger or plenty, crowding, grievances, its chief, its faith, its way of life and its members' temperaments: peaceful 🕊, traders ⚖️, zealous 🔥, keeping apart 🛡, expanding 🌱 or conquerors ⚔️. Traders exchange skills, food and things they have made; zealots spread their faith; conquerors go to war, and wars end in peace or conquest — and conquered people can rise up again. Warlike peoples with boats may raid other islands. A cleaner view: the tool buttons now live in the ☰ menu</li>
       <li><b>v77</b> · PEOPLES &amp; BORDERS (roadmap 1 + 2): tribes now have relationships that grow from how their members treat each other, from marriages and shared family, and strain when food is short and they live close: allied 🤝, friendly 🙂, keeping apart ⚖️, wary 😠, or feud ⚔️. Allies share meals; wary peoples quarrel over hunting grounds; feuding people sometimes come to blows, and elders can make peace. Small allied tribes may become one people. Each tribe looks to a chief (the respected elder). Each people's land shows on the ground as a soft tint with a clean border line in their colour (⚙ to hide). AI minds now know their people, their chief, and how they stand with their neighbours. See it all in ‘Peoples of the world’</li>
@@ -1129,7 +1130,7 @@ function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();elderDay();lonelyDay();gearDay();purgeWet(G);if(typeof shapeDay==='function'){try{shapeDay();deedsDay()}catch(e){console.warn(e)}}if(typeof tribesDay==='function')tribesDay();if(typeof structsDaily==='function')structsDaily();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();elderDay();lonelyDay();gearDay();purgeWet(G);if(typeof craftDay==='function')try{craftDay()}catch(e){console.warn(e)}if(typeof shapeDay==='function'){try{shapeDay();deedsDay()}catch(e){console.warn(e)}}if(typeof tribesDay==='function')tribesDay();if(typeof structsDaily==='function')structsDaily();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -1461,6 +1462,7 @@ function finishTask(h){
     case 'write':humanWrites(h);break;
     case 'teach':{const kid=byId(d.kid);if(isAlive(kid)){const ks=Object.keys(h.knows).filter(k=>!kid.knows[k]);
       if(ks.length){const k2=pick(ks);partLearn(kid,k2,h,h.knows.language&&kid.knows.language?1:.35,true)}
+      if(h.craft&&R()<.5){kid.craft=kid.craft||{};for(const k in h.craft)if(R()<.5)kid.craft[k]=Math.max(kid.craft[k]||0,Math.min(h.craft[k],(kid.craft[k]||0)+.35*((h.tr&&h.tr.kindness)||.5)))}
       kid.literacy=Math.min(1,kid.literacy+h.literacy*.08);kid.faith=lerp(kid.faith,h.faith,.15);kid.awareness=lerp(kid.awareness,h.awareness,.1);
       if(h.sig.realized&&!kid.sig.realized&&R()<.3){addAware(kid,4);addQ(kid,'Who drew the shape in the stars?')}
       say(h,h.knows.language?pick(['Watch carefully.','Like this — see?','Never stop asking why.']):'Mm! Mm!',3)}break}
@@ -1513,7 +1515,7 @@ function converse(a,b){
   for(const[x,y]of[[a,b],[b,a]]){x.social=Math.max(0,x.social-40);x.rel[y.id]=clamp((x.rel[y.id]||0)+rr(4,8)*(.6+x.tr.kindness*.6),-100,100);x.mood=Math.min(100,x.mood+3)}
   if(!a.knows.language&&!b.knows.language&&R()<.075){learn(a,'language','invented with '+b.name);learn(b,'language','invented with '+a.name)}
   const lang=a.knows.language&&b.knows.language;socialExtras(a,b,lang);
-  const share=(x,y)=>{shareLands(x,y,lang);for(const k in x.knows)if(!y.knows[k]&&R()<(lang?.6:.25))partLearn(y,k,x,lang?.7:.2,false);
+  const share=(x,y)=>{shareLands(x,y,lang);const sf=typeof shareFactor==='function'?shareFactor(x,y):1;for(const k in x.knows)if(!y.knows[k]&&R()<(lang?.6:.25)*sf)partLearn(y,k,x,lang?.7:.2,false);
     if(x.literacy>y.literacy+.1&&lang)y.literacy=Math.min(1,y.literacy+.04);
     if(lang&&x.sig.stars&&!y.sig.stars&&R()<.35){y.hints.stars=G.tick+24*8;addQ(y,`${x.name} says the stars make a shape. I must see it myself.`)}
     if(lang&&x.sig.river&&!y.sig.river&&R()<.35){y.hints.river=G.tick+24*8;addQ(y,`${x.name} says the river was drawn on purpose. Was it?`)}
@@ -2926,7 +2928,7 @@ function snapIsland(g){return{N:g.N,gen:g.gen,id:g.id,name:g.name,seed:g.seed,gl
   humans:g.humans.map(h=>{const c={};for(const k in h){if(k==='read'||k==='chunks'||k==='wrote')continue;c[k]=h[k]}c.mem=h.mem.slice(0,8);c.path=h.path.slice(0,2);
     c.bubble=h.bubble&&h.bubble.end>realTime?{text:h.bubble.text,left:h.bubble.end-Math.max(realTime,h.bubble.start),delay:Math.max(0,h.bubble.start-realTime)}:null;
     c.emote=h.emote&&h.emote.end>realTime?{e:h.emote.e,left:h.emote.end-realTime}:null;return c}),
-  structs:g.structs,tribes:g.tribes,trel:g.trel,dug:g.dug,plan:g.plan,power:g.power,age:g.age,deepFish:g.deepFish,trees:g.trees,rocks:g.rocks,animals:g.animals,stock:g.stock,fish:g.fish,treeStart:g.treeStart,bushes:g.bushes,huts:g.huts,fires:g.fires,graves:g.graves,marks:g.marks,log:g.log.slice(0,80),ledger:g.ledger.slice(0,150),prayers:g.prayers.slice(0,30),
+  structs:g.structs,tribes:g.tribes,trel:g.trel,techFound:g.techFound,dug:g.dug,plan:g.plan,power:g.power,age:g.age,deepFish:g.deepFish,trees:g.trees,rocks:g.rocks,animals:g.animals,stock:g.stock,fish:g.fish,treeStart:g.treeStart,bushes:g.bushes,huts:g.huts,fires:g.fires,graves:g.graves,marks:g.marks,log:g.log.slice(0,80),ledger:g.ledger.slice(0,150),prayers:g.prayers.slice(0,30),
   disc:g.disc,lost:g.lost||{},sig:g.sig,milestones:g.milestones,history:g.history.slice(-200)}}
 function sznOf(g){return g.rules.weather?Math.floor(Math.floor(g.tick/24)/DPS)%4:0}
 function applySnap(s,origin){
@@ -3550,7 +3552,7 @@ function mindSystem(h){const lang=h.knows.language;
 You know ONLY what is listed under YOU KNOW, what you can see now, and what you remember. You have never heard of farming, metal, writing, gods, science or anything you have not personally learned here. Do not use knowledge you have not earned.
 You are deeply, restlessly curious about everything. Your body is real: if you never drink, eat, sleep or keep warm you will die.
 ${lang?'You can speak with words.':'You have NO language yet. Anything you "say" must be sounds or gestures only (like "Hm!", "Ba?", pointing), never real words.'}
-Nobody will give you a list of things to do. Decide for yourself, in your own words, what you will try next. Your body can walk, look, listen, touch, smell, taste, pick things up and carry them, strike and rub things together, dig, climb, swim a little, make sounds, rest and sleep. Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"try":"what you will do, in your own plain words (under 14 words)","why":"under 9 words","with":"<a person's name if it involves someone>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters","belief":"only if something has truly changed how you see the world: a new belief under 12 words, else empty","make":"only if you make a new thing right now from materials at hand: {\"name\":\"what you call it\",\"from\":[\"material\",\"material\"],\"use\":\"what it is for\"}, else empty","newword":"only if you invent a word for something: {\"word\":\"your made-up word\",\"means\":\"one English word\"}, else empty","build":"only if you start building something big (a home, boat, bridge, tower, workshop or anything else): {\"what\":\"what it is\",\"name\":\"a name\",\"from\":[\"material\"],\"design\":\"its shape in plain words: posts, walls, roof, floors, height, span...\"}, else empty — the world itself decides whether it stands"}. Your beliefs are yours and may be wrong. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
+Nobody will give you a list of things to do. Decide for yourself, in your own words, what you will try next. Your body can walk, look, listen, touch, smell, taste, pick things up and carry them, strike and rub things together, dig, climb, swim a little, make sounds, rest and sleep. Answer with JSON only: {"thought":"your inner thought, under 22 words","plan":[{"try":"what you will do, in your own plain words (under 14 words)","why":"under 9 words","with":"<a person's name if it involves someone>"}],"say":"something you want to say to someone today, or empty","write":"only if your plan includes write: under 60 characters","belief":"only if something has truly changed how you see the world: a new belief under 12 words, else empty","make":"only if you make a new thing right now from materials at hand: {\"name\":\"what you call it\",\"from\":[\"material\",\"material\"],\"use\":\"what it is for\"}, else empty","newword":"only if you invent a word for something: {\"word\":\"your made-up word\",\"means\":\"one English word\"}, else empty","build":"only if you start building something big, whatever you imagine: {\"what\":\"what it is\",\"name\":\"a name\",\"from\":[\"material\"],\"design\":\"how you imagine it, in your own words\"}, else empty. Nobody has shown you how to build; work it out from what you have seen and tried. The world itself decides whether it stands"}. Your beliefs are yours and may be wrong. The plan has 2 to 6 steps, in order, for the rest of this day or night. You will be asked again when the plan runs out or something important happens.`}
 function mindUser(h,opts,reason){const hr=hourOf(),part=hr<5?'deep night':hr<8?'dawn':hr<12?'morning':hr<17?'afternoon':hr<21?'evening':'night';
   const mem=h.mem.slice(0,7).map(m=>'- '+m.text).join('\n')||'- nothing yet';
   const kk=Object.keys(h.knows),core=kk.filter(k=>!KNOW[k].minor),mn=kk.filter(k=>KNOW[k].minor);const kn=(core.concat(mn.slice(-10)).map(k=>KNOW[k].name.toLowerCase()).join(', ')+(mn.length>10?` and ${mn.length-10} other small skills`:''))||'nothing — you must find out everything by trying';
@@ -3595,15 +3597,22 @@ function runStep(h,st,hr){const k=st.do;if(st.why)h.stepWhy=st.why;if(st.ew)h._e
     case 'makefire':return startActivity(h,'experiment',hr);
     default:return startActivity(h,k,hr)}}
 function requestHome(h){const t=tileOf(h),cov=homeCovers(h,t),seen=Object.keys(h.seenHuts||{}).map(id=>G.huts.find(u=>u.id==id&&u.design)).filter(Boolean);
-  const sys=`You are the inner mind of ${h.name}, a curious early human on an island. Nobody has ever shown you how to build. You are about to make your own first home, from what you have and what you have seen. Answer JSON only: {"shape":"one of: ${Object.keys(HUT_SHAPE).join(', ')}","cover":"one of the materials listed","size":"small|medium|large","door":"front|side|back","decor":"none|antlers|marks|flowers|stones","idea":"your idea of it in under 18 words","copied_from":"name of the home you copied, or empty"}`;
-  const user=`Materials you can see or get: ${cov.join(', ')}.
+  const sys=`You are the inner mind of ${h.name}, a curious early human on an island. Nobody has ever shown you how to build, and nobody will tell you how. You want a home of your own. Imagine it from what is around you and what you have seen with your own eyes. Answer JSON only: {"idea":"your home in your own words: what holds it up, its shape, what covers it, where you get in, anything else (under 40 words)","copied_from":"the name of a home you copied, or empty"}`;
+  const user=`Around you, you notice: ${cov.map(c=>({leaves:'trees with broad leaves',bark:'pines with rough bark',palm:'palm fronds',mud:'wet mud by the water',reeds:'tall reeds',thatch:'long dry grass you know how to bundle',hide:'hides from your hunting',timber:'wood you can cut with your tools',stone:'piles of broken stone'})[c]||c).join('; ')}.
 Homes you have seen: ${seen.length?seen.map(u=>`${(byId(u.owners[0])||{name:'someone'}).name}'s ${HUT_SHAPE[u.design.shape]} of ${u.design.cover}`).join('; '):'none — you have never seen a home'}.
 You know: ${Object.keys(h.knows).map(k=>KNOW[k].name.toLowerCase()).join(', ')||'very little'}.
-Your nature: curiosity ${Math.round(h.tr.curiosity*10)}/10, boldness ${Math.round(h.tr.bold*10)}/10.
-Shapes: lean-to (leanto), cone of poles (cone), dome, square house (box, needs tools), round house (round), house on stilts (stilts), half-buried pit-house (pit).`;
-  mindAsk(G,h,'home',sys,user,(h2,j)=>{if(!j)return;const shape=Object.keys(HUT_SHAPE).includes(j.shape)?j.shape:null,cover=cov.includes(j.cover)?j.cover:null;if(!shape||!cover)return;
-    h2.homeDesign={shape,cover,size:{small:.93,medium:1.05,large:1.25}[j.size]||1,door:{front:0,side:1,back:2}[j.door]??0,deco:['antlers','marks','flowers','stones'].includes(j.decor)?j.decor:'',
-      idea:String(j.idea||'').slice(0,120),copied:String(j.copied_from||'').slice(0,30)};think(h2,h2.homeDesign.idea||'I can see it now.')})}
+Your nature: curiosity ${Math.round(h.tr.curiosity*10)}/10, boldness ${Math.round(h.tr.bold*10)}/10.`;
+  mindAsk(G,h,'home',sys,user,(h2,j)=>{if(!j)return;const d=homeFromWords(String(j.idea||''),cov,h2.knows,seen);if(!d)return;
+    h2.homeDesign=Object.assign(d,{idea:String(j.idea||'').slice(0,160),copied:String(j.copied_from||'').slice(0,30)});think(h2,(h2.homeDesign.idea||'I can see it now.').slice(0,110))})}
+// their own words become a home: whatever they imagined, as close as their hands and materials allow
+function homeFromWords(t,cov,K,seen){t=' '+t.toLowerCase()+' ';const has=re=>re.test(t);
+  let shape=has(/stilt|raised|legs|above the (ground|water)|off the ground/)?'stilts':has(/dug|pit|half.?buried|into the (ground|earth|hill)|hollow in/)?'pit':has(/square|box|four (walls|sides)|straight walls|corners/)?'box':
+    has(/lean-?to|lean(s|ing)? against|against (a|the) (tree|rock|cliff)|one sloping side/)?'leanto':has(/round wall|circle of (stone|mud|wall)|circular wall|round house/)?'round':has(/dome|bowl|curved|rounded|arch/)?'dome':has(/cone|point|poles? (tied|meet|together)|tip/)?'cone':null;
+  if(shape==='box'&&!K.tools)shape='round';const seenShape=seen&&seen[0]&&seen[0].design&&seen[0].design.shape;if(!shape)shape=seenShape||(has(/pole|stick|branch/)?'cone':'dome');
+  const syn=[['leaves',/lea(f|ves)|branch|fern/],['thatch',/thatch|grass|straw|bundl/],['bark',/bark/],['hide',/hide|skin|fur|pelt/],['mud',/mud|clay|earth|soil|dirt/],['stone',/stone|rock/],['palm',/palm|frond/],['reeds',/reed|rush/],['timber',/timber|log|plank|wood|board/]];
+  let cover=null;for(const[c,re]of syn)if(re.test(t)&&cov.includes(c)){cover=c;break}if(!cover)for(const[c,re]of syn)if(re.test(t)){cover=cov.includes('thatch')&&c==='reeds'?'thatch':cov[0];break}cover=cover||cov[0];
+  return{shape,cover,size:has(/small|little|tiny|snug/)?.93:has(/big|large|wide|great|tall|room for (all|many)/)?1.25:1.05,door:has(/side/)?1:has(/back/)?2:0,
+    deco:has(/antler|horn/)?'antlers':has(/mark|paint|sign|carv|pattern/)?'marks':has(/flower/)?'flowers':has(/pebble|stones? around|ring of stones/)?'stones':''}}
 function homeCovers(h,t){const sx=t%N,sy=(t/N)|0,near=(x,y,r)=>Math.abs(x-sx)<=r&&Math.abs(y-sy)<=r,K=h.knows,c=new Set();
   for(const tr of G.trees)if(!tr.stump&&near(tr.x,tr.y,8)){c.add('leaves');if(tr.kind==='pine')c.add('bark');if(tr.kind==='palm')c.add('palm')}
   for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const X=sx+dx,Y=sy+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const ty=G.type[Y*N+X];if(ty<=T.STREAM){c.add('mud');c.add('reeds')}if(ty===T.SAND)c.add('reeds')}
@@ -5991,7 +6000,8 @@ function blueprint(s,spec){spec=spec||s.spec||{};const r=mulberry32((s.id*7919+(
     case'mill':{house(.05,.05,w-.1,d-.1,1,'pitch');add('wheel','wood',w+.08,.1,d/2,.08,1.1,1.1,{spin:1,water:1});break}
     case'engine':case'workshop':case'furnace':case'kiln':{const top=house(.05,.05,w-.1,d-.1,1,p==='kiln'?'dome':p==='workshop'?'pitch':'flat');if(p!=='workshop'||K.steam){const cm=mat==='wood'?'stone':mat,CH=p==='engine'?2.6:p==='furnace'?1.9:1.3;add('chimney',cm,w-.3,0,.3,.32,CH,.32,{smoke:1})}if(p==='engine')add('boiler','metal',w/2,.0,d/2,.5,.6,.9);break}
     case'storage':{house(.05,.05,w-.1,d-.1,1,'pitch');break}
-    default:{const roof=spec.roof||s.roof||'pitched';house(.05,.05,w-.1,d-.1,storeys,roof==='pitched'?'pitch':roof)}}
+    default:{if(typeof bpCustom==='function'&&bpCustom(p,s,spec,add,r,mat,T))break;const roof=spec.roof||s.roof||'pitched';house(.05,.05,w-.1,d-.1,storeys,roof==='pitched'?'pitch':roof)}}
+  if(typeof bpFeatures==='function')try{bpFeatures(s,spec,P,add,r)}catch(e){console.warn(e)}
   P.forEach((q,i)=>{q.i=i});P.sort((a,b)=>a.y-b.y||(VERT.has(b.k)?1:0)-(VERT.has(a.k)?1:0));P.forEach((q,i)=>{q.i=i});return P}
 function ensureBP(s){if(!s.bp||!s.bp.length){s.bp=blueprint(s);s.placed=s.done?s.bp.length:Math.floor((s.prog||0)*s.bp.length)}return s.bp}
 /* ---------- the solver: where does the weight go, and can each part bear it? ---------- */
@@ -5999,7 +6009,7 @@ function overlap1(a0,a1,b0,b1){return Math.max(0,Math.min(a1,b1)-Math.max(a0,b0)
 function pieceBox(q){return[q.x-q.sx/2,q.x+q.sx/2,q.z-q.sz/2,q.z+q.sz/2,q.y,q.y+q.sy]}
 function solveStruct(s,opts){const P=ensureBP(s).slice(0,s.placed??s.bp.length).filter(q=>!q.down);if(!P.length)return null;opts=opts||{};const K=G.disc||{},snow=snowAmt?snowAmt():0,wind=G.wx?(G.wx.type==='storm'?2.2:G.wx.type==='blizzard'?1.8:(G.wx.wind||.3)):0,hpK=Math.sqrt(clamp((s.hp??100)/100,.05,1));
   const jW=(K.tools?1:.7)*(K.weaving||K.c_rope?1.15:1)*(K.carpentry||K.architecture?1.3:1),jS=(K.masonry?1.35:1)*(K.architecture?1.2:1);
-  const B=P.map(pieceBox),sup=P.map(()=>[]),HUNG=new Set(['wheel','blades','sail','lamp']),onGround=P.map(q=>q.y<=.02||q.k==='pier'||q.k==='hull'||HUNG.has(q.k));
+  const B=P.map(pieceBox),sup=P.map(()=>[]),HUNG=new Set(['wheel','blades','sail','lamp','window','door','banner','trim','ladder','rail','bucket','goods']),onGround=P.map(q=>q.y<=.02||q.k==='pier'||q.k==='hull'||HUNG.has(q.k));
   for(let i=0;i<P.length;i++){if(onGround[i])continue;const a=B[i];for(let j=0;j<P.length;j++){if(i===j)continue;const b=B[j];if(Math.abs(b[5]-a[4])>.06)continue;const ox=overlap1(a[0],a[1],b[0],b[1]),oz=overlap1(a[2],a[3],b[2],b[3]);if(ox*oz>1e-5||(ox>1e-3&&oz>1e-3))sup[i].push([j,ox,oz])}}
   // reachability: anything not resting on something that reaches the ground falls
   const grounded=P.map((q,i)=>onGround[i]);let ch=true;while(ch){ch=false;for(let i=0;i<P.length;i++)if(!grounded[i]&&sup[i].some(([j])=>grounded[j])){grounded[i]=true;ch=true}}
@@ -6084,7 +6094,7 @@ function builtWords(h){const S=(G.structs||[]).filter(s=>s.by===h.id||h.mem.some
 /* ---------- minds design their own buildings ---------- */
 const BUILD_WHAT=[['vessel',/boat|raft|canoe|ship|vessel|kayak/],['crossing',/bridge|crossing/],['harbor',/dock|pier|jetty|harbou?r|wharf/],['lookout',/tower|lookout|watch/],['windmill',/windmill/],['mill',/mill|water ?wheel/],
   ['light',/lamp ?post|beacon|light/],['observatory',/observ|star ?house|sky ?house/],['engine',/factory|engine|works|plant|machine/],['furnace',/furnace|smelter|forge|foundry/],['kiln',/kiln|oven/],['workshop',/workshop|work ?house|craft/],
-  ['storage',/granary|store|barn|silo|shed/],['shrine',/shrine|temple|altar|sacred/],['monument',/monument|statue|pillar|obelisk|cairn/],['shelter',/house|home|hut|hall|lodge|dwelling|shelter|cabin|longhouse|room/],['folly',/.*/]];
+  ['storage',/granary|store|barn|silo|shed/],['shrine',/shrine|temple|altar|sacred/],['well',/\bwell\b|cistern/],['market',/market|stall|trading|bazaar/],['monument',/monument|statue|pillar|obelisk|cairn/],['shelter',/house|home|hut|hall|lodge|dwelling|shelter|cabin|longhouse|room/],['wall',/wall|palisade|rampart|fortif|stockade|defen|barrier/],['folly',/.*/]];
 function buildFromMind(h,b){if(!b||typeof b!=='object')return false;const what=String(b.what||b.name||'').toLowerCase(),desc=String(b.design||b.shape||'').toLowerCase().slice(0,200),all=what+' '+desc;
   const p=(BUILD_WHAT.find(([,re])=>re.test(what))||BUILD_WHAT.find(([,re])=>re.test(all)))[0];const K=G.disc||{};
   const from=(Array.isArray(b.from)?b.from:[b.from]).map(x=>String(x||'').toLowerCase());const pickMat=w=>/stone|rock/.test(w)?'stone':/brick/.test(w)?'brick':/mud|clay|earth/.test(w)?'clay':/metal|iron|bronze|copper/.test(w)?'metal':/wood|log|timber|branch|stick|plank/.test(w)?'wood':null;
@@ -6092,8 +6102,8 @@ function buildFromMind(h,b){if(!b||typeof b!=='object')return false;const what=S
   const num=w=>({one:1,two:2,three:3,four:4,five:5,six:6})[w]||parseInt(w)||0,sto=(all.match(/(one|two|three|four|five|\d)[ -]?(storey|story|stories|floors?|levels?)/)||[])[1];
   const spec={desc:desc||what,storeys:sto?num(sto):/tall|tower|high/.test(desc)&&p==='shelter'?2:0,roof:/flat/.test(all)?'flat':/dome|round roof/.test(all)?'dome':/cone|pointed/.test(all)?'cone':/no roof|open/.test(all)?'none':'pitched',
     stilts:/stilt|raised|legs/.test(all),wall:/stone wall/.test(all)?'stone':/mud wall|clay wall/.test(all)?'clay':/log wall|wood wall|plank/.test(all)?'wood':null,roofMat:/stone roof/.test(all)?'stone':/turf|sod/.test(all)?'clay':/hide roof|skin roof/.test(all)?'hide':/thatch|grass|reed|leaf/.test(all)?'thatch':null,
-    solid:/log wall|plank wall|solid/.test(all),thin:/thin|stick|twig|slender/.test(all),bold:/huge|giant|very tall|enormous|long|daring|reach/.test(all)?1:/tall|big|large/.test(all)?.5:0,hullMat:/stone boat/.test(all)?'stone':null,sail:/sail/.test(all),tall:/tall mast/.test(all)?1.4:1,span:/long bridge|single span/.test(all)?3:0,len:p==='vessel'&&/big|long|large/.test(all)?2.2:0};
-  if(spec.wall==='stone'&&!(K.masonry||K.tools))spec.wall=null;const big=/huge|giant|big|large|long|hall|great/.test(all);let w=1,d=1;if(p==='shelter'||p==='storage'||p==='workshop'||p==='engine'){w=big?2:1;d=big?(/long/.test(all)?3:2):1}if(p==='monument'){w=d=big?3:2}
+    solid:/log wall|plank wall|solid/.test(all),thin:/thin|stick|twig|slender/.test(all),bold:/huge|giant|very tall|enormous|long|daring|reach/.test(all)?1:/tall|big|large/.test(all)?.5:0,hullMat:/stone boat/.test(all)?'stone':null,sail:/sail/.test(all),tall:/tall mast/.test(all)?1.4:1,span:/long bridge|single span/.test(all)?3:0,len:p==='vessel'&&/big|long|large/.test(all)?2.2:0,windows:/window|opening|light in|see out/.test(all)?(/many windows|windows on|several/.test(all)?2:1):0,shutters:/shutter/.test(all),found:/foundation|stone base|plinth|footing|on stones/.test(all),porch:/porch|veranda|portico|shade in front|covered entr/.test(all),balcony:/balcony|gallery|ledge/.test(all),stairs:/stair|steps up/.test(all),chimney:/chimney|hearth|fireplace|smoke hole/.test(all),fence:/fence|yard|enclosure|garden|pen\b/.test(all),banner:/banner|flag/.test(all),deco:/carv|paint|decorat|colou?r/.test(all),crenel:/battlement|crenel|parapet|defend/.test(all)};
+  if(spec.wall==='stone'&&!(K.masonry||K.tools))spec.wall=null;const big=/huge|giant|big|large|long|hall|great/.test(all);let w=1,d=1;if(p==='shelter'||p==='storage'||p==='workshop'||p==='engine'){w=big?2:1;d=big?(/long/.test(all)?3:2):1}if(p==='monument'){w=d=big?3:2}if(p==='wall'){w=big?5:3;d=1}if(p==='market'){w=big?2:1;d=1}if(p==='shrine'){w=d=big||/temple|columns?/.test(all)?2:1}
   const ht=p==='lookout'?(spec.bold?34:24):p==='windmill'?18:p==='light'?14:p==='observatory'?16:p==='monument'?(big?5:3):p==='folly'?6:10+spec.storeys*12;
   const units=w*d*Math.max(.4,ht/10),base=p==='vessel'?8:p==='light'?2:Math.ceil(units*10);const cost={};if(mat==='brick'){cost.clay=base;cost.wood=Math.ceil(base/4)}else if(mat==='clay')cost.clay=base;else cost[mat]=base;
   const idea={purpose:p,mat,w,d,h:ht,roof:spec.roof,cost,hours:Math.ceil(8+units*10),name:String(b.name||'').replace(/[^A-Za-zÀ-ɏ' -]/g,'').trim().slice(0,22)||makeWord(),noun:String(b.what||NOUN[p]&&pick(NOUN[p])||p).slice(0,24),spec,mind:true};
@@ -6104,6 +6114,7 @@ function pieceCol(q,s){const c=colA((BMAT[q.mat]||BMAT.wood).col),v=vh(s.id,q.i|
 function drawPiece(M,q,s,t,em){const c=pieceCol(q,s),f=pieceMat(q.mat,q.k),k=q.k,round=(q.mat==='wood'||q.mat==='log'||q.mat==='metal');
   const put=(kind,m)=>P3(kind,m,c[0],c[1],c[2],em||f);
   if(k==='post'||k==='leg'||k==='column'||k==='pier'||k==='mast'){put(round?'cyl':'box',M4.mul(M,M4.mul(M4.T(0,-q.sy/2,0),M4.S(round?q.sx/2:q.sx,q.sy,round?q.sz/2:q.sz))))}
+  else if(k==='roof'&&q.shape==='shed'){const a=Math.atan2(q.sy,q.sx),L=Math.hypot(q.sx,q.sy);put('box',M4.mul(M,M4.mul(M4.RZ(-a),M4.mul(M4.T(0,-(q.th||.1)/2,0),M4.S(L,q.th||.1,q.sz)))))}
   else if(k==='roof'){if(q.shape==='cone')put('cone',M4.mul(M,M4.mul(M4.T(0,-q.sy/2,0),M4.S(q.sx*.62,q.sy,q.sz*.62))));else if(q.shape==='dome')put('sph',M4.mul(M,M4.mul(M4.T(0,-q.sy/2,0),M4.S(q.sx*.5,q.sy,q.sz*.5))));
     else{const hz=q.sz/2,a=Math.atan2(q.sy,hz),L=Math.hypot(hz,q.sy),th=q.th||.14;for(const sd of[-1,1])put('box',M4.mul(M,M4.mul(M4.T(0,-q.sy/2+q.sy/2,sd*hz/2),M4.mul(M4.RX(sd*a),M4.mul(M4.T(0,-th/2,0),M4.S(q.sx,th,L*1.02))))));
       P3('cyl',M4.mul(M,M4.mul(M4.T(-q.sx/2,q.sy/2,0),M4.mul(M4.RZ(-Math.PI/2),M4.S(.04,q.sx,.04)))),.4,.28,.16,MF.wood)}}
@@ -6116,6 +6127,9 @@ function drawPiece(M,q,s,t,em){const c=pieceCol(q,s),f=pieceMat(q.mat,q.k),k=q.k
     if(q.tk==='pine'){for(let j=0;j<4;j++){const u=j/3;P3('tier',M4.mul(M,M4.mul(M4.T(0,-H/2+H*(.28+u*.6),0),M4.mul(M4.RY(j),M4.S(.72*s*(1-u*.6),.6*s,.72*s*(1-u*.6))))),.22,.46,.25,MF.leaf)}}
     else if(q.leaf>.08){const au=AUTUMN[q.col%AUTUMN.length],lc=mixc([.3,.58,.25],[au[0]/255,au[1]/255,au[2]/255],q.fall||0);for(let j=0;j<5;j++){const a=j*1.3;P3(j%2?'leaf2':'leaf',M4.mul(M,M4.mul(M4.T(Math.cos(a)*.25*s*(j?1:0),H/2-.1*s+(j?-.15*s:.05*s),Math.sin(a)*.25*s*(j?1:0)),M4.S(.4*s,.34*s,.4*s))),lc[0],lc[1],lc[2],MF.leaf)}}
     else for(let j=0;j<5;j++)P3('trunk',M4.mul(M,M4.mul(M4.T(0,H*.15,0),M4.mul(M4.RY(j*1.25),M4.mul(M4.RZ(.7),M4.S(.025*s,.5*s,.025*s))))),.38,.27,.17,MF.bark)}
+  else if(k==='gable'){for(let j=0;j<4;j++){const t=(j+.5)/4;put('box',M4.mul(M,M4.mul(M4.T(0,-q.sy/2+j*q.sy/4,0),M4.S(q.sx,q.sy/4,q.sz*(1-t)))))}}
+  else if(k==='banner'){P3('cyl',M4.mul(M,M4.mul(M4.T(0,-q.sy/2,0),M4.S(.025,q.sy,.025))),.45,.33,.2,MF.wood);drawBanner(M,q,t)}
+  else if(k==='ring'){put('cyl',M4.mul(M,M4.mul(M4.T(0,-q.sy/2,0),M4.S(q.sx/2,q.sy,q.sz/2))))}
   else if(k==='boiler'){put('cyl',M4.mul(M,M4.mul(M4.RX(Math.PI/2),M4.mul(M4.T(0,-q.sz/2,0),M4.S(q.sx/2,q.sz,q.sy/2)))))}
   else put('box',M4.mul(M,M4.mul(M4.T(0,-q.sy/2,0),M4.S(q.sx,q.sy,q.sz))));
   if(k==='sail'&&!em){}
@@ -6195,8 +6209,9 @@ function unitsOf(q,s){const tech=buildTech(s),key=tech.wood+tech.stone+tech.roof
   else if(k==='post'||k==='leg'||k==='column'||k==='pier')col();else U.push({whole:1,y:0});
   U.sort((a,b)=>a.y-b.y);UCACHE.set(q,{key,u:U});return U}
 // draw one part unit by unit; `count` units are in place, the newest one still settling
+function drawBanner(M,q,t){const c=(()=>{const v=parseInt((q.col||'#c0392b').slice(1),16);return[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]})(),w=((G.wx&&G.wx.wind)||.3);for(let i=0;i<4;i++){const a=Math.sin(t*3+i*.9)*.25*w+.15;P3('box',M4.mul(M,M4.mul(M4.T(.04+i*.11,q.sy/2-.42,0),M4.mul(M4.RY(a),M4.S(.12,.36,.012)))),c[0]*(1-i*.04),c[1]*(1-i*.04),c[2],MF.cloth)}}
 function drawUnits(M,q,s,t,count,settle){const U=unitsOf(q,s);if(U.length===1&&U[0].whole){if(count>=1)drawPiece(M,q,s,t);return 0}const n=Math.min(count,U.length);
-  for(let i=0;i<n;i++){const u=U[i];let MM=M4.mul(M,u.M);if(settle&&i===n-1&&settle<1){const e=1-Math.pow(1-settle,3);MM=M4.mul(M4.T(0,(1-e)*.35,0),MM)}P3(u.p,MM,u.c[0],u.c[1],u.c[2],u.f)}
+  for(let i=0;i<n;i++){const u=U[i];if(u.p==='banner'){drawBanner(M,q,t);continue}let MM=M4.mul(M,u.M);if(settle&&i===n-1&&settle<1){const e=1-Math.pow(1-settle,3);MM=M4.mul(M4.T(0,(1-e)*.35,0),MM)}P3(u.p,MM,u.c[0],u.c[1],u.c[2],u.f)}
   if(q.k==='wall'&&q.door&&n>=U.length)P3('box',M4.mul(M,M4.mul(M4.T(q.sx>=q.sz?0:q.sx/2+.005,-q.sy/2,q.sx>=q.sz?q.sz/2+.005:0),M4.S(q.sx>=q.sz?.32:.02,q.sy*.6,q.sx>=q.sz?.02:.32))),.3,.2,.12,MF.wood);return U.length}
 function unitCount(q,s){const U=unitsOf(q,s);return U.length===1&&U[0].whole?1:U.length}
 // the building site: stakes and string, scaffolding, piles of what is still to come
@@ -6220,6 +6235,107 @@ function hutBuild3(u,X,Y,Z,sz,c1,cm){const pr=u.prog||0,D=u.design||{},np=8,R0=.
     for(let r=0;r<rows&&c<done;r++){const t=r/rows,rr=R0*(1-t)+.02,y=Y+H*t,seg=Math.max(5,Math.round(rr*6.283/.2));for(let i=0;i<seg&&c<done;i++,c++){const a=(i+(r%2)*.5)/seg*6.283,sl=rr*6.283/seg*1.2;P3('cyl',M4.mul(M4.T(X+Math.cos(a)*rr,y+.07,Z+Math.sin(a)*rr),M4.mul(M4.RY(-a),M4.mul(M4.T(0,0,-sl/2),M4.mul(M4.RX(Math.PI/2),M4.S(.085,sl,.065))))),c1[0]*(.9+((r*7+i)%5)*.04),c1[1]*(.9+((r*3+i)%4)*.04),c1[2],cm)}}}
   // a small heap of what is still to come
   const left=Math.ceil((1-pr)*6);for(let i=0;i<left;i++)P3('cyl',TRS(X+R0+.35,Y+.05+Math.floor(i/3)*.09,Z+(i%3-1)*.11,0,.04,.9,.04,Math.PI/2,0),.52,.37,.22,MF.bark)}
+/* =====================================================================================
+   NOBODY TELLS THEM HOW. Building skill is earned: each finished building adds experience in its
+   materials. Better ways of working appear only when someone has both the knowledge and the
+   experience — and the first person to use one is remembered for working it out. Features
+   (windows, porches, chimneys, foundations…) come either from a person's own imagined design,
+   or, for builders without minds, appear slowly as an island grows more practised.
+   ===================================================================================== */
+const TECH_WORDS={log:'notch logs so they lock together at the corners',plank:'saw straight planks',ashlar:'square and dress stones so they sit tight',shingle:'split wooden shingles to shed the rain',tile:'fire clay roof tiles',frame:'frame a window so the wall around it holds',stairs:'build steps instead of a ladder'};
+function builderOf(s){return(typeof s.by==='number'&&byId(s.by))||G.humans.find(h=>h.name===s.byName)||null}
+function crewOf(s){const b=builderOf(s),c=G.humans.filter(h=>h.alive&&h!==b&&(h.mem||[]).some(m=>m.text===`I worked on ${s.name}.`));return(b?[b]:[]).concat(c)}
+// the skill a building can draw on is that of the people building it: the most practised among them leads
+function craftOf(s){const C={wood:0,stone:0,brick:0,clay:0,roof:0},K={};const crew=s?crewOf(s).filter(h=>h.alive):[];if(!crew.length&&!s)for(const h of living())crew.push(h);for(const h of crew){for(const k in C)C[k]=Math.max(C[k],(h.craft&&h.craft[k])||0);Object.assign(K,h.knows)}C.K=crew.length?K:(G.disc||{});return C}
+function techFound(k,s){G.techFound=G.techFound||{};if(G.techFound[k])return;const b=s&&(typeof s.by==='number'?byId(s.by):null),who=b?b.name:(s&&s.byName)||'someone';G.techFound[k]={by:who,t:G.tick,on:s&&s.name};
+  log(`🔨 ${who} worked out how to ${TECH_WORDS[k]||k}${s&&s.name?' while building '+s.name:''}.`,'gold',true);if(b){addMem(b,`I worked out how to ${TECH_WORDS[k]||k}.`);addThought(b,'tech'+k,'I worked out something new',7,3)}
+  if(typeof moment==='function')moment({kind:'disc',icon:'🔨',title:'A Better Way',sub:`${who} worked out how to ${TECH_WORDS[k]||k}`,h:b||undefined})}
+// the techniques a building uses are fixed when it is begun, from what the builders know and have practised
+buildTech=function(s){if(s.tech)return s.tech;const C=craftOf(s),K=C.K;
+  const wood=(K.metallurgy||K.mechanics)&&C.wood>=3?'plank':K.tools&&C.wood>=1?'log':'pole',stone=(K.masonry||K.architecture)&&C.stone>=2?'ashlar':'rubble',
+    roof=K.pottery&&K.masonry&&C.roof>=3&&(s.mat==='brick'||s.mat==='stone'||s.mat==='clay')?'tile':K.tools&&C.roof>=2?'shingle':'thatch';
+  s.tech={wood,stone,roof,frame:C.wood>=2&&!!K.tools,stairs:C.wood>=4&&!!K.tools};return s.tech};
+function craftDay(){for(const s of G.structs||[]){if(!s.bp)continue;const t=buildTech(s),used=new Set(s.bp.map(q=>q.mat));
+    if(!s.done&&(s.prog||0)>0){if(t.wood!=='pole'&&(used.has('wood')||used.has('log')))techFound(t.wood,s);if(t.stone==='ashlar'&&used.has('stone'))techFound('ashlar',s);if(t.roof!=='thatch'&&s.bp.some(q=>q.k==='roof'))techFound(t.roof,s);
+      if(t.frame&&s.bp.some(q=>q.k==='window'))techFound('frame',s);if(t.stairs&&s.bp.some(q=>q.k==='stairs'))techFound('stairs',s)}
+    if(s.done&&!s.crafted){s.crafted=1;const crew=crewOf(s),lead=craftOf(s);for(const h of crew){const c=h.craft=h.craft||{};for(const m of used){const k=m==='log'?'wood':m;if(k in lead)c[k]=(c[k]||0)+1}if(s.bp.some(q=>q.k==='roof'))c.roof=(c.roof||0)+1;
+      // working beside a practised hand teaches — some of it
+      for(const k of['wood','stone','brick','clay','roof'])if((lead[k]||0)>(c[k]||0)&&R()<.4+((h.tr&&h.tr.curiosity)||.5)*.4)c[k]=Math.max(c[k]||0,(c[k]||0)+(lead[k]-(c[k]||0))*.5)}}}
+  for(const u of G.huts||[])if(u.done&&!u.crafted){u.crafted=1;for(const id of u.owners||[]){const h=byId(id);if(h&&h.alive){const c=h.craft=h.craft||{};c.wood=(c.wood||0)+.5;c.roof=(c.roof||0)+.5}}}
+  // a people's know-how can die with them
+  for(const g of[G])for(const t of(typeof tribesOf==='function'?tribesOf(g):[])){const n=g.humans.filter(h=>h.alive&&h.tribe===t.id).length;if(n)t.alive=1;else if(t.alive&&!t.gone){t.gone=g.tick;log(`🕯 The ${t.name} are no more. What they knew is gone with them.`,'red',true);if(typeof moment==='function')moment({kind:'death',icon:'🕯',title:`The last of the ${t.name}`,sub:'A people has ended'})}}}
+// people's building know-how, told to their minds
+if(typeof mindUser==='function'){const _mu3=mindUser;mindUser=function(h,...a){const s=_mu3(h,...a);try{const F=h.mem.filter(m=>/worked out how to/.test(m.text)).slice(0,3).map(m=>m.text.replace(/\.$/,'')),L=h.mem.filter(m=>/collapsed|creak|fell|buckled|stood/.test(m.text)).slice(0,3).map(m=>m.text),B=(G.structs||[]).filter(x=>x.done).slice(-4).map(x=>`${x.name} (${x.noun||x.purpose})`);
+  if(!F.length&&!L.length&&!B.length)return s;return s+`\nWHAT YOU HAVE SEEN OF BUILDING: ${[B.length?'standing here: '+B.join(', '):'',F.join('; '),L.join(' ')].filter(Boolean).join('. ')}.`}catch(e){return s}}}
+/* ---------- the pieces people may add to what they build ---------- */
+function bpFeatures(s,spec,P,add,r){const C=craftOf(s),K=C.K,p=s.purpose,house=['shelter','storage','workshop','engine','furnace','kiln','mill'].includes(p),mind=!!(spec&&spec.desc),exp=C.wood+C.stone+C.brick+C.clay;
+  const want=(k,minExp,p0)=>mind?!!spec[k]:exp>=minExp&&r()<p0;if(!house)return;const W=s.w-.1,D=s.d-.1,x0=.05,z0=.05,SH=1.05;
+  const walls=P.filter(q=>q.k==='wall'),roof=P.find(q=>q.k==='roof'&&q.shape==='pitch'),tribe=(()=>{const b=typeof s.by==='number'?byId(s.by):null,t=b&&typeof tribeOf==='function'?tribeOf(b):null;return t?t.col:'#c0392b'})();
+  // foundations lift everything onto a course of stone
+  if(want('found',3,.4)&&(K.masonry||K.tools)){const fh=.16;for(const q of P)q.y+=fh;add('found',K.masonry?'stone':'stone',x0+W/2,0,z0+D/2,W+.14,fh,D+.14);add('block','stone',x0+W+.16,0,z0+D/2,.22,fh*.55,.42,{step:1})}
+  const fy=P.some(q=>q.k==='found')?.16:0;
+  // windows: openings to let light in — framed only once they have learned to
+  const nWin=mind?(spec.windows||0):exp>=2&&r()<.6?1+(r()<.4?1:0):0;
+  if(nWin)for(const q of walls){if(q.face!==0&&q.face!==2)continue;const L=q.sx;const n=Math.min(nWin,L>1.4?2:1);for(let i=0;i<n;i++){const u=n===1?0:(i?.3:-.3)*L,ww=.24,wh=.28,v0=-q.sy/2+.42;
+    q.win=(q.win||[]).concat([{u0:u-ww/2,u1:u+ww/2,v0,v1:v0+wh}]);add('window','wood',q.x+u,q.y+q.sy/2+v0,q.z,ww,wh,q.sz+.03,{face:q.face,shut:!!(spec.shutters||(!mind&&C.wood>=3&&r()<.5)),glass:!!K.glass})}}
+  // a door leaf in the doorway
+  for(const q of walls)if(q.door){add('door','wood',q.x+(q.sx<q.sz?q.sx/2+.01:0),q.y,q.z+(q.sx>=q.sz?q.sz/2+.01:0),q.sx<q.sz?.04:.32,q.sy*.6,q.sx<q.sz?.32:.04,{face:q.face});break}
+  // gable ends close the triangles under a pitched roof
+  if(roof)for(const sd of[-1,1])add('gable',P.some(q=>q.k==='wall'&&!q.skin&&q.mat!=='wood')?walls.find(q=>!q.skin).mat:'wood',roof.x+sd*(roof.sx/2-.2),roof.y,roof.z,.07,roof.sy*.92,roof.sz-.35);
+  if(want('chimney',3,.35)&&(K.fire||K.masonry)){const top=Math.max(...P.map(q=>q.y+q.sy));add('chimney',s.mat==='brick'?'brick':'stone',x0+W-.18,fy,z0+.18,.28,top-fy+.3,.28,{smoke:1})}
+  if(want('porch',3,.3)){const pm=s.mat==='stone'&&K.masonry?'stone':'wood';for(const dz of[-.36,.36])add(pm==='stone'?'column':'post',pm,x0+W+.58,fy,z0+D/2+dz,pm==='stone'?.12:.08,SH,pm==='stone'?.12:.08);add('roof',roof?roof.mat:'thatch',x0+W+.3,fy+SH,z0+D/2,.68,.2,.96,{shape:'shed',th:.1})}
+  const sto=Math.round(Math.max(...walls.map(q=>q.y+q.sy),0)/SH);
+  if(sto>=2&&want('balcony',5,.3)){add('post','wood',x0+W*.3,fy,z0-.48,.07,SH,.07);add('post','wood',x0+W*.7,fy,z0-.48,.07,SH,.07);add('platform','wood',x0+W/2,fy+SH,z0-.24,W*.55,.06,.56);add('rail','wood',x0+W/2,fy+SH+.06,z0-.5,W*.55,.32,.04)}
+  if(sto>=2||spec.stilts){const st=buildTech(s).stairs||spec.stairs;if(st){const n=6;for(let i=0;i<n;i++)add('block','wood',x0-.2-(n-1-i)*.14,i*(SH/n),z0+D*.7,.16,SH/n,.32,{stairs:1})}else add('ladder','wood',x0-.18,0,z0+D*.7,.08,spec.stilts?.7:SH+.1,.3)}
+  if(want('fence',4,.25)){const m2=mind&&/stone/.test(spec.desc||'')?'stone':'wood',o=.5,X0=x0-o,X1=x0+W+o,Z0=z0-o,Z1=z0+D+o;add('fence',m2,(X0+X1)/2,0,Z0,X1-X0,.42,.05);add('fence',m2,(X0+X1)/2,0,Z1,X1-X0,.42,.05);add('fence',m2,X0,0,(Z0+Z1)/2,.05,.42,Z1-Z0);
+    const g=.45;add('fence',m2,X1,0,Z0+(Z1-Z0-g)/4,.05,.42,(Z1-Z0-g)/2);add('fence',m2,X1,0,Z1-(Z1-Z0-g)/4,.05,.42,(Z1-Z0-g)/2)}
+  if(want('banner',4,.2))add('banner','cloth',x0-.25,0,z0-.25,.04,1.7,.04,{col:tribe});
+  if(spec.deco||(!mind&&exp>=6&&r()<.25))for(const q of walls)if(!q.skin)add('trim','wood',q.x,q.y+q.sy-.05,q.z,q.sx+.02,.05,q.sz+.02,{col:tribe});
+  if(spec.crenel){const top=P.filter(q=>q.k==='floor').sort((a,b)=>b.y-a.y)[0];if(top)for(let x=x0;x<=x0+W;x+=.32)for(const z of[z0,z0+D])add('block',s.mat==='wood'?'wood':s.mat,x,top.y+top.sy,z,.16,.18,.14)}}
+// whole new kinds of thing to build
+function bpCustom(p,s,spec,add,r,mat,T){const K=G.disc||{},w=s.w,d=s.d;
+  if(p==='wall'){const stone=mat==='stone'||mat==='brick',H=stone?1.15:1.35,th=stone?.34:.16,gate=w>=3,gw=.7;const seg=(a,b)=>add('wall',mat,(a+b)/2,0,d/2,b-a,H,th,stone?{}:{pal:1});
+    if(gate){seg(0,w/2-gw/2);seg(w/2+gw/2,w);for(const x of[w/2-gw/2-.08,w/2+gw/2+.08])add(stone?'column':'post',stone?mat:'wood',x,0,d/2,stone?.3:.14,H+.25,stone?.42:.14);add('beam','wood',w/2,H+.05,d/2,gw+.4,.14,.2);add('door','wood',w/2,0,d/2+th/2,gw,H*.85,.06,{gate:1})}else seg(0,w);
+    if(stone){for(const x of[.2,w-.2])add('block',mat,x,0,d/2,.55,H+.35,.55);for(let x=.1;x<w;x+=.3)add('block',mat,x,H,d/2,.15,.17,th*.9)}else add('platform','wood',w/2,H*.62,d/2-.22,w*.9,.05,.26);return true}
+  if(p==='well'){const m=mat==='brick'?'brick':'stone';add('ring',m,.5,0,.5,.72,.5,.72);for(const x of[.16,.84])add('post','wood',x,.0,.5,.07,1.15,.07);add('beam','wood',.5,1.15,.5,.82,.07,.07);add('roof',K.tools?'wood':'thatch',.5,1.22,.5,.92,.24,.6,{shape:'pitch',th:.08});add('bucket','wood',.5,.62,.5,.12,.14,.12);return true}
+  if(p==='market'){for(const[a,b]of[[.08,.08],[w-.08,.08],[.08,d-.08],[w-.08,d-.08]])add('post','wood',a,0,b,.07,1.1,.07);add('block','wood',w/2,0,.25,w-.25,.45,.3,{counter:1});add('roof','cloth',w/2,1.1,d/2,w+.1,.18,d+.1,{shape:'shed',th:.03,stripe:1});add('goods','clay',w/2,.45,.25,w-.4,.15,.2);return true}
+  if(p==='shrine'){const big=K.masonry&&(/temple|great|big|columns?|pillar/.test((spec&&spec.desc)||'')||(s.w>=2&&r()<.6));const m=K.masonry?mat:'wood';
+    if(big){for(let i=0;i<3;i++)add('block',m==='wood'?'stone':m,w/2,i*.13,d/2,w-.05-i*.18,.13,d-.05-i*.18);const y=.39,cx=[.25,w-.25],cz=[.25,d/2,d-.25];for(const x of cx)for(const z of cz)add('column',m==='wood'?'stone':m,x,y,z,.16,1.05,.16);
+      for(const z of[.25,d-.25])add('beam','wood',w/2,y+1.05,z,w-.3,.1,.16);for(const x of cx)add('beam','wood',x,y+1.05,d/2,.16,.1,d-.3);add('roof',K.pottery&&K.masonry?'clay':'thatch',w/2,y+1.15,d/2,w,.45,d+.1,{shape:'pitch',th:.1});add('block','stone',w/2,y,d/2,.3,.35,.25,{altar:1})}
+    else{add('block','stone',w/2,0,d/2,.35,.32,.28,{altar:1});for(let i=0;i<5;i++){const a=i/5*6.283;add('column','stone',w/2+Math.cos(a)*.42,0,d/2+Math.sin(a)*.42,.12,.5+r()*.35,.1)}}return true}
+  return false}
+/* ---------- how each new piece looks, unit by unit ---------- */
+{const _uo=unitsOf;unitsOf=function(q,s){const k=q.k;if(!['window','door','gable','fence','banner','ladder','trim','ring','bucket','goods','rail','found'].includes(k)&&!(k==='roof'&&q.shape==='shed')&&!(k==='wall'&&q.pal))return _uo(q,s);
+  const c0=UCACHE.get(q),key='x'+q.sx+q.sy+q.sz+(q.col||'');if(c0&&c0.key===key)return c0.u;const R=mulberry32(((s.id||1)*7919+(q.i||0)*131)|0),U=[],T=M4.T,S=M4.S,mul=(...a)=>a.reduce((A,B)=>M4.mul(A,B)),base=pieceCol(q,s),tech=buildTech(s);
+  const add=(p,M,c,f,y)=>U.push({p,M,c:c||base,f:f==null?MF.wood:f,y:y==null?0:y}),jit=(c,a)=>{const v=(R()-.5)*a;return[c[0]*(1+v),c[1]*(1+v),c[2]*(1+v*.8)]},hex=h=>{const v=parseInt((h||'#c0392b').slice(1),16);return[(v>>16&255)/255,(v>>8&255)/255,(v&255)/255]};
+  const X=q.sx>=q.sz,L=X?q.sx:q.sz,Wd=X?q.sz:q.sx,H=q.sy,y0=-H/2,pl=(u,v,w)=>X?T(u,v,w):T(w,v,u),rot=X?M4.I():M4.RY(Math.PI/2);
+  if(k==='window'){const fr=tech.frame;add('box',mul(pl(0,y0-.03,Wd*.1),rot,S(L+.08,.04,Wd*.7)),[.5,.38,.24],MF.wood,y0);
+    if(fr){for(const u of[-L/2-.02,L/2+.02])add('box',mul(pl(u,y0,0),rot,S(.045,H,Wd*.8)),[.46,.34,.2],MF.wood,y0);add('box',mul(pl(0,y0+H,0),rot,S(L+.09,.045,Wd*.8)),[.46,.34,.2],MF.wood,y0+H);add('box',mul(pl(0,y0,0),rot,S(.025,H,Wd*.4)),[.46,.34,.2],MF.wood,y0+H)}
+    add('box',mul(pl(0,y0,0),rot,S(L,H,.01)),q.glass?[.62,.8,.86]:[.06,.05,.045],q.glass?200:0,y0);if(q.shut)for(const sd of[-1,1])add('box',mul(pl(sd*(L/2+.12),y0,Wd*.6),rot,M4.RY(sd*.4),S(L*.5,H,.025)),jit([.42,.3,.2],.15),210,y0+H)}
+  else if(k==='door'){const n=q.gate?6:4;for(let i=0;i<n;i++)add('box',mul(pl(-L/2+(i+.5)*L/n,y0,0),rot,S(L/n-.008,H,Wd)),jit([.48,.34,.2],.14),210,y0);for(const v of[.18,.78])add('box',mul(pl(0,y0+H*v,Wd*.6),rot,S(L*.92,.035,.012)),[.25,.22,.2],200,y0+H);add('sph',mul(pl(L*.3,y0+H*.5,Wd*.9),S(.018,.018,.018)),[.3,.26,.22],200,y0+H)}
+  else if(k==='gable'){const rows=Math.max(3,Math.round(H/.1)),m=q.mat;for(let j=0;j<rows;j++){const t=(j+.5)/rows,wd=q.sz*(1-t),v=y0+j*H/rows;if(wd<.06)break;
+      if(m==='brick'||m==='stone'){const cw=m==='brick'?.22:.34,n=Math.max(1,Math.round(wd/cw));for(let i=0;i<n;i++)add('box',mul(T(0,v,-wd/2+(i+.5)*wd/n),S(q.sx,H/rows-.01,wd/n-.012)),jit(base,.18),m==='brick'?180:170,v)}
+      else add('box',mul(T(0,v,0),S(q.sx,H/rows-.01,wd)),jit([.6,.45,.28],.12),210,v)}}
+  else if(k==='fence'){if(q.mat==='stone'){const rows=3;for(let j=0;j<rows;j++){let u=-L/2;while(u<L/2-.03){const sz=.12+R()*.1;add('rock2',mul(pl(Math.min(u+sz/2,L/2-.04),y0+(j+.5)*H/rows,0),M4.RY(R()*6),S(sz*.55,H/rows*.6,.12)),jit([.62,.6,.56],.25),MF.stone,y0+j*H/rows);u+=sz*.85}}}
+    else{const n=Math.max(2,Math.round(L/.45));for(let i=0;i<=n;i++)add('cyl',mul(pl(-L/2+i*L/n,y0,0),S(.025,H+(i%2?.03:0),.025)),jit([.5,.38,.24],.15),MF.wood,y0);for(const v of[.18,.36])add('cyl',mul(pl(-L/2,y0+v,0),rot,M4.RZ(-Math.PI/2),S(.016,L,.016)),jit([.55,.42,.27],.12),MF.wood,y0+v)}}
+  else if(k==='banner'){add('cyl',mul(T(0,y0,0),S(.025,H,.025)),[.45,.33,.2],MF.wood,y0);add('banner',M4.I(),hex(q.col),MF.cloth,y0+H)}
+  else if(k==='ladder'){const lean=.18;for(const dz of[-.12,.12])add('cyl',mul(T(0,y0,dz),M4.RZ(lean),S(.02,H*1.03,.02)),[.5,.38,.24],MF.wood,y0);for(let v=.15;v<H;v+=.22)add('cyl',mul(T(-Math.sin(lean)*v,y0+v,-.12),M4.RX(Math.PI/2),S(.013,.24,.013)),[.55,.42,.27],MF.wood,y0+v)}
+  else if(k==='trim')add('box',mul(T(0,y0,0),S(q.sx,H,q.sz)),hex(q.col),0,y0);
+  else if(k==='rail'){const n=Math.max(2,Math.round(L/.2));for(let i=0;i<=n;i++)add('cyl',mul(pl(-L/2+i*L/n,y0,0),S(.012,H,.012)),[.5,.38,.24],MF.wood,y0);add('box',mul(pl(0,y0+H,0),rot,S(L,.035,.05)),[.48,.35,.21],MF.wood,y0+H)}
+  else if(k==='ring'){const rows=Math.max(2,Math.round(H/.11)),Rr=q.sx/2-.06,m=q.mat;for(let j=0;j<rows;j++){const n=12;for(let i=0;i<n;i++){const a=(i+(j%2)*.5)/n*6.283;const M=mul(T(Math.cos(a)*Rr,y0+j*H/rows,Math.sin(a)*Rr),M4.RY(-a));
+      if(m==='brick')add('box',mul(M,S(.08,H/rows-.012,Rr*6.283/n-.015)),jit(base,.18),180,y0+j*H/rows);else add('rock2',mul(M,T(0,H/rows/2,0),S(.07,H/rows*.6,Rr*6.283/n*.55)),jit([.62,.6,.56],.25),MF.stone,y0+j*H/rows)}}add('cyl',mul(T(0,y0+.02,0),S(Rr-.04,.01,Rr-.04)),[.08,.14,.16],0,y0)}
+  else if(k==='bucket'){add('cyl',mul(T(0,y0,0),S(.06,.12,.06)),[.48,.35,.2],MF.wood,y0);add('cyl',mul(T(0,y0+.12,0),S(.006,.45,.006)),[.75,.68,.5],MF.wood,y0+.12)}
+  else if(k==='goods'){for(let i=0;i<5;i++){const u=-L/2+(i+.5)*L/5,t=i%3;if(t===0)add('sph',mul(pl(u,y0+.07,0),S(.06,.07,.06)),jit([.66,.42,.26],.2),190,y0);else if(t===1)add('cyl',mul(pl(u,y0,0),S(.07,.08,.07)),jit([.7,.6,.36],.2),MF.thatch,y0);else add('sph',mul(pl(u,y0+.04,0),S(.05,.04,.05)),jit([.8,.3,.2],.3),0,y0)}}
+  else if(k==='found'){const rows=2,rough=tech.stone==='rubble';for(let j=0;j<rows;j++){const v=y0+j*H/rows;for(const[zz,len,alongX]of[[-q.sz/2+.08,q.sx,1],[q.sz/2-.08,q.sx,1],[-q.sx/2+.08,q.sz,0],[q.sx/2-.08,q.sz,0]]){const n=Math.max(2,Math.round(len/(rough?.2:.34)));for(let i=0;i<n;i++){const u=-len/2+(i+.5)*len/n,M=alongX?T(u,v,zz):T(zz,v,u);
+      if(rough)add('rock2',mul(M,T(0,H/rows/2,0),M4.RY(R()*6),S(len/n*.55,H/rows*.6,.09)),jit([.6,.58,.54],.25),MF.stone,v);else add('box',mul(M,S(alongX?len/n-.012:.16,H/rows-.01,alongX?.16:len/n-.012)),jit([.68,.66,.62],.12),170,v)}}}}
+  else if(k==='roof'){// a single slope: rafters, then the covering from the eave up
+    const a=Math.atan2(q.sy,q.sx),Ls=Math.hypot(q.sx,q.sy),SL=mul(T(0,0,0),M4.RZ(-a)),cloth=q.mat==='cloth';
+    if(cloth){const n=6;for(let i=0;i<n;i++)add('box',mul(SL,T(-Ls/2+(i+.5)*Ls/n,0,0),S(Ls/n+.005,.02,q.sz)),i%2&&q.stripe?[.92,.88,.8]:hex(q.col||'#c0392b'),MF.cloth,i*.01)}
+    else{const n=Math.max(2,Math.round(q.sz/.4));for(let i=0;i<=n;i++)add('box',mul(SL,T(0,-.05,-q.sz/2+i*q.sz/n),S(Ls,.05,.05)),[.46,.33,.19],MF.wood,y0);const rows=Math.max(3,Math.round(Ls/.13));for(let j=0;j<rows;j++){const u=-Ls/2+(j+.5)*Ls/rows;add('cyl',mul(SL,T(u,.02,-q.sz/2-.03),M4.RX(Math.PI/2),S(.065,q.sz+.06,.05)),jit(base,.12),q.mat==='thatch'||q.mat==='reed'?MF.thatch:210,y0+j*.01)}}}
+  else if(k==='wall'){// palisade: sharpened logs side by side
+    const n=Math.max(3,Math.round(L/.15));for(let i=0;i<n;i++){const u=-L/2+(i+.5)*L/n,hh=H*(.92+R()*.12);add('cyl',mul(pl(u,y0,0),S(.075,hh,.075)),jit([.5,.37,.23],.18),MF.bark,y0);add('cone',mul(pl(u,y0+hh,0),S(.075,.16,.075)),jit([.62,.48,.3],.12),MF.wood,y0+hh)}
+    for(const v of[.3,.8])add('cyl',mul(pl(-L/2,y0+H*v,-Wd*.4),rot,M4.RZ(-Math.PI/2),S(.03,L,.03)),[.48,.36,.22],MF.wood,y0+H*v)}
+  U.sort((a,b)=>a.y-b.y);UCACHE.set(q,{key,u:U});return U}}
 
 /* ---------- TRACKS: footprints of people and animals, shaped by species, sized and sunk by weight ----------
    Each footfall is placed by stride as a creature moves. How deep it sinks comes from pressure (weight
@@ -6668,6 +6784,8 @@ function rebellionDay(){const L=living().filter(h=>!h.away&&h.origTribe&&h.origT
       G.trel[relKey(nt.id,rul.id)]={v:-75,st:'feud',since:G.tick};nt.griev=.6;log(`🔥 ${ad[0].name} has led the ${nt.name} to rise up and break free of the ${rul.name}!`,'red',true);
       if(typeof moment==='function')moment({kind:'first',icon:'🔥',title:'Rebellion',sub:`The ${nt.name} break free of the ${rul.name}`,h:ad[0]});return}
     else if(discontent<-25)for(const h of grp)if(R()<.1)delete h.origTribe}}
+// how freely someone shares what they know: within a people freely (less so if they are guarded by nature); with outsiders only as far as their people are open
+function shareFactor(x,y){let f=.55+((x.tr&&x.tr.kindness)||.5)*.5;if(x.tribe&&y.tribe&&x.tribe!==y.tribe){const t=tribeOf(x),v=tribeRel(x.tribe,y.tribe);if(v<=-60)return 0;f*=t&&t.eth?clamp((1-t.eth.trad*.8)*(t.eth.trade+.25),.05,1):.5;if(v<0)f*=.5}return clamp(f,0,1.2)}
 
 /* =====================================================================================
    NATURE AND NURTURE: everyone is born with a temperament from their parents (nature), and
