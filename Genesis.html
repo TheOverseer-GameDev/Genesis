@@ -299,6 +299,8 @@ canvas#view{touch-action:none}
 .langTog{margin-left:auto;display:flex;gap:4px}.langTog button{font-size:11px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:#14463f;color:#bfe9da;cursor:pointer}.langTog button.on{background:linear-gradient(180deg,#34d399,#119b72);color:#032}
 .talkList{max-height:44vh;overflow:auto}.tl{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.tl .tt{float:right;font-size:11px;color:var(--dim)}.tl .to{color:var(--dim);font-weight:400}.tl .tx{margin-top:2px;color:#e6f6f1}.tl .tx.nat{font-style:italic;letter-spacing:.02em;color:#ffe9b8;word-break:break-word}.tl.song .tx{color:#c4b5fd}
 .invRow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.invRow img{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);flex:none}
+#gfxBtn{position:absolute;right:10px;bottom:270px;width:40px;height:34px;border-radius:10px;font-size:17px;z-index:7;cursor:pointer;padding:0;color:#bfe9da}body.photo #gfxBtn{visibility:hidden}
+#gfxPanel{position:absolute;right:58px;bottom:64px;z-index:80;max-height:62vh;overflow:auto;padding:10px 12px;border-radius:14px;min-width:210px;font-size:13px;color:#dff5ee}#gfxPanel label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;cursor:pointer}#gfxPanel b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.5px;color:#8fe0c6}
 #tourBtn{position:absolute;right:10px;bottom:230px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}#tourBtn.on{background:rgba(110,231,183,.35)}body.photo #tourBtn{opacity:.35}
 #photoBtn{position:absolute;right:10px;bottom:190px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}
 body.photo #topLeft,body.photo #islandBar,body.photo #minimapWrap,body.photo #toasts,body.photo #inspector,body.photo #writeBar,body.photo #quick,body.photo #palette,body.photo #panel,body.photo #tabs,body.photo .stat,body.photo #resBtn,body.photo #r3Btn,body.photo #soundBtn,body.photo #placeHint{visibility:hidden!important}
@@ -307,7 +309,7 @@ body.photo #viewWrap{position:fixed!important;left:0!important;top:0!important;r
 body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
 #resBtn{position:absolute;right:10px;bottom:154px;width:40px;height:30px;border-radius:10px;font-size:9px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da;letter-spacing:.3px}
 #r3Btn{position:absolute;right:10px;bottom:108px;width:40px;height:40px;border-radius:12px;font-size:13px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da}
-@media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:182px;width:38px}#tourBtn{bottom:220px;width:38px}}
+@media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:182px;width:38px}#tourBtn{bottom:220px;width:38px}#gfxBtn{bottom:258px;width:38px}#gfxPanel{right:54px;bottom:120px}}
 </style>
 </head>
 <body>
@@ -336,6 +338,8 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
     <button id="soundBtn" class="glass" title="Sound off (tap for ambient sound)">🔈</button>
     <button id="r3Btn" class="glass" title="Switch to the 3D view">3D</button>
     <button id="resBtn" class="glass" title="Render resolution: Auto adapts to your device">AUTO</button>
+    <button id="gfxBtn" class="glass" title="Graphics settings">⚙</button>
+    <div id="gfxPanel" class="glass" style="display:none"></div>
     <button id="tourBtn" class="glass" title="Cinematic tour: the camera wanders between your people and the sights (tap again or drag to stop)">🎬</button>
     <button id="photoBtn" class="glass" title="Photo mode: hide everything but the world (tap again to return)">📷</button>
     <div id="minimapWrap" class="glass"><canvas id="minimap" width="74" height="74"></canvas><div id="miniLbl">FROM ABOVE</div></div>
@@ -467,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v53 biomes</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v54 graphics settings</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -475,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v54</b> · GRAPHICS SETTINGS (⚙ button): switch shadows, soft shading, glow, grass, wildlife and effects, and far islands on or off to suit your phone — your choices are remembered</li>
       <li><b>v53</b> · BIOMES: every island now has its own character — volcanic isles of black sand and dark basalt with a smoking, glowing crater; coral islands of pale sand ringed by turquoise shallows; rocky isles of grey stone; lush, vivid meadows; warmer and cooler islands tint their greens</li>
       <li><b>v52</b> · CINEMATIC TOUR (🎬 button): the camera drifts on its own between your people, their homes, the fire, the coast and sweeping views of the whole island — pair it with 📷 for a full-screen film of your world; tap or drag to take the camera back</li>
       <li><b>v51</b> · NIGHT & SEASONS: bats flit at dusk and dawn, an owl keeps watch from a branch with glowing eyes, glow-worms shine in summer grass, dew glistens in the moonlight; spring petals drift from blossoming trees, summer pollen floats in the sunlight, frost sparkles on winter mornings and icicles hang from the eaves</li>
@@ -2472,6 +2477,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('.ctoggle');if(t)
 if(innerWidth<=760)$('#cfgCard').classList.add('collapsed');
 $('#soundBtn').onclick=e=>{e.stopPropagation();toggleSound()};
 $('#r3Btn').onclick=e=>{e.stopPropagation();setR3(!R3.on)};
+{const P=$('#gfxPanel'),ITEMS=[['shadows','Shadows'],['ao','Soft shading'],['bloom','Glow'],['grass','Grass & small plants'],['life','Birds, fish & night life'],['fx','Falling leaves & effects'],['far','Far islands']];
+  const draw=()=>{let G2={};try{G2=Object.assign({shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1},JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(_){}P.innerHTML='<b>GRAPHICS</b>'+ITEMS.map(([k,l])=>`<label><span>${l}</span><input type="checkbox" data-k="${k}" ${G2[k]?'checked':''}></label>`).join('')+'<div class="hint" style="margin-top:6px;opacity:.7;font-size:11px">Turn things off if your phone runs slowly.</div>';
+    P.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{G2[inp.dataset.k]=inp.checked?1:0;try{localStorage.setItem('genesis-gfx',JSON.stringify(G2))}catch(_){}try{R3.gfx=null;for(const g of islands)g._st3=null}catch(_){}})};
+  $('#gfxBtn').onclick=e=>{e.stopPropagation();if(P.style.display==='none'){draw();P.style.display='block'}else P.style.display='none'};P.onclick=e=>e.stopPropagation()}
 $('#tourBtn').onclick=e=>{e.stopPropagation();let on=false;try{if(!R3.on){toast('The tour needs the 3D view.');return}R3.tour=R3.tour?null:{};on=!!R3.tour}catch(_){}e.currentTarget.classList.toggle('on',on);if(on)toast('Cinematic tour — tap 🎬 or drag to stop. Try 📷 for full screen.')};
 $('#photoBtn').onclick=e=>{e.stopPropagation();const on=document.body.classList.toggle('photo');try{R3.photo=on}catch(_){}if(on)toast('Photo mode — drag to look around, tap 📷 to return');setTimeout(()=>{try{window.dispatchEvent(new Event('resize'))}catch(_){}},50)};
 {const RES=['auto','sharp','ultra','battery'],LBL={auto:'AUTO',sharp:'HD',ultra:'ULTRA',battery:'SAVE'},TIP={auto:'Resolution adapts to your device (renders above screen resolution when it can)',sharp:'1.5× supersampled',ultra:'2× supersampled — sharpest, heaviest',battery:'Lower resolution to save battery'};const b=$('#resBtn');let cur='auto';try{cur=localStorage.getItem('genesis-res')||'auto'}catch(_){}const show=()=>{b.textContent=LBL[cur];b.title=TIP[cur];let on=false;try{on=R3.on}catch(_){}b.style.display=on?'block':'none'};setTimeout(show,0);setInterval(show,1500);
@@ -5054,7 +5063,7 @@ function ppSize(w,h){const gl=R3.gl,P=R3.pp;if(P.w===w&&P.h===h)return;P.w=w;P.h
 function ppDraw(prog){const gl=R3.gl;gl.useProgram(prog.p);gl.bindVertexArray(R3.skyVAO);gl.drawArrays(gl.TRIANGLES,0,3)}
 function ppFinish(VP,Pm,L,eye,W,H){const gl=R3.gl,P=R3.pp,QL=R3.ql||0;gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
   // ambient occlusion at half size
-  const aoOn=QL<1&&!LOWQ;if(aoOn){gl.bindFramebuffer(gl.FRAMEBUFFER,P.aoF);gl.viewport(0,0,P.aoW,P.aoH);const u=P.ao.u;gl.useProgram(P.ao.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,P.depth);gl.uniform1i(u.uDepth,0);gl.uniformMatrix4fv(u.uIP,false,M4.inv(Pm));gl.uniform1f(u.uPS,Pm[5]*.5);gl.uniform1f(u.uT,R3.t);ppDraw(P.ao)}
+  const aoOn=QL<1&&!LOWQ&&gfx('ao');if(aoOn){gl.bindFramebuffer(gl.FRAMEBUFFER,P.aoF);gl.viewport(0,0,P.aoW,P.aoH);const u=P.ao.u;gl.useProgram(P.ao.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,P.depth);gl.uniform1i(u.uDepth,0);gl.uniformMatrix4fv(u.uIP,false,M4.inv(Pm));gl.uniform1f(u.uPS,Pm[5]*.5);gl.uniform1f(u.uT,R3.t);ppDraw(P.ao)}
   // bloom: bright parts, blurred down and back up
   const d=P.down.u;gl.useProgram(P.down.p);let src=P.scene,sw=P.w,sh=P.h;for(let i=0;i<P.lv.length;i++){const l=P.lv[i];gl.bindFramebuffer(gl.FRAMEBUFFER,l.f);gl.viewport(0,0,l.w,l.h);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src);gl.uniform1i(d.uTex,0);gl.uniform2f(d.uPx,1/sw,1/sh);gl.uniform1f(d.uThr,i===0?1.1:0);ppDraw(P.down);src=l.t;sw=l.w;sh=l.h}
   const up=P.up.u;gl.useProgram(P.up.p);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);for(let i=P.lv.length-1;i>0;i--){const a=P.lv[i],b=P.lv[i-1];gl.bindFramebuffer(gl.FRAMEBUFFER,b.f);gl.viewport(0,0,b.w,b.h);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.t);gl.uniform1i(up.uTex,0);gl.uniform2f(up.uPx,1/a.w,1/a.h);ppDraw(P.up)}gl.disable(gl.BLEND);
@@ -5062,8 +5071,11 @@ function ppFinish(VP,Pm,L,eye,W,H){const gl=R3.gl,P=R3.pp,QL=R3.ql||0;gl.disable
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,P.w,P.h);const c=P.comp.u;gl.useProgram(P.comp.p);
   const T=[[P.scene,'uScene'],[P.aoT,'uAO'],[P.lv[0].t,'uBloom'],[P.depth,'uDepth']];T.forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(c[n],i)});
   const sp=M4.xf(VP,eye[0]+L.sun[0]*400,eye[1]+L.sun[1]*400,eye[2]+L.sun[2]*400);let sun=[.5,.5,0];if(sp[3]>0&&L.night<.6){const x=(sp[0]/sp[3])*.5+.5,y=(sp[1]/sp[3])*.5+.5;const inn=x>-.3&&x<1.3&&y>-.3&&y<1.3;sun=[x,y,inn&&QL<2?(1-L.night)*(1-L.cl*.7)*.7:0]}
-  gl.uniform2f(c.uPx,1/P.w,1/P.h);gl.uniform3fv(c.uSunUV,sun);gl.uniform3fv(c.uSunC,L.sunC);gl.uniform1f(c.uExp,1.05+L.night*.55);gl.uniform1f(c.uAOon,aoOn?1:0);gl.uniform1f(c.uBl,QL<2?.09:0);gl.uniform1f(c.uNight,L.night);gl.uniform1f(c.uT,R3.t%100);ppDraw(P.comp);gl.activeTexture(gl.TEXTURE0)}
+  gl.uniform2f(c.uPx,1/P.w,1/P.h);gl.uniform3fv(c.uSunUV,sun);gl.uniform3fv(c.uSunC,L.sunC);gl.uniform1f(c.uExp,1.05+L.night*.55);gl.uniform1f(c.uAOon,aoOn?1:0);gl.uniform1f(c.uBl,QL<2&&gfx('bloom')?.09:0);gl.uniform1f(c.uNight,L.night);gl.uniform1f(c.uT,R3.t%100);ppDraw(P.comp);gl.activeTexture(gl.TEXTURE0)}
 
+/* graphics settings chosen by the player */
+const GFX_DEF={shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1};
+function gfx(k){if(!R3.gfx){try{R3.gfx=Object.assign({},GFX_DEF,JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(e){R3.gfx=Object.assign({},GFX_DEF)}}return R3.gfx[k]}
 /* ---------- scene: everything on the islands, as parts ---------- */
 function personCloth(h){return!G.disc.weaving?mix(hex('#8a6a4a'),hex('#6e5238'),(h.id%3)/3):!(G.disc.dyes||G.disc.c_clothdye)?mix(hex('#cdbb94'),hex('#b8a47c'),(h.id%3)/3):CLOTH[h.look.cloth]}
 const C3=c=>colA(c);
@@ -5075,7 +5087,7 @@ function mkVAO(p,buf){const gl=R3.gl,vao=gl.createVertexArray();gl.bindVertexArr
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.ib);gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let k=0;k<5;k++){gl.enableVertexAttribArray(3+k);gl.vertexAttribPointer(3+k,4,gl.FLOAT,false,80,k*16);gl.vertexAttribDivisor(3+k,1)}gl.bindVertexArray(null);return vao}
 function r3Static(g,o,full){const c=R3.cam,day=(g.tick/24)|0,sn=Math.round(withIsland(g,()=>snowAmt())*5),es=withIsland(g,()=>effSeason());let sig=g.trees.length*7+g.rocks.length*3+(g.plots||[]).length*11+g.graves.length*13+(g.bushes||[]).length;
   for(const t of g.trees)sig+=(t.stump?1:0)+(t.charred?2:0)+(t.burning?4:0)+(t.age<3?((t.age*2)|0)*8:24)+(t.x*31+t.y)%97*(t.stump?1:0);for(const b of g.bushes||[])sig+=(b.fruit|0)*3;
-  const lod=(R3.ql||0)+':'+(full?Math.round(c.tx/5)+','+Math.round(c.tz/5)+','+Math.round(Math.log(c.dist)*4)+','+(c.dist<42?1:0):'far'),key=[sig,day,sn,es,lod,LOWQ?1:0].join('|');
+  const lod=(R3.ql||0)+':'+(gfx('grass')?1:0)+':'+(full?Math.round(c.tx/5)+','+Math.round(c.tz/5)+','+Math.round(Math.log(c.dist)*4)+','+(c.dist<42?1:0):'far'),key=[sig,day,sn,es,lod,LOWQ?1:0].join('|');
   let S=g._st3;if(S&&S.key===key)return S;const sg=sig+'|'+day+'|'+sn+'|'+es;if(S&&S.lod!==lod&&S.sg===sg&&R3.t-S.t<.35)return S;if(S&&S.lod===lod&&S.sg!==sg&&S.sg.split('|').slice(1).join('|')===sg.split('|').slice(1).join('|')&&R3.t-S.t<6)return S;const t0=performance.now();// don't rebuild twice in a moment while the camera glides
   if(full)R3.falls=[];R3.rec={};withIsland(g,()=>{r3Trees(g,o,full);if(full){r3Ground(g,o)}});const rec=R3.rec;R3.rec=null;const gl=R3.gl;S=S||{k:{}};
   for(const k in S.k)S.k[k].n=0;for(const kd in rec){const r=rec[kd],p=R3.prim[kd];let e=S.k[kd];if(!e){const buf=gl.createBuffer();e=S.k[kd]={buf,vao:mkVAO(p,buf),n:0}}gl.bindBuffer(gl.ARRAY_BUFFER,e.buf);gl.bufferData(gl.ARRAY_BUFFER,r.data.subarray(0,r.n*20),gl.STATIC_DRAW);e.n=r.n}
@@ -5114,7 +5126,7 @@ function branchTree(X,Y,Z,s,k,vv,leafC,lf,bark,th,tw,bloom,R){const tips=[],mids
   // ivy on some old trunks
   if(!birch&&vh(k,3,17)<.18)for(let j=0;j<7;j++){const a=j*1.9,y=Y+.08+j*th*s*.08;P3('leaf2',TRS(X+Math.sin(a)*tw*s*1.05,y,Z+Math.cos(a)*tw*s*1.05,a,.05*s,.04*s,.03*s),.2,.38,.16,MF.leaf+.2)}}
 /* ---------- the ground layer: rocks, bushes, grass, ferns, flowers, reeds, logs, fields, graves ---------- */
-function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp(cam.dist*.95,10,26)*((R3.ql||0)>=2?.6:1),cx=cam.tx-o.X,cz=cam.tz-o.Y,grassOn=cam.dist<42&&!LOWQ;
+function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp(cam.dist*.95,10,26)*((R3.ql||0)>=2?.6:1),cx=cam.tx-o.X,cz=cam.tz-o.Y,grassOn=cam.dist<42&&!LOWQ&&gfx('grass');
   for(const k of g.rocks){const x=k.x+.5+k.ox,y=k.y+.5+k.oy,X=o.X+x,Z=o.Y+y,Y=hAt3(g,x,y),s=k.s||1,ry=vh(k.x,k.y,3)*6.28,v=vh(k.x,k.y,4),gc=.47+v*.12;
     P3(v<.5?'rock':'rock2',TRS(X,Y-.02,Z,ry,.36*s,.27*s,.31*s),gc,gc*.99,gc*.96,MF.stone);P3('rock2',TRS(X+.2*s*Math.cos(ry),Y-.02,Z+.2*s*Math.sin(ry),ry+1,.15*s,.12*s,.13*s),gc*.92,gc*.92,gc*.9,MF.stone)}
   for(const b of g.bushes){const x=b.x+.5+(b.ox||0),y=b.y+.5+(b.oy||0),X=o.X+x,Z=o.Y+y,Y=hAt3(g,x,y),k=b.x*53+b.y*7,c=jit(es===2?[.62,.43,.17]:es===3?[.38,.35,.25]:[.22,.5,.23],k,.2);
@@ -5218,7 +5230,7 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
   R3.pick=[];for(const h of g.humans){if(!h.alive||h.away)continue;if(indoors(h))continue;if(!inView(o.X+h.x,hAt3(g,h.x,h.y)+.5,o.Y+h.y,.9)&&selected!==h.id)continue;r3Person(g,h,o,dt)}
   if(g.kind==='volcanic'){if(!g._peak){let b=-1e9,bi=0;for(let i=0;i<N*N;i++){const h=tileBedH(i);if(h>b){b=h;bi=i}}g._peak=[bi%N+.5,((bi/N)|0)+.5]}const px=o.X+g._peak[0],pz=o.Y+g._peak[1],py=hAt3(g,g._peak[0],g._peak[1]);
     if(R2()<dt*5)R3.smoke.push({x:px+(R2()-.5)*.6,y:py+.2,z:pz+(R2()-.5)*.6,vy:.7+R2()*.4,life:12,max:12,s:1.6+R2()*1.2});P3("disc",TRS(px,py+.03,pz,0,.45,1,.4),1,.35,.08,2.2+.4*Math.sin(realTime*1.3));R3.lights.push([px,py+.6,pz,3,[1,.4,.12]])}
-  r3Tracks(g,o);r3Critters(g,o,dt);r3Wild(g,o,dt);r3Night(g,o,dt);r3Season(g,o,dt);if(typeof leafFall==='function'){leafFall(g,o,dt);r3FX()}r3Bolts(o);
+  r3Tracks(g,o);r3Critters(g,o,dt);if(gfx('life')){r3Wild(g,o,dt);r3Night(g,o,dt)}if(gfx('fx'))r3Season(g,o,dt);if(typeof leafFall==='function'){if(gfx('fx'))leafFall(g,o,dt);r3FX()}r3Bolts(o);
   R3.embers=(R3.embers||[]).filter(e=>(e.life-=dt)>0).slice(-90);for(const e of R3.embers){e.x+=(e.vx+Math.sin(realTime*3+e.ph)*.15)*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;e.vy*=.995;P3('sph',TRS(e.x,e.y,e.z,0,.012,.012,.012),1,.55,.15,2+Math.min(.9,e.life))}}
 /* ---------- dawn mist lying on the water and in the hollows ---------- */
 function r3Mist(g,o){if(LOWQ||!G.rules.weather||!G.wx)return;const hr=hourOf()+frac,es=effSeason();let k=hr>=4.5&&hr<9.5?Math.sin((hr-4.5)/5*Math.PI):0;k*=es===2?1:es===3?.5:.55;if(G.wx.type==='fog')k=1;if(k<.05||isRaining())return;
@@ -5341,7 +5353,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   const ce=Math.cos(cam.pitch),eye=[cam.tx+Math.sin(cam.yaw)*ce*cam.dist,cam.ty+Math.sin(cam.pitch)*cam.dist,cam.tz+Math.cos(cam.yaw)*ce*cam.dist],V=M4.look(eye,[cam.tx,cam.ty,cam.tz],[0,1,0]),Pm=M4.persp(38*Math.PI/180,W/H,.12,900),VP=M4.mul(Pm,V);R3.vp=VP;R3.eye=eye;
   const L=r3Light();for(const k in R3.prim)R3.prim[k].n=0;R3.flames=[];R3.lights=[];
   // islands: smooth land for all, cached scenery near and far, living scene on the one in view
-  const terr=[],stat=[];for(const isl of islands){if(!isl.wo&&isl!==g)continue;const oo=wo3(isl),cx=oo.X+(isl.N||N)/2,cz=oo.Y+(isl.N||N)/2,d=Math.hypot(cx-cam.tx,cz-cam.tz);if(d>cam.dist*3+140)continue;terr.push(r3Terrain(isl));if(isl===g)stat.push(r3Static(isl,oo,true));else if(d<cam.dist*1.8+100)stat.push(r3Static(isl,oo,false))}
+  const terr=[],stat=[];for(const isl of islands){if(!isl.wo&&isl!==g)continue;const oo=wo3(isl),cx=oo.X+(isl.N||N)/2,cz=oo.Y+(isl.N||N)/2,d=Math.hypot(cx-cam.tx,cz-cam.tz);if(d>(cam.dist*3+140)*(gfx('far')?1:.45))continue;terr.push(r3Terrain(isl));if(isl===g)stat.push(r3Static(isl,oo,true));else if(d<cam.dist*1.8+100)stat.push(r3Static(isl,oo,false))}
   useIsland(g);R3.occ=[];if(cam.dist<45){const sel=selected&&byId(selected);const hs=g.humans.filter(h=>h.alive&&!h.away).sort((a,b)=>(b===sel)-(a===sel)||Math.hypot(o.X+a.x-cam.tx,o.Y+a.y-cam.tz)-Math.hypot(o.X+b.x-cam.tx,o.Y+b.y-cam.tz));for(const h of hs.slice(0,4))R3.occ.push([o.X+h.x,hAt3(g,h.x,h.y)+.5,o.Y+h.y])}
   r3Scene(g,o,dt);R3._mat=null;
   {const W=typeof wxWind==='function'?wxWind():[.3,0];for(const p of R3.smoke){p.life-=dt;p.y+=p.vy*dt*(1-.3*(1-p.life/p.max));const k=Math.min(1,(1-p.life/p.max)*2);p.x+=W[0]*.55*dt*k+Math.sin(R3.t*1.3+p.y*2)*.05*dt;p.z+=W[1]*.55*dt*k;p.s+=dt*.3}}R3.smoke=R3.smoke.filter(p=>p.life>0&&!p.mist).slice(-180);
@@ -5350,7 +5362,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   const wind=(G.wx&&G.wx.wind)||.3,windV=[Math.cos(R3.t*.05)*wind*.8,Math.sin(R3.t*.05)*wind*.5],snowV=snowAmt();
   const setCommon=(U)=>{gl.uniform1f(U.uTime,R3.t);if(U.uWind)gl.uniform2fv(U.uWind,windV)};
   // shadow pass
-  const shOn=L.night<.92&&!LOWQ;let LVP=M4.I();if(shOn){const R=clamp(cam.dist*1.15,10,80),c=[cam.tx,cam.ty,cam.tz],le=[c[0]+L.sun[0]*80,c[1]+L.sun[1]*80,c[2]+L.sun[2]*80],up=Math.abs(L.sun[1])>.98?[0,0,1]:[0,1,0];LVP=M4.mul(M4.ortho(-R,R,-R,R,1,200),M4.look(le,c,up));
+  const shOn=L.night<.92&&!LOWQ&&gfx('shadows');let LVP=M4.I();if(shOn){const R=clamp(cam.dist*1.15,10,80),c=[cam.tx,cam.ty,cam.tz],le=[c[0]+L.sun[0]*80,c[1]+L.sun[1]*80,c[2]+L.sun[2]*80],up=Math.abs(L.sun[1])>.98?[0,0,1]:[0,1,0];LVP=M4.mul(M4.ortho(-R,R,-R,R,1,200),M4.look(le,c,up));
     gl.bindFramebuffer(gl.FRAMEBUFFER,R3.shFB);gl.viewport(0,0,R3.shSize,R3.shSize);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);gl.disable(gl.CULL_FACE);
     const pd=R3.pd;gl.useProgram(pd.p);gl.uniformMatrix4fv(pd.u.uVP,false,LVP);setCommon(pd.u);gl.uniform1f(pd.u.uInst,0);for(const m of terr){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
     gl.uniform1f(pd.u.uInst,1);drawSet(pd,stat,true);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
