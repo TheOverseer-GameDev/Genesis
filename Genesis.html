@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v66 work you can see</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v67 seasonal ground</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v67</b> · SEASONAL GROUND: in autumn the forest floor is carpeted with fallen red, orange and gold leaves; in spring meltwater puddles gather in the hollows; in summer the mud around shores dries and cracks in the sun</li>
       <li><b>v66</b> · WORK YOU CAN SEE: fishers hold a rod with a line running to a bobbing float and spreading ripples; berry pickers carry a basket that fills as they gather; digging and planting turn up mounds of dark soil</li>
       <li><b>v65</b> · FESTIVALS: on the evening of a festival the people gathered at the fire rise and dance around it, arms raised, circling the flames</li>
       <li><b>v64</b> · DEPTH & RAIN: distant islands fade into soft blue haze so the world feels vast; in the rain people's clothes and hair darken as they soak and they hunch as they hurry</li>
@@ -4779,7 +4780,11 @@ if(vM<-.5){vec2 p=vW.xz;float wg=vTW.x,ws=vTW.y,wr=vTW.z,wd=vTW.w;float tw=max(.
   float snowy=smoothstep(.82,.93,min(vC.r,min(vC.g,vC.b)));if(snowy>0.){b=mix(b,vec3(.94,.96,1.)*(.92+.08*n2(p*3.)),snowy*.6);H=mix(H,n2(p*2.5)*.03,snowy);spec=max(spec,snowy*.25);shin=mix(shin,80.,snowy);if(step(.992,h3(vec3(floor(gl_FragCoord.xy*.5),floor(uTime*2.))))>0.)b+=vec3(.6)*snowy;}
   if(uNight>.5&&uSnow<.2){spec=max(spec,wg*.22*uNight);shin=max(shin,90.);}
   float swash=.03+.07*(sin(uTime*.7+(vW.x+vW.z)*.04)*.5+.5);if(vW.y<swash&&vW.y>-.05){float k=smoothstep(swash,swash-.04,vW.y);b*=1.-k*.3;spec=max(spec,k*.5);}
-  b*=1.-vA*.38;spec=max(spec,vA*.35);
+  {float forest=min(wg,wd)*2.;
+   if(uSeason>1.5&&uSeason<2.5&&forest>.15&&uSnow<.3){vec2 lw=wor(p*9.);float id=h3(vec3(floor(p*9.+.5),6.));vec3 lc=id<.33?vec3(.72,.32,.1):id<.66?vec3(.8,.55,.15):vec3(.55,.24,.1);float leaf=smoothstep(.45,.2,lw.x)*smoothstep(.3,.6,forest)*step(.2,h3(vec3(floor(p*9.+.5),8.)));b=mix(b,lc*(.8+.3*n2(p*30.)),leaf*.85);H+=leaf*.01;}
+   if(uSeason<.5&&uSnow<.2){float pud=smoothstep(.66,.74,n2(p*.45+11.))*smoothstep(.95,.995,ng.y)*(1.-wr);b=mix(b,b*.45,pud*.8);spec=max(spec,pud*.9);shin=max(shin,pud*150.);}
+   if(uSeason>.5&&uSeason<1.5&&vA>.15&&vW.y>.06){vec2 cw=wor(p*6.);float cr=smoothstep(.06,0.,cw.y-cw.x);float dry=smoothstep(.15,.5,vA)*smoothstep(.06,.2,vW.y);b=mix(b,b*vec3(1.12,1.05,.9),dry*.4);b*=1.-cr*dry*.45;H-=cr*dry*.01;}}
+  b*=1.-vA*.38*(uSeason>.5&&uSeason<1.5&&vW.y>.06?.4:1.);spec=max(spec,vA*.35*(uSeason>.5&&uSeason<1.5&&vW.y>.06?.3:1.));
   if(vW.y<-.02){float c1=n2(vW.xz*2.3+uTime*vec2(.25,.15)),c2=n2(vW.xz*2.9-uTime*vec2(.2,.27));float ca=pow(1.-abs(c1-c2),12.)*smoothstep(-.02,-.25,vW.y)*smoothstep(-2.,-.4,vW.y);b+=vec3(.55,.75,.7)*ca*.5*max(uSun.y,0.);}}
 else if(is(1.)){float lf=n3(vW*13.)*.6+n3(vW*29.+9.)*.4;b*=.55+.65*lf;H=lf*.03;ao=clamp(.45+.55*(vO.y*.5+.5),0.,1.);trans=.42;}
 else if(is(2.)){float fur=1.-abs(n3(vec3(a*4.,vO.y*5.,vO.x*.5))*2.-1.);float fine=n3(vec3(a*14.,vO.y*30.,2.));H=fur*.04+fine*.008;b*=.55+.5*fur+.12*fine;float li=smoothstep(.6,.8,n3(vW*2.3+4.));b=mix(b,vec3(.55,.6,.45),li*.35);ao=mix(.7,1.,clamp(vO.y*2.5,0.,1.));float nm=smoothstep(.1,.7,-ng.z)*smoothstep(.4,.7,n3(vW*3.))*(1.-uSnow)*smoothstep(1.4,.2,vO.y);b=mix(b,vec3(.24,.36,.14)*(.8+.4*n3(vW*25.)),nm*.6);}
@@ -5412,7 +5417,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   gl.disable(gl.DEPTH_TEST);const PS=R3.ps.u;gl.useProgram(R3.ps.p);gl.uniformMatrix4fv(PS.uIVP,false,M4.inv(VP));gl.uniform3fv(PS.uSun,L.sun);gl.uniform3fv(PS.uSunC,L.sunC);gl.uniform3fv(PS.uZen,L.zen);gl.uniform3fv(PS.uHor,L.hor);gl.uniform1f(PS.uNight,L.night);gl.uniform1f(PS.uTime,R3.t);gl.uniform1f(PS.uCloud,L.cl);gl.uniform1f(PS.uBow,r3Rainbow());gl.uniform1f(PS.uFlash,Math.min(1,flash*1.6));gl.uniform1f(PS.uPhase,((G.tick/24)%29.5)/29.5);gl.uniform1f(PS.uAur,r3Aurora(L));const MT=r3Meteor(L);gl.uniform4fv(PS.uMetH,MT[0]);gl.uniform4fv(PS.uMetT,MT[1]);gl.bindVertexArray(R3.skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
   const fog=(G.wx&&G.rules.weather&&G.wx.type==='fog'?.05:0)+.0045+(LOWQ?.002:0),pm=R3.pm,U=pm.u;gl.useProgram(pm.p);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLVP,false,LVP);setCommon(U);gl.uniform3fv(U.uSun,L.sun);gl.uniform3fv(U.uSunC,L.sunC);gl.uniform3fv(U.uSky,L.sky);gl.uniform3fv(U.uGnd,L.gnd);gl.uniform3fv(U.uFogC,L.hor);gl.uniform1f(U.uFog,fog);gl.uniform3fv(U.uCam,eye);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||(R3.ql||0)>=2?0:1);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);gl.uniform1f(U.uNight,L.night);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||(R3.ql||0)>=2?0:1);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);gl.uniform1f(U.uNight,L.night);gl.uniform1f(U.uSeason,effSeason());
   const occ=new Float32Array(16);R3.occ.forEach((p,i)=>occ.set([p[0],p[1],p[2],1],i*4));gl.uniform4fv(U.uOcc,occ);gl.uniform1i(U.uNOcc,R3.occ.length);
   gl.uniform1f(U.uInst,0);for(const m of terr){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
   gl.uniform1f(U.uInst,1);drawSet(pm,stat,false);
