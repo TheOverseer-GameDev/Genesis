@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v65 festival dances</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v66 work you can see</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v66</b> · WORK YOU CAN SEE: fishers hold a rod with a line running to a bobbing float and spreading ripples; berry pickers carry a basket that fills as they gather; digging and planting turn up mounds of dark soil</li>
       <li><b>v65</b> · FESTIVALS: on the evening of a festival the people gathered at the fire rise and dance around it, arms raised, circling the flames</li>
       <li><b>v64</b> · DEPTH & RAIN: distant islands fade into soft blue haze so the world feels vast; in the rain people's clothes and hair darken as they soak and they hunch as they hurry</li>
       <li><b>v63</b> · VOLCANIC VENTS: steam rises from sulphur-yellow vents scattered across the black basalt of volcanic islands</li>
@@ -5689,6 +5690,11 @@ function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h
   if(O.wrist)for(const sd of[-1,1]){/* bracelet on the right wrist (and left if beads) */if(sd<0&&!O.wrist.beads)continue;}
   if(O.wrist){const b=O.wrist,m=M4.mul(rh,M4.mul(M4.T(0,.03,0),M4.S(.03,.012,.03)));P3('cyl',m,b.acc[0],b.acc[1],b.acc[2],0)}
   if(h.holding&&!work){const it=itemById(h.holding);if(it&&it.shape!=='wear')r3Item(M4.mul(rh,M4.T(0,-.02,0)),it,X,Y,Z)}
+  if(!moving){const pr=h.task&&h.task.t?clamp(1-h.task.t/9,0,1):.5;
+    if(k==='harvest'||k==='eat'&&h.task&&h.task.data&&h.task.data.bush!=null){P3('trunk',M4.mul(tb,M4.mul(M4.T(-.15,.0,.08),M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-.1,0),M4.S(.07,.1,.07))))),.7,.56,.3,150);for(let j=0;j<Math.round(pr*6);j++)P3('sph',M4.mul(tb,M4.mul(M4.T(-.15+(j%3-1)*.025,.005+Math.floor(j/3)*.02,.08+(j%2)*.02),M4.S(.016,.016,.016))),.8,.08,.12,0)}
+    if(k==='fish'){const tip=M4.xf(M4.mul(rh,M4.mul(M4.RX(1.1),M4.T(0,.9,0))),0,0,0);P3('cyl',M4.mul(rh,M4.mul(M4.RX(1.1),M4.S(.008,.9,.008))),.5,.38,.22,MF.wood);const wx=tip[0]+Math.sin(ry)*.5,wz=tip[2]+Math.cos(ry)*.5,dyl=tip[1]-.02,L=Math.hypot(wx-tip[0],dyl,wz-tip[2]);P3('cyl',M4.mul(M4.T(tip[0],tip[1],tip[2]),M4.mul(M4.RY(Math.atan2(wx-tip[0],wz-tip[2])),M4.mul(M4.RX(Math.PI-Math.atan2(Math.hypot(wx-tip[0],wz-tip[2]),dyl)),M4.S(.0015,L,.0015)))),.85,.85,.8,0);
+      const rr2=.04+((t*.7)%1)*.2;P3('disc',TRS(wx,.02,wz,0,rr2,1,rr2),.85,.92,.95,0);P3('sph',TRS(wx,.025+Math.sin(t*3)*.008,wz,0,.012,.012,.012),.9,.3,.2,0)}
+    if((k==='dig'||k==='farm'||k==='replant')&&pr>.15){const fx=X+Math.sin(ry)*.25,fz=Z+Math.cos(ry)*.25,fy=hAt3(g,fx-o.X,fz-o.Y);P3('rock',TRS(fx,fy-.03,fz,ry,.12*pr+.05,.05*pr,.1*pr+.04),.34,.25,.16,0);P3('disc',TRS(fx,fy+.006,fz,ry,.22,1,.16),.28,.2,.12,0)}}
   if(work&&typeof workFX==='function'){const tp=M4.xf(M4.mul(rh,M4.mul(M4.RX(1.5),M4.T(0,.3,0))),0,0,0);workFX(h,k,tp)}
   if(work){const tc=k==='chop'||k==='quarry'?[.55,.56,.58]:[.45,.32,.19];P3('cyl',M4.mul(rh,M4.mul(M4.RX(1.5),M4.mul(M4.T(0,-.12,0),M4.S(.022,.42,.022)))),.45,.32,.19,MF.wood);if(k==='chop'||k==='quarry')P3('rock2',M4.mul(rh,M4.mul(M4.RX(1.5),M4.mul(M4.T(0,.28,.02),M4.S(.035,.055,.07)))),tc[0],tc[1],tc[2],MF.stone)}
   if(h.carry&&G.tick<=h.carry.until){const ck=h.carry.kind,fc=ck==='deer'?[.6,.42,.25]:ck==='boar'?[.3,.24,.19]:ck==='goat'?[.85,.82,.76]:[.65,.6,.55];
