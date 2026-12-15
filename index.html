@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v63 steam vents</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v64 haze & rain</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v64</b> · DEPTH & RAIN: distant islands fade into soft blue haze so the world feels vast; in the rain people's clothes and hair darken as they soak and they hunch as they hurry</li>
       <li><b>v63</b> · VOLCANIC VENTS: steam rises from sulphur-yellow vents scattered across the black basalt of volcanic islands</li>
       <li><b>v62</b> · LITTLE THINGS: pinecones and twigs scatter beneath the trees with the odd fallen branch; people idling stretch their arms, scratch their heads, rest their hands on their hips and stop to gaze up at the sky</li>
       <li><b>v61</b> · SKIES: clouds billow with shaded undersides and sunlit tops beneath a high layer of wispy cirrus; golden hour glows warmer and the blue hour after sunset turns cool and deep</li>
@@ -4822,7 +4823,7 @@ c+=mix(gndL,skyL*1.2,smoothstep(-.2,.4,R.y))*(F0*AB.x+AB.y)*ao*(1.-rough*.5);
 if(trans>0.){float bl=pow(max(dot(-v,uSun),0.),2.5)+max(-nd,0.)*.4;c+=b*Ls*bl*trans*sh*cs*.9;}
 for(int i=0;i<12;i++){if(i>=uNPL)break;vec3 lv=uPL[i].xyz-vW;float ds=length(lv);vec3 ld=lv/ds;float at=uPL[i].w/(1.+ds*ds*.8)*(uLin>.5?.75:1.);vec3 lc=lin(uPLC[i]);
   vec3 h2=normalize(ld+v);float nh=max(dot(n,h2),0.),dd=nh*nh*(a2-1.)+1.;c+=at*lc*(diff*(max(dot(n,ld),0.)*.85+.25)+F0*(a2/(3.14159*dd*dd))*.25*max(dot(n,ld),0.));}
-vec3 vd=-v;float fd=hfog(vW);vec3 fc=lin(uFogC)+Ls*pow(max(dot(vd,uSun),0.),6.)*.15;c=mix(c,fc,fd);
+vec3 vd=-v;float fd=hfog(vW);float dist=length(vW-uCam);float aer=smoothstep(25.,140.,dist)*.55;vec3 fc=lin(uFogC)+Ls*pow(max(dot(vd,uSun),0.),6.)*.15;c=mix(c,lin(mix(uFogC,uSky*1.05,.5))*(1.-uNight*.6),aer*(1.-fd));c=mix(c,fc,fd);
 if(uLin>.5){o=vec4(c,aOut);return;}
 c*=1.1;c=c*(1.+c*.1)/(1.+c*.6);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.08);o=vec4(pow(max(c,0.),vec3(.9)),aOut);}`;
 const FS_DEPTH=`#version 300 es
@@ -5616,8 +5617,8 @@ function limb2(base,px,py,pz,rx1,rz,l1,rx2,l2,w,c1,c2,f1,f2,end,fe){const j1=M4.
   P3('limb',M4.mul(j2,M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-w*.22,0),M4.S(w*.48,l2+w*.38,w*.48)))),c2[0],c2[1],c2[2],f2);const je=M4.mul(j2,M4.T(0,-l2,0));
   if(end){if(end.length>8)P3('foot',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,-end[5]*.6),M4.mul(M4.RX(Math.PI/2),M4.S(end[5]*.8,end[7]*1.9,end[6]*.9)))),end[0],end[1],end[2],fe||0);else P3('sph',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,end[4]||0),M4.S(end[5],end[6],end[7]))),end[0],end[1],end[2],fe||0)}return je}
 function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.y),kid=h.age<14,s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*1.15;let dx=0,dz=0;if(h.path.length){dx=h.path[0][0]+.5-h.x;dz=h.path[0][1]+.5-h.y}const ry=yawTo(h,dx,dz,dt);
-  const k=h.task&&!h.path.length?h.task.kind:'walk',moving=h.path.length>0&&SPEEDS[speedIdx]>0,ph=h.walk||0,skin=C3(SKIN[h.look.skin]),hair=C3(h.age>58?'#cfcfcf':h.age>45&&h.id%2?mix(HAIR[h.look.hair],hex('#bdbdbd'),.45):HAIR[h.look.hair]),O=outfitOf(h),gear=h.gear||{};
-  const MS=MF.skin,MH=MF.fur,cl=C3(personCloth(h)),woven=!!G.disc.weaving,lc=[cl[0]*.8,cl[1]*.75,cl[2]*.7];const gc=gm=>gm.base,gf=gm=>gm.mat;
+  const k=h.task&&!h.path.length?h.task.kind:'walk',moving=h.path.length>0&&SPEEDS[speedIdx]>0,ph=h.walk||0,skin=C3(SKIN[h.look.skin]),hair=(c=>(isRaining()?[c[0]*.7,c[1]*.7,c[2]*.7]:c))(C3(h.age>58?'#cfcfcf':h.age>45&&h.id%2?mix(HAIR[h.look.hair],hex('#bdbdbd'),.45):HAIR[h.look.hair])),O=outfitOf(h),gear=h.gear||{};
+  const wetK=(isRaining()&&!withIsland(g,()=>indoors(h)))?.72:1,dk=c=>[c[0]*wetK,c[1]*wetK,c[2]*wetK];const MS=MF.skin,MH=MF.fur,cl=dk(C3(personCloth(h))),woven=!!G.disc.weaving,lc=[cl[0]*.8,cl[1]*.75,cl[2]*.7];const gc=gm=>gm.base,gf=gm=>gm.mat;
   // what covers each part: invented garments first, then everyday dress
   const torsoG=O.torso||(woven?{base:cl,mat:MF.cloth,type:'coat',len:.4}:null),legsG=O.legs||(O.torso&&O.torso.type==='robe'?null:{base:woven?lc:cl,mat:woven?MF.cloth:160,type:'skirt',len:woven?.5:.25});
   const legC=legsG&&legsG.type==='legs'?gc(legsG):skin,legF=legsG&&legsG.type==='legs'?gf(legsG):MS,feetG=O.feet,shinC=feetG&&feetG.type==='boots'?gc(feetG):legC,shinF=feetG&&feetG.type==='boots'?gf(feetG):legF;
@@ -5636,7 +5637,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   else{limb2(base,-.056,H,0,sw-kL*.55,0,.155,kn(0)+kL,.15,.09,legC,shinC,legF,shinF,foot,footF);limb2(base,.056,H,0,-sw-kR*.55,0,.155,kn(Math.PI)+kR,.15,.09,legC,shinC,legF,shinF,foot,footF)}
   if(feetG&&feetG.type==='sandals')for(const sd of[-1,1]){/* straps */}
   // body
-  const elder=h.age>58?.2:0,lean=elder+(moving?.08:0)+(kneel?.1:0),tb=M4.mul(base,M4.mul(M4.T(0,H,0),M4.RX(lean))),fem=h.sex==='F'&&h.age>14,sh=kid?.1:fem?.108:.122;
+  const elder=h.age>58?.2:0,lean=elder+(moving?.08:0)+(kneel?.1:0)+(wetK<1&&moving?.18:0),tb=M4.mul(base,M4.mul(M4.T(0,H,0),M4.RX(lean))),fem=h.sex==='F'&&h.age>14,sh=kid?.1:fem?.108:.122;
   const q=(kind,px,py,pz,sx,sy,sz,c,f,rx,ryy,rz)=>{let m=M4.mul(tb,M4.T(px,py,pz));if(ryy)m=M4.mul(m,M4.RY(ryy));if(rz)m=M4.mul(m,M4.RZ(rz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};
   const tC=torsoG?gc(torsoG):skin,tF=torsoG?gf(torsoG):MS,belly=h.pregnant?1:0;
   {const hipC=legsG&&legsG.type!=='legs'?gc(legsG):tC,hipF=legsG&&legsG.type!=='legs'?gf(legsG):tF,W0=fem?1:1.06;q('torso',0,-.03,0,(fem?.112:.118)*W0,.28,.078,skin,MS);
