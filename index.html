@@ -593,7 +593,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v78 nature, nurture &amp; diplomacy</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v79 built brick by brick</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -601,6 +601,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v79</b> · BUILT BRICK BY BRICK: every part of a building is now made of real units laid one at a time as people work — bricks in running bond, rough rubble or dressed stone, notched logs with crossed corners, sawn planks, wattle stakes and woven rods before the daub, floorboards, rafters, then thatch rows, shingles or clay tiles, and stone columns in drums. Techniques follow what the builders know when they start (saplings → notched logs → sawn planks; rubble → dressed stone; thatch → shingles → tiles), so each island's buildings show its history. Building sites have layout stakes and string, scaffolding that climbs with the walls, piles of logs, stones, bricks or thatch that shrink as they are used, and each new piece settling into place with a puff of dust. Homes go up in stages: stakes, poles raised and lashed one by one, then the covering row by row. Up close you see every piece; from far away whole parts are drawn to keep it smooth</li>
       <li><b>v78</b> · NATURE, NURTURE &amp; DIPLOMACY: every person is born with a temperament from their parents and is reshaped by life — violence hardens, loss marks, hunger makes people grasping, kindness softens, discovery emboldens, faith quiets doubt (children most, elders least). Who they become drives what they do: the kind share food and tend wounds, the desperate steal, the quick-tempered lash out — and each act shapes the people it touches. Their person card shows who life has made them, and AI minds are told too. Every tribe now has its own character that differs every game and shifts with hunger or plenty, crowding, grievances, its chief, its faith, its way of life and its members' temperaments: peaceful 🕊, traders ⚖️, zealous 🔥, keeping apart 🛡, expanding 🌱 or conquerors ⚔️. Traders exchange skills, food and things they have made; zealots spread their faith; conquerors go to war, and wars end in peace or conquest — and conquered people can rise up again. Warlike peoples with boats may raid other islands. A cleaner view: the tool buttons now live in the ☰ menu</li>
       <li><b>v77</b> · PEOPLES &amp; BORDERS (roadmap 1 + 2): tribes now have relationships that grow from how their members treat each other, from marriages and shared family, and strain when food is short and they live close: allied 🤝, friendly 🙂, keeping apart ⚖️, wary 😠, or feud ⚔️. Allies share meals; wary peoples quarrel over hunting grounds; feuding people sometimes come to blows, and elders can make peace. Small allied tribes may become one people. Each tribe looks to a chief (the respected elder). Each people's land shows on the ground as a soft tint with a clean border line in their colour (⚙ to hide). AI minds now know their people, their chief, and how they stand with their neighbours. See it all in ‘Peoples of the world’</li>
       <li><b>v76</b> · CRYSTAL CLEAR: sharpening that brings out fine detail without halos; far less distance haze and only a whisper of morning mist; gentler glow; edge smoothing only on true edges; phones draw closer to their screen's real resolution (and still step down if they slow); the miniature blur and depth of field are now off unless you switch them on in ⚙; the see-through patch in trees in front of your people is smaller</li>
@@ -5433,6 +5434,7 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
   // huts
   for(const u of g.huts){if(!inView(o.X+u.x+.5,hAt3(g,u.x+.5,u.y+.5)+.5,o.Y+u.y+.5,2.2))continue;const D=u.design||{shape:'cone',size:1},X=o.X+u.x+.5,Z=o.Y+u.y+.5,Y=hAt3(g,u.x+.5,u.y+.5)-.03,sz=Math.max(.92,D.size||1),[c0,c1]=hutCols(u).map(C3),ry=(D.door||0)*Math.PI/2,cm=COVER_MAT[D.cover]||MF.thatch,ht=D.ht||1;
     const lit=((hr>=18||hr<6)&&u.owners.some(id=>{const p=byId(id);return isAlive(p)&&inHut(p)}))||(hr>=18&&hr<22);
+    if(!u.done&&typeof hutBuild3==='function'){hutBuild3(u,X,Y,Z,sz,c1,cm);continue}
     if(!u.done){const pr=u.prog||.3;for(let k=0;k<6;k++){const a=k/6*6.283;P3('cyl',TRS(X+Math.cos(a)*.42*sz,Y,Z+Math.sin(a)*.42*sz,0,.025,(.5*pr+.15)*sz,.025),.42,.3,.18,MF.wood)}if(pr>.4)P3('cone',TRS(X,Y,Z,ry,.46*sz,pr*1.1*sz,.46*sz),c1[0],c1[1],c1[2],cm);continue}
     const dx=Math.sin(ry),dz=Math.cos(ry);const door=(r,h)=>{P3('sph',TRS(X+dx*r*sz,Y+.01,Z+dz*r*sz,ry,.13*sz,h*sz,.05),lit?1:.07,lit?.62:.05,lit?.28:.04,lit?2.5:0)};
     const ring=r=>{for(let k=0;k<10;k++){const a=k/10*6.283+ry;P3('rock2',TRS(X+Math.cos(a)*r*sz,Y,Z+Math.sin(a)*r*sz,a,.07,.05,.06),.5,.5,.49,MF.stone)}};
@@ -5964,7 +5966,7 @@ function blueprint(s,spec){spec=spec||s.spec||{};const r=mulberry32((s.id*7919+(
   const add=(...a)=>P.push(bpPiece(...a));const T=(m)=>(m==='wood'?.12*care:m==='metal'?.07*care:.22*care)*(spec.thin&&m==='wood'?.45:1);
   const storeys=Math.max(1,Math.min(5,spec.storeys||Math.round((s.h||10)/12)||1)),SH=1.05;
   const house=(x0,z0,W,D,storeysN,roof)=>{let y=0;if(spec.stilts){for(const[px,pz]of[[x0,z0],[x0+W,z0],[x0,z0+D],[x0+W,z0+D]])add('post',postMat,px,0,pz,T(postMat),.55,T(postMat));add('floor','wood',x0+W/2,.55,z0+D/2,W+.1,.08,D+.1);y=.63}
-    for(let st=0;st<storeysN;st++){const solid=wallMat!=='wood'||spec.solid;if(solid){add('wall',wallMat,x0+W/2,y,z0+T(wallMat)/2,W,SH,T(wallMat),{face:0});add('wall',wallMat,x0+W/2,y,z0+D-T(wallMat)/2,W,SH,T(wallMat),{face:2});add('wall',wallMat,x0+T(wallMat)/2,y,z0+D/2,T(wallMat),SH,D-2*T(wallMat),{face:3});add('wall',wallMat,x0+W-T(wallMat)/2,y,z0+D/2,T(wallMat),SH,D-2*T(wallMat),{face:1,door:st===0})}
+    for(let st=0;st<storeysN;st++){const solid=wallMat!=='wood'||spec.solid||(K.tools&&(s.id*37%10)<6);if(solid){add('wall',wallMat,x0+W/2,y,z0+T(wallMat)/2,W,SH,T(wallMat),{face:0});add('wall',wallMat,x0+W/2,y,z0+D-T(wallMat)/2,W,SH,T(wallMat),{face:2});add('wall',wallMat,x0+T(wallMat)/2,y,z0+D/2,T(wallMat),SH,D-2*T(wallMat),{face:3});add('wall',wallMat,x0+W-T(wallMat)/2,y,z0+D/2,T(wallMat),SH,D-2*T(wallMat),{face:1,door:st===0})}
       else{const nx=Math.max(1,Math.round(W/1.2)),nz=Math.max(1,Math.round(D/1.2));for(let i=0;i<=nx;i++)for(const pz of[z0,z0+D])add('post',postMat,x0+i*W/nx,y,pz,T(postMat),SH,T(postMat));for(let i=1;i<nz;i++)for(const px of[x0,x0+W])add('post',postMat,px,y,z0+i*D/nz,T(postMat),SH,T(postMat));
         add('wall',spec.infill||'reed',x0+W/2,y,z0+.03,W,SH*.9,.05,{face:0,skin:1});add('wall',spec.infill||'reed',x0+W/2,y,z0+D-.03,W,SH*.9,.05,{face:2,skin:1});add('wall',spec.infill||'reed',x0+.03,y,z0+D/2,.05,SH*.9,D,{face:3,skin:1});add('wall',spec.infill||'reed',x0+W-.03,y,z0+D/2,.05,SH*.9,D,{face:1,skin:1,door:st===0})}
       y+=SH;if(st<storeysN-1||roof==='flat'||roof==='terrace'){const bm=wallMat==='wood'||!K.masonry?'wood':'wood';add('beam',bm,x0+W/2,y,z0,W+.1,T('wood')*1.1,T('wood'));add('beam',bm,x0+W/2,y,z0+D,W+.1,T('wood')*1.1,T('wood'));add('floor',st<storeysN-1?'wood':(roof==='flat'&&spec.roofMat?spec.roofMat:roof==='flat'&&(mat==='stone'||mat==='brick')?mat:'wood'),x0+W/2,y+T('wood')*1.1,z0+D/2,W+.12,roof==='flat'&&mat!=='wood'?.2:.08,D+.12);y+=T('wood')*1.1+(roof==='flat'&&mat!=='wood'?.2:.08)}}
@@ -6120,10 +6122,104 @@ function drawPiece(M,q,s,t,em){const c=pieceCol(q,s),f=pieceMat(q.mat,q.k),k=q.k
   if(k==='wall'&&q.door&&!em){P3('box',M4.mul(M,M4.mul(M4.T(q.sx/2+.005,-q.sy/2,0),M4.S(.02,q.sy*.62,Math.min(.32,q.sz*.5)))),.12,.08,.05,0)}}
 function r3Structs(g,o){const t=realTime;for(const s of g.structs||[]){if(s.away)continue;if(typeof inView==='function'&&!inView(o.X+s.x+s.w/2,hAt3(g,s.x+s.w/2,s.y+s.d/2)+1,o.Y+s.y+s.d/2,Math.max(s.w,s.d)+2.5))continue;ensureBP(s);const n=s.placed??(s.done?s.bp.length:0),vessel=s.purpose==='vessel';
     const cx=s.x+s.w/2,cz=s.y+s.d/2,baseY=vessel?Math.max(hAt3(g,cx,cz),0)+Math.sin(t*1.5+s.x)*.035-.08:hAt3(g,cx,cz)-.02,rock=vessel?Math.sin(t*.9+s.y)*.05:0,creak=s.creak?Math.sin(t*23+s.id)*.006:0;
+    const near=!vessel&&typeof drawUnits==='function'&&Math.hypot(o.X+cx-R3.cam.tx,o.Y+cz-R3.cam.tz)<(R3.ultra?46:R3.mob?20:30),fr=s.done?0:clamp((s.prog||0)*s.bp.length-n,0,1);
     for(let i=0;i<n&&i<s.bp.length;i++){const q=s.bp[i];if(q.down)continue;const sway=creak*(q.y+q.sy)*(1+(q.st||0));let M=M4.T(o.X+s.x+q.x+sway,baseY+q.y+q.sy/2,o.Y+s.y+q.z);if(vessel)M=M4.mul(M4.T(o.X+cx,0,o.Y+cz),M4.mul(M4.RX(rock),M4.mul(M4.T(-(o.X+cx),0,-(o.Y+cz)),M)));
-      drawPiece(M,q,s,t);if(q.k==='chimney'&&s.done&&R2()<.12)R3.smoke.push({x:o.X+s.x+q.x,y:baseY+q.y+q.sy+.1,z:o.Y+s.y+q.z,vy:.7,life:3.5,max:3.5,s:.45});if(q.k==='lamp'&&daylight()<.4)R3.lights.push([o.X+s.x+q.x,baseY+q.y+.3,o.Y+s.y+q.z,2.4,[1,.85,.55]])}
-    if(!s.done&&!s.collapsed&&n<s.bp.length){/* scaffold poles while building */for(const[a,b]of[[0,0],[s.w,0],[0,s.d],[s.w,s.d]])P3('cyl',TRS(o.X+s.x+a,baseY,o.Y+s.y+b,0,.025,(s.bp[Math.min(n,s.bp.length-1)].y||0)+1,.025),.55,.45,.3,MF.wood)}}
+      if(near)drawUnits(M,q,s,t,1e9);else drawPiece(M,q,s,t);if(q.k==='chimney'&&s.done&&R2()<.12)R3.smoke.push({x:o.X+s.x+q.x,y:baseY+q.y+q.sy+.1,z:o.Y+s.y+q.z,vy:.7,life:3.5,max:3.5,s:.45});if(q.k==='lamp'&&daylight()<.4)R3.lights.push([o.X+s.x+q.x,baseY+q.y+.3,o.Y+s.y+q.z,2.4,[1,.85,.55]])}
+    if(near&&!s.done&&!s.collapsed&&n<s.bp.length){const q=s.bp[n],M=M4.T(o.X+s.x+q.x,baseY+q.y+q.sy/2,o.Y+s.y+q.z),cnt=unitCount(q,s),built=Math.floor(fr*cnt);let A=BANIM.get(s);if(!A){A={c:-1,n:-1,t:0};BANIM.set(s,A)}if(built!==A.c||n!==A.n){if(built>A.c&&n===A.n&&(q.mat==='stone'||q.mat==='brick')&&R2()<.5)R3.smoke.push({x:o.X+s.x+q.x,y:baseY+q.y+.1,z:o.Y+s.y+q.z,vy:.15,life:.9,max:.9,s:.18});A.c=built;A.n=n;A.t=realTime}
+      drawUnits(M,q,s,t,built,clamp((realTime-A.t)/.4,0,1));drawSite(g,o,s,baseY,n,q,fr)}
+    else if(!s.done&&!s.collapsed&&n<s.bp.length){/* scaffold poles while building */for(const[a,b]of[[0,0],[s.w,0],[0,s.d],[s.w,s.d]])P3('cyl',TRS(o.X+s.x+a,baseY,o.Y+s.y+b,0,.025,(s.bp[Math.min(n,s.bp.length-1)].y||0)+1,.025),.55,.45,.3,MF.wood)}}
   for(const b of PHYS){if(b.g!==g.id)continue;const R=b.R||rotM(b.rx||0,b.ry||0,b.rz||0),M=new Float32Array([R[0],R[1],R[2],0,R[3],R[4],R[5],0,R[6],R[7],R[8],0,o.X+b.x,b.y,o.Y+b.z,1]);const q=b.q.k==='roof'?Object.assign({},b.q,{k:'block',sy:b.q.th||.14}):b.q.k==='wheel'||b.q.k==='blades'?Object.assign({},b.q,{k:'block',spin:0}):b.q;drawPiece(M,q,{id:b.sid},t)}}
+
+/* =====================================================================================
+   DEEP CONSTRUCTION: every part of a building is made of real units — bricks in running bond,
+   dressed or rubble stones, notched logs, sawn planks, wattle and daub, rafters, thatch bundles,
+   shingles and tiles — laid one at a time as people work. The techniques follow what the
+   builders know when they start (poles → logs → planks; rubble → ashlar; thatch → shingles →
+   tiles), so an island's buildings show its history. While building: layout stakes and string,
+   scaffolding that climbs with the walls, material piles that shrink, and each new unit
+   settling into place. Up close you see every unit; far away the whole part is drawn.
+   ===================================================================================== */
+const UCACHE=new WeakMap(),BANIM=new WeakMap();
+function buildTech(s){if(s.tech)return s.tech;const K=G.disc||{};s.tech={wood:K.metallurgy||K.mechanics?'plank':K.tools?'log':'pole',stone:K.masonry||K.architecture?'ashlar':'rubble',
+  roof:K.pottery&&K.masonry&&(s.mat==='brick'||s.mat==='stone'||s.mat==='clay')?'tile':K.tools&&(K.forestry||K.metallurgy)?'shingle':'thatch'};return s.tech}
+function unitsOf(q,s){const tech=buildTech(s),key=tech.wood+tech.stone+tech.roof+q.sx+q.sy+q.sz+(q.door?1:0);const c0=UCACHE.get(q);if(c0&&c0.key===key)return c0.u;
+  const R=mulberry32(((s.id||1)*7919+(q.i||0)*131)|0),U=[],base=pieceCol(q,s),f=pieceMat(q.mat,q.k),k=q.k,m=q.mat;
+  const add=(p,M,c,ff,y)=>U.push({p,M,c:c||base,f:ff==null?f:ff,y:y==null?0:y});
+  const jit=(c,a)=>{const v=(R()-.5)*a;return[c[0]*(1+v),c[1]*(1+v),c[2]*(1+v*.8)]};
+  const T=M4.T,S=M4.S,mul=(...a)=>a.reduce((A,B)=>M4.mul(A,B));
+  // a wall laid out along its long side: u along, v up, w across
+  const wall=()=>{const alongX=q.sx>=q.sz,L=alongX?q.sx:q.sz,W=alongX?q.sz:q.sx,H=q.sy,y0=-H/2;const place=(u,v,w)=>alongX?T(u,v,w):T(w,v,u),rot=alongX?M4.I():M4.RY(Math.PI/2);
+    const door=q.door?{u0:-.19,u1:.19,v1:y0+H*.64}:null,inDoor=(u,v)=>door&&u>door.u0&&u<door.u1&&v<door.v1;
+    const tk=m==='brick'?'brick':m==='stone'?tech.stone:m==='clay'?'cob':(m==='wood'||m==='log')?tech.wood:'plain';
+    if(q.skin){// wattle: stakes, woven rods, then the daub
+      const ns=Math.max(2,Math.round(L/.24));for(let i=0;i<=ns;i++){const u=-L/2+i*L/ns;if(inDoor(u,y0+.1))continue;add('cyl',mul(place(u,y0,0),S(.012,H,.012)),[.5,.38,.22],MF.wood,y0)}
+      const nr=Math.max(3,Math.round(H/.11));for(let j=0;j<nr;j++){const v=y0+(j+.5)*H/nr;add('cyl',mul(place(-L/2,v,(j%2?.008:-.008)),rot,M4.RZ(-Math.PI/2),S(.008,L,.008)),[.55,.45,.28],MF.wood,v)}
+      add('box',mul(place(0,y0,0),rot,S(L,H,W)),base,f,y0+H);return}
+    if(tk==='brick'||tk==='ashlar'){const cw=tk==='brick'?.23:.4,ch=tk==='brick'?.075:.22,rows=Math.max(1,Math.round(H/ch)),rh=H/rows;
+      for(let j=0;j<rows;j++){const v=y0+j*rh,off=(j%2)*cw/2;for(let u=-L/2-off;u<L/2-.01;u+=cw){const a=Math.max(-L/2,u),b=Math.min(L/2,u+cw),cu=(a+b)/2,wdt=b-a;if(wdt<.03||inDoor(cu,v+rh/2))continue;
+        add('box',mul(place(cu,v,0),rot,S(wdt-.012,rh-.012,W*(tk==='brick'?.96:1))),jit(base,tk==='brick'?.22:.14),tk==='ashlar'?170:f,v)}}
+      if(door)add('box',mul(place(0,door.v1,0),rot,S(.5,.08,W*1.05)),tk==='brick'?jit(base,.1):[.45,.33,.2],tk==='brick'?f:MF.wood,door.v1);return}
+    if(tk==='rubble'){const rows=Math.max(2,Math.round(H/.17)),rh=H/rows;for(let j=0;j<rows;j++){const v=y0+j*rh;let u=-L/2;while(u<L/2-.02){const sz=.14+R()*.14,cu=u+sz/2;if(!inDoor(cu,v+rh/2))add('rock2',mul(place(Math.min(cu,L/2-.05),v+rh*.5,(R()-.5)*W*.2),M4.RY(R()*6),S(sz*.55,rh*.62,W*.6)),jit(base,.3),MF.stone,v);u+=sz*.85}}
+      if(door)add('box',mul(place(0,door.v1,0),rot,S(.5,.09,W*1.05)),[.45,.33,.2],MF.wood,door.v1);return}
+    if(tk==='cob'){const rows=Math.max(2,Math.round(H/.14)),rh=H/rows;for(let j=0;j<rows;j++){const v=y0+j*rh,n=Math.max(2,Math.round(L/.3));for(let i=0;i<n;i++){const cu=-L/2+(i+.5)*L/n;if(inDoor(cu,v+rh/2))continue;add('sph',mul(place(cu,v+rh/2,0),rot,S(L/n*.62,rh*.62,W*.55)),jit(base,.15),f,v)}}return}
+    if(tk==='log'){const d=.13,rows=Math.max(2,Math.round(H/d)),rh=H/rows;for(let j=0;j<rows;j++){const v=y0+(j+.5)*rh,ov=.06+(j%2)*.03;
+        if(door&&v<door.v1){for(const[a,b]of[[-L/2-ov,door.u0],[door.u1,L/2+ov]])add('cyl',mul(place(a,v,0),rot,M4.RZ(-Math.PI/2),S(rh*.52,b-a,rh*.52)),jit([.5,.36,.22],.18),MF.bark,v)}
+        else add('cyl',mul(place(-L/2-ov,v,0),rot,M4.RZ(-Math.PI/2),S(rh*.52,L+ov*2,rh*.52)),jit([.5,.36,.22],.18),MF.bark,v)}return}
+    if(tk==='plank'){const bh=.14,rows=Math.max(2,Math.round(H/bh)),rh=H/rows;for(let j=0;j<rows;j++){const v=y0+j*rh;if(door&&v<door.v1){for(const[a,b]of[[-L/2,door.u0],[door.u1,L/2]])add('box',mul(place((a+b)/2,v,0),rot,S(b-a,rh-.012,W)),jit(base,.12),210,v)}else add('box',mul(place(0,v,0),rot,S(L,rh-.012,W)),jit(base,.12),210,v)}
+      for(const u of[-L/2+.04,L/2-.04])add('box',mul(place(u,y0,W*.55),rot,S(.07,H,.05)),[.42,.3,.18],MF.wood,y0+H);return}
+    // poles: a palisade of straight saplings
+    const n=Math.max(3,Math.round(L/.075));for(let i=0;i<n;i++){const u=-L/2+(i+.5)*L/n;if(inDoor(u,y0+.1))continue;const hh=H*(.94+R()*.1);add('cyl',mul(place(u,y0,0),S(.036,hh,.036)),jit([.5,.38,.24],.2),MF.bark,y0)}
+    add('cyl',mul(place(-L/2,y0+H*.75,W*.6),rot,M4.RZ(-Math.PI/2),S(.018,L,.018)),[.55,.42,.25],MF.wood,y0+H)};
+  const span=()=>{const alongX=q.sx>=q.sz,L=alongX?q.sx:q.sz,W=alongX?q.sz:q.sx,H=q.sy,y0=-H/2;if((m==='wood'||m==='log')&&(k==='floor'||k==='deck'||k==='platform')){
+      const n=Math.max(2,Math.round(L/(tech.wood==='plank'?.17:.13)));for(let i=0;i<n;i++){const u=-L/2+(i+.5)*L/n;const M=alongX?T(u,y0,0):T(0,y0,u);
+        if(tech.wood==='plank')add('box',mul(M,alongX?M4.I():M4.RY(Math.PI/2),S(L/n-.012,H,W)),jit(base,.14),210,y0);else add('cyl',mul(alongX?T(u,y0+H/2,-W/2):T(-W/2,y0+H/2,u),alongX?M4.RX(Math.PI/2):M4.RZ(-Math.PI/2),S(L/n*.5,W,L/n*.5)),jit([.5,.37,.23],.18),MF.bark,y0)}return}
+    if(m==='stone'||m==='brick'){const cw=.35,n=Math.max(1,Math.round(L/cw)),nw=Math.max(1,Math.round(W/cw));for(let i=0;i<n;i++)for(let j=0;j<nw;j++){const u=-L/2+(i+.5)*L/n,w=-W/2+(j+.5)*W/nw;add('box',mul(alongX?T(u,y0,w):T(w,y0,u),S(L/n-.015,H,W/nw-.015)),jit(base,.15),f,y0)}return}
+    add('box',mul(T(0,y0,0),S(q.sx,q.sy,q.sz)),base,f,y0)};
+  const blocks=()=>{const H=q.sy,y0=-H/2,cw=m==='brick'?.2:.3,ch=m==='brick'?.09:.22,nx=Math.max(1,Math.round(q.sx/cw)),nz=Math.max(1,Math.round(q.sz/cw)),ny=Math.max(1,Math.round(H/ch)),rough=m==='stone'&&tech.stone==='rubble';
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)for(let l=0;l<nz;l++){if(nx>2&&nz>2&&i>0&&i<nx-1&&l>0&&l<nz-1&&j<ny-1)continue;const x=-q.sx/2+(i+.5)*q.sx/nx,z=-q.sz/2+(l+.5)*q.sz/nz,y=y0+j*H/ny;
+      if(rough)add('rock2',mul(T(x,y+H/ny/2,z),M4.RY(R()*6),S(q.sx/nx*.6,H/ny*.62,q.sz/nz*.6)),jit(base,.3),MF.stone,y);else add('box',mul(T(x,y,z),S(q.sx/nx-.012,H/ny-.012,q.sz/nz-.012)),jit(base,.16),f,y)}};
+  const roof=()=>{const th=q.th||.14,cover=q.mat==='thatch'||q.mat==='reed'?(tech.roof==='thatch'?'thatch':tech.roof):q.mat==='wood'?(tech.roof==='tile'?'shingle':tech.roof==='thatch'?'shingle':tech.roof):'plain';
+    if(q.shape==='cone'||q.shape==='dome'){const Rr=q.sx*(q.shape==='cone'?.62:.5),H=q.sy,y0=-H/2,np=8;for(let i=0;i<np;i++){const a=i/np*6.283;add('cyl',mul(T(Math.cos(a)*Rr,y0,Math.sin(a)*Rr),M4.RY(-a),M4.RZ(Math.atan2(Rr,H)),S(.02,Math.hypot(Rr,H),.02)),[.48,.35,.2],MF.wood,y0)}
+      add(q.shape==='cone'?'cone':'sph',q.shape==='cone'?mul(T(0,y0,0),S(Rr*.97,H*.97,Rr*.97)):mul(T(0,y0,0),S(Rr*.97,H*.97,Rr*.97)),[base[0]*.72,base[1]*.66,base[2]*.55],cover==='thatch'?MF.thatch:f,y0+1e-4);
+      const rings=Math.max(3,Math.round(H/.13));for(let r=0;r<rings;r++){const t=r/rings,rr=q.shape==='cone'?Rr*(1-t):Rr*Math.cos(t*1.45),y=q.shape==='cone'?y0+H*t:y0+H*Math.sin(t*1.45),seg=Math.max(5,Math.round(rr*6.283/.22));
+        for(let i=0;i<seg;i++){const a=(i+(r%2)*.5)/seg*6.283;const sl=rr*6.283/seg*1.15,rad=Math.max(.05,H/rings*.75);add(cover==='thatch'?'cyl':'box',cover==='thatch'?mul(T(Math.cos(a)*rr,y+rad*.6,Math.sin(a)*rr),M4.RY(-a),T(0,0,-sl/2),M4.RX(Math.PI/2),S(rad,sl,rad*.75)):mul(T(Math.cos(a)*rr,y,Math.sin(a)*rr),M4.RY(-a+Math.PI/2),M4.RX(-.5),S(rr*6.283/seg*1.1,.03,.16)),jit(base,.14),cover==='thatch'?MF.thatch:f,y)}}return}
+    const hz=q.sz/2,a=Math.atan2(q.sy,hz),Ls=Math.hypot(hz,q.sy);
+    for(const sd of[-1,1]){const SL=mul(T(0,0,sd*hz/2),M4.RX(sd*a));const nr=Math.max(3,Math.round(q.sx/.42));for(let i=0;i<=nr;i++){const x=-q.sx/2+i*q.sx/nr;add('box',mul(SL,T(x,-.06,-Ls/2),S(.05,.06,Ls)),[.46,.33,.19],MF.wood,-q.sy/2)}
+      const rowH=cover==='thatch'?.13:cover==='tile'?.11:.12,rows=Math.max(3,Math.round(Ls/rowH));for(let r=0;r<rows;r++){const zz=(Ls/2-(r+.5)*Ls/rows)*-sd*-1,zl=sd>0?-Ls/2+(r+.5)*Ls/rows:Ls/2-(r+.5)*Ls/rows;const yy=-q.sy/2+(r+.5)/rows*q.sy;
+        if(cover==='thatch')add('cyl',mul(SL,T(-q.sx/2-.04,th*.3,zl),M4.RZ(-Math.PI/2),S(th*.55,q.sx+.08,th*.45)),jit(base,.12),MF.thatch,yy);
+        else{const cw=cover==='tile'?.17:.2,nc=Math.max(2,Math.round(q.sx/cw));for(let i=0;i<nc;i++){const x=-q.sx/2+(i+.5+(r%2)*.5)*q.sx/nc;if(x>q.sx/2)continue;add('box',mul(SL,T(x,.0,zl),M4.RX(sd*.12),T(0,0,-rowH*.6),S(q.sx/nc-.01,cover==='tile'?.035:.025,rowH*1.25)),cover==='tile'?jit([.66,.33,.2],.16):jit(base,.2),cover==='tile'?180:210,yy)}}}}
+    add('cyl',mul(T(-q.sx/2,q.sy/2,0),M4.RZ(-Math.PI/2),S(.05,q.sx,.05)),[.42,.3,.17],MF.wood,q.sy/2)};
+  const col=()=>{if(m==='stone'||m==='brick'){const n=Math.max(2,Math.round(q.sy/.28));for(let i=0;i<n;i++){const y=-q.sy/2+i*q.sy/n;add('cyl',mul(T(0,y,0),S(q.sx/2,q.sy/n-.01,q.sz/2)),jit(base,.1),f,y)}return}
+    add((m==='wood'||m==='log'||m==='metal')?'cyl':'box',mul(T(0,-q.sy/2,0),S((m==='wood'||m==='log'||m==='metal')?q.sx/2:q.sx,q.sy,(m==='wood'||m==='log'||m==='metal')?q.sz/2:q.sz)),base,f,-q.sy/2)};
+  if(k==='wall')wall();else if(k==='floor'||k==='deck'||k==='platform'||(k==='beam'&&(m==='stone'||m==='brick')))span();else if(k==='block'||k==='chimney')blocks();else if(k==='roof')roof();
+  else if(k==='post'||k==='leg'||k==='column'||k==='pier')col();else U.push({whole:1,y:0});
+  U.sort((a,b)=>a.y-b.y);UCACHE.set(q,{key,u:U});return U}
+// draw one part unit by unit; `count` units are in place, the newest one still settling
+function drawUnits(M,q,s,t,count,settle){const U=unitsOf(q,s);if(U.length===1&&U[0].whole){if(count>=1)drawPiece(M,q,s,t);return 0}const n=Math.min(count,U.length);
+  for(let i=0;i<n;i++){const u=U[i];let MM=M4.mul(M,u.M);if(settle&&i===n-1&&settle<1){const e=1-Math.pow(1-settle,3);MM=M4.mul(M4.T(0,(1-e)*.35,0),MM)}P3(u.p,MM,u.c[0],u.c[1],u.c[2],u.f)}
+  if(q.k==='wall'&&q.door&&n>=U.length)P3('box',M4.mul(M,M4.mul(M4.T(q.sx>=q.sz?0:q.sx/2+.005,-q.sy/2,q.sx>=q.sz?q.sz/2+.005:0),M4.S(q.sx>=q.sz?.32:.02,q.sy*.6,q.sx>=q.sz?.02:.32))),.3,.2,.12,MF.wood);return U.length}
+function unitCount(q,s){const U=unitsOf(q,s);return U.length===1&&U[0].whole?1:U.length}
+// the building site: stakes and string, scaffolding, piles of what is still to come
+function drawSite(g,o,s,baseY,n,cur,frac){const X0=o.X+s.x,Z0=o.Y+s.y,w=s.w,d=s.d,top=cur?cur.y+cur.sy*frac:0;
+  if((s.prog||0)<.04){for(const[a,b]of[[0,0],[w,0],[0,d],[w,d]])P3('cyl',TRS(X0+a,baseY,Z0+b,0,.018,.32,.018),.62,.5,.32,MF.wood);for(const[a,b,c,e]of[[0,0,w,0],[0,d,w,d],[0,0,0,d],[w,0,w,d]]){const L=Math.hypot(c-a,e-b);P3('box',TRS(X0+(a+c)/2,baseY+.26,Z0+(b+e)/2,Math.atan2(c-a,e-b),.006,.006,L),.92,.9,.82,0)}}
+  if(top>.45){const H=top+.55,sp=.85;for(let x=-.22;x<=w+.23;x+=Math.max(.5,(w+.44)/Math.ceil((w+.44)/sp)))for(const z of[-.22,d+.22])P3('cyl',TRS(X0+x,baseY,Z0+z,0,.022,H,.022),.62,.5,.32,MF.wood);
+    for(let z=-.22;z<=d+.23;z+=Math.max(.5,(d+.44)/Math.ceil((d+.44)/sp)))for(const x of[-.22,w+.22])P3('cyl',TRS(X0+x,baseY,Z0+z,0,.022,H,.022),.62,.5,.32,MF.wood);
+    for(let y=.9;y<top+.3;y+=.9){P3('box',TRS(X0+w/2,baseY+y,Z0-.22,0,w+.5,.03,.16),.7,.56,.36,210);P3('box',TRS(X0+w/2,baseY+y,Z0+d+.22,0,w+.5,.03,.16),.7,.56,.36,210);P3('box',TRS(X0-.22,baseY+y,Z0+d/2,0,.16,.03,d+.5),.7,.56,.36,210);P3('box',TRS(X0+w+.22,baseY+y,Z0+d/2,0,.16,.03,d+.5),.7,.56,.36,210)}}
+  // materials still to be laid
+  let left=0,mat=cur?cur.mat:'wood';for(let i=n;i<s.bp.length;i++)left+=unitCount(s.bp[i],s);const piles=Math.min(14,Math.ceil(left/10));const px=X0-.55,pz=Z0+d*.3;
+  for(let i=0;i<piles;i++){const row=Math.floor(i/4),c=i%4;if(mat==='stone'){P3('rock2',TRS(px+(c-1.5)*.16+row*.05,baseY+.06+row*.09,pz+(i%3)*.1,i,.1,.07,.09),.62,.6,.56,MF.stone)}
+    else if(mat==='brick'||mat==='clay'){P3('box',TRS(px,baseY+row*.08,pz+(c-1.5)*.13,0,.24,.07,.11),.7,.38,.26,0)}
+    else if(mat==='thatch'||mat==='reed'){P3('cyl',TRS(px+(c-1.5)*.14,baseY+.05+row*.1,pz,0,.05,.5,.05,Math.PI/2,0),.8,.68,.38,MF.thatch)}
+    else P3('cyl',TRS(px,baseY+.06+row*.11,pz+(c-1.5)*.12+(row%2)*.06,0,.055,1.1,.055,Math.PI/2,0),.52,.37,.22,MF.bark)}}
+// home huts go up in stages: stakes and string, poles raised one by one and lashed, then the covering row by row
+function hutBuild3(u,X,Y,Z,sz,c1,cm){const pr=u.prog||0,D=u.design||{},np=8,R0=.46*sz,H=1.15*sz*(D.ht||1);
+  if(pr<.12){for(let k=0;k<np;k++){const a=k/np*6.283;P3('cyl',TRS(X+Math.cos(a)*R0,Y,Z+Math.sin(a)*R0,0,.015,.22,.015),.62,.5,.32,MF.wood)}for(let k=0;k<np;k++){const a=k/np*6.283,b=(k+1)/np*6.283,x1=Math.cos(a)*R0,z1=Math.sin(a)*R0,x2=Math.cos(b)*R0,z2=Math.sin(b)*R0;P3('box',TRS(X+(x1+x2)/2,Y+.18,Z+(z1+z2)/2,Math.atan2(x2-x1,z2-z1),.005,.005,Math.hypot(x2-x1,z2-z1)),.92,.9,.82,0)}return}
+  const poles=Math.min(np,Math.ceil(clamp((pr-.12)/.33,0,1)*np));for(let k=0;k<poles;k++){const a=k/np*6.283,tilt=Math.atan2(R0,H);P3('cyl',M4.mul(M4.T(X+Math.cos(a)*R0,Y,Z+Math.sin(a)*R0),M4.mul(M4.RY(-a),M4.mul(M4.RZ(tilt),M4.S(.026,Math.hypot(R0,H)*1.06,.026)))),.48,.35,.2,MF.wood)}
+  if(poles>=np&&pr>.42)P3('sph',TRS(X,Y+H*.97,Z,0,.05,.06,.05),.55,.45,.3,MF.wood);
+  if(pr>.48){const rows=Math.max(4,Math.round(H/.14)),done=Math.floor(clamp((pr-.48)/.52,0,1)*rows*12);let c=0;
+    for(let r=0;r<rows&&c<done;r++){const t=r/rows,rr=R0*(1-t)+.02,y=Y+H*t,seg=Math.max(5,Math.round(rr*6.283/.2));for(let i=0;i<seg&&c<done;i++,c++){const a=(i+(r%2)*.5)/seg*6.283,sl=rr*6.283/seg*1.2;P3('cyl',M4.mul(M4.T(X+Math.cos(a)*rr,y+.07,Z+Math.sin(a)*rr),M4.mul(M4.RY(-a),M4.mul(M4.T(0,0,-sl/2),M4.mul(M4.RX(Math.PI/2),M4.S(.085,sl,.065))))),c1[0]*(.9+((r*7+i)%5)*.04),c1[1]*(.9+((r*3+i)%4)*.04),c1[2],cm)}}}
+  // a small heap of what is still to come
+  const left=Math.ceil((1-pr)*6);for(let i=0;i<left;i++)P3('cyl',TRS(X+R0+.35,Y+.05+Math.floor(i/3)*.09,Z+(i%3-1)*.11,0,.04,.9,.04,Math.PI/2,0),.52,.37,.22,MF.bark)}
 
 /* ---------- TRACKS: footprints of people and animals, shaped by species, sized and sunk by weight ----------
    Each footfall is placed by stride as a creature moves. How deep it sinks comes from pressure (weight
