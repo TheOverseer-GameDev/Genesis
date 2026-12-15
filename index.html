@@ -299,6 +299,7 @@ canvas#view{touch-action:none}
 .langTog{margin-left:auto;display:flex;gap:4px}.langTog button{font-size:11px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:#14463f;color:#bfe9da;cursor:pointer}.langTog button.on{background:linear-gradient(180deg,#34d399,#119b72);color:#032}
 .talkList{max-height:44vh;overflow:auto}.tl{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.tl .tt{float:right;font-size:11px;color:var(--dim)}.tl .to{color:var(--dim);font-weight:400}.tl .tx{margin-top:2px;color:#e6f6f1}.tl .tx.nat{font-style:italic;letter-spacing:.02em;color:#ffe9b8;word-break:break-word}.tl.song .tx{color:#c4b5fd}
 .invRow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.invRow img{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);flex:none}
+#tourBtn{position:absolute;right:10px;bottom:230px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}#tourBtn.on{background:rgba(110,231,183,.35)}body.photo #tourBtn{opacity:.35}
 #photoBtn{position:absolute;right:10px;bottom:190px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}
 body.photo #topLeft,body.photo #islandBar,body.photo #minimapWrap,body.photo #toasts,body.photo #inspector,body.photo #writeBar,body.photo #quick,body.photo #palette,body.photo #panel,body.photo #tabs,body.photo .stat,body.photo #resBtn,body.photo #r3Btn,body.photo #soundBtn,body.photo #placeHint{visibility:hidden!important}
 body.photo #photoBtn{opacity:.35}
@@ -306,7 +307,7 @@ body.photo #viewWrap{position:fixed!important;left:0!important;top:0!important;r
 body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
 #resBtn{position:absolute;right:10px;bottom:154px;width:40px;height:30px;border-radius:10px;font-size:9px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da;letter-spacing:.3px}
 #r3Btn{position:absolute;right:10px;bottom:108px;width:40px;height:40px;border-radius:12px;font-size:13px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da}
-@media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:182px;width:38px}}
+@media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:182px;width:38px}#tourBtn{bottom:220px;width:38px}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a30"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
@@ -335,6 +336,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
     <button id="soundBtn" class="glass" title="Sound off (tap for ambient sound)">🔈</button>
     <button id="r3Btn" class="glass" title="Switch to the 3D view">3D</button>
     <button id="resBtn" class="glass" title="Render resolution: Auto adapts to your device">AUTO</button>
+    <button id="tourBtn" class="glass" title="Cinematic tour: the camera wanders between your people and the sights (tap again or drag to stop)">🎬</button>
     <button id="photoBtn" class="glass" title="Photo mode: hide everything but the world (tap again to return)">📷</button>
     <div id="minimapWrap" class="glass"><canvas id="minimap" width="74" height="74"></canvas><div id="miniLbl">FROM ABOVE</div></div>
     <div id="toasts"></div>
@@ -465,7 +467,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v51 night & seasons</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v52 cinematic tour</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -473,6 +475,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v52</b> · CINEMATIC TOUR (🎬 button): the camera drifts on its own between your people, their homes, the fire, the coast and sweeping views of the whole island — pair it with 📷 for a full-screen film of your world; tap or drag to take the camera back</li>
       <li><b>v51</b> · NIGHT & SEASONS: bats flit at dusk and dawn, an owl keeps watch from a branch with glowing eyes, glow-worms shine in summer grass, dew glistens in the moonlight; spring petals drift from blossoming trees, summer pollen floats in the sunlight, frost sparkles on winter mornings and icicles hang from the eaves</li>
       <li><b>v50</b> · FIRE: flames now rise in layered, licking tongues with a hot core over a glowing, pulsing ember bed; smoke bends and drifts with the wind; blackened charcoal marks stay where old fires burned</li>
       <li><b>v49</b> · WATER & SKY: waves curl and break into white water on the beaches and leave a lingering wash line; foam lines run along river banks; water near the shore mirrors the dark of the land; clouds glow orange from beneath at sunrise and sunset with silver linings toward the sun; the moon waxes and wanes through its phases</li>
@@ -2468,6 +2471,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('.ctoggle');if(t)
 if(innerWidth<=760)$('#cfgCard').classList.add('collapsed');
 $('#soundBtn').onclick=e=>{e.stopPropagation();toggleSound()};
 $('#r3Btn').onclick=e=>{e.stopPropagation();setR3(!R3.on)};
+$('#tourBtn').onclick=e=>{e.stopPropagation();let on=false;try{if(!R3.on){toast('The tour needs the 3D view.');return}R3.tour=R3.tour?null:{};on=!!R3.tour}catch(_){}e.currentTarget.classList.toggle('on',on);if(on)toast('Cinematic tour — tap 🎬 or drag to stop. Try 📷 for full screen.')};
 $('#photoBtn').onclick=e=>{e.stopPropagation();const on=document.body.classList.toggle('photo');try{R3.photo=on}catch(_){}if(on)toast('Photo mode — drag to look around, tap 📷 to return');setTimeout(()=>{try{window.dispatchEvent(new Event('resize'))}catch(_){}},50)};
 {const RES=['auto','sharp','ultra','battery'],LBL={auto:'AUTO',sharp:'HD',ultra:'ULTRA',battery:'SAVE'},TIP={auto:'Resolution adapts to your device (renders above screen resolution when it can)',sharp:'1.5× supersampled',ultra:'2× supersampled — sharpest, heaviest',battery:'Lower resolution to save battery'};const b=$('#resBtn');let cur='auto';try{cur=localStorage.getItem('genesis-res')||'auto'}catch(_){}const show=()=>{b.textContent=LBL[cur];b.title=TIP[cur];let on=false;try{on=R3.on}catch(_){}b.style.display=on?'block':'none'};setTimeout(show,0);setInterval(show,1500);
   b.onclick=e=>{e.stopPropagation();cur=RES[(RES.indexOf(cur)+1)%RES.length];try{localStorage.setItem('genesis-res',cur)}catch(_){}R3.res=cur;R3.ql=0;show();toast('Resolution: '+LBL[cur]+' — '+TIP[cur])}}
@@ -5327,7 +5331,8 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   // render above screen resolution when the device can afford it (supersampling); step down when it can't
   let DPR=RM==='ultra'?base*2:RM==='sharp'?base*1.5:RM==='battery'?Math.min(1,base)*.75:QL<0?Math.min(2,base)*1.5:QL>=1?(QL>=2?.8:1):Math.min(2,base);if(RM==='auto'&&LOWQ)DPR*=.7;DPR=Math.min(DPR,Math.sqrt(8.3e6/Math.max(1,W*H)));R3.dpr=DPR;if(cvv.width!==Math.round(W*DPR)||cvv.height!==Math.round(H*DPR)){cvv.width=Math.round(W*DPR);cvv.height=Math.round(H*DPR)}
   R3.t+=dt;const g=viewI;if(!g)return;useIsland(g);const o=wo3(g),cam=R3.cam;if(R3.isl!==g){R3.isl=g;cam.tx=o.X+N/2;cam.tz=o.Y+N/2}
-  if(follow&&selected){const h=byId(selected);if(h&&h.alive&&!h.away){cam.tx=lerp(cam.tx,o.X+h.x,Math.min(1,dt*3));cam.tz=lerp(cam.tz,o.Y+h.y,Math.min(1,dt*3))}}
+  if(R3.tour)r3Tour(g,o,dt);
+  if(follow&&selected&&!R3.tour){const h=byId(selected);if(h&&h.alive&&!h.away){cam.tx=lerp(cam.tx,o.X+h.x,Math.min(1,dt*3));cam.tz=lerp(cam.tz,o.Y+h.y,Math.min(1,dt*3))}}
   const lx=cam.tx-o.X,lz=cam.tz-o.Y;cam.ty=lerp(cam.ty,Math.max(0,hAt3(g,clamp(lx,0,N-1),clamp(lz,0,N-1))),Math.min(1,dt*4));
   const ce=Math.cos(cam.pitch),eye=[cam.tx+Math.sin(cam.yaw)*ce*cam.dist,cam.ty+Math.sin(cam.pitch)*cam.dist,cam.tz+Math.cos(cam.yaw)*ce*cam.dist],V=M4.look(eye,[cam.tx,cam.ty,cam.tz],[0,1,0]),Pm=M4.persp(38*Math.PI/180,W/H,.12,900),VP=M4.mul(Pm,V);R3.vp=VP;R3.eye=eye;
   const L=r3Light();for(const k in R3.prim)R3.prim[k].n=0;R3.flames=[];R3.lights=[];
@@ -5391,7 +5396,7 @@ function r3Input(){const vw=$('#viewWrap'),P=new Map();let pinch=null,down=null;
   const stop=e=>{if(!R3.on||e.target!==cv)return false;e.stopImmediatePropagation();return true};
   for(const ev of['mousedown','mousemove','mouseup','click','dblclick','touchstart','touchmove','touchend'])vw.addEventListener(ev,e=>{if(stop(e)&&ev.startsWith('touch'))e.preventDefault()},{capture:true,passive:false});
   vw.addEventListener('contextmenu',e=>{if(R3.on&&e.target===cv)e.preventDefault()},{capture:true});
-  vw.addEventListener('pointerdown',e=>{if(!stop(e))return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});down={x:e.clientX,y:e.clientY,t:performance.now(),b:e.button,moved:false};if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),my:(a.y+b.y)/2}}},{capture:true});
+  vw.addEventListener('pointerdown',e=>{if(!stop(e))return;if(R3.tour&&!document.body.classList.contains('photo')){R3.tour=null;const tb=$('#tourBtn');if(tb)tb.classList.remove('on')}cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});down={x:e.clientX,y:e.clientY,t:performance.now(),b:e.button,moved:false};if(P.size===2){const[a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),my:(a.y+b.y)/2}}},{capture:true});
   vw.addEventListener('pointermove',e=>{if(!R3.on||e.target!==cv)return;e.stopImmediatePropagation();const pr=P.get(e.pointerId);if(!pr)return;const dx=e.clientX-pr.x,dy=e.clientY-pr.y;P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.moved=true;const c=R3.cam;
     if(P.size===2&&pinch){const[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x),my=(a.y+b.y)/2;c.dist=clamp(c.dist*pinch.d/Math.max(1,d),5,260);c.yaw-=(an-pinch.a);c.pitch=clamp(c.pitch+(my-pinch.my)*.006,.18,1.48);pinch={d,a:an,my};return}
     if(down&&(down.b===2||e.shiftKey)){c.yaw-=dx*.006;c.pitch=clamp(c.pitch+dy*.005,.18,1.48);return}
@@ -5505,6 +5510,17 @@ function r3Season(g,o,dt){if(LOWQ)return;const es=effSeason(),cam=R3.cam,t=realT
   // summer midday: drifting pollen and seeds catching the sun
   if(es===1&&hr>=11&&hr<17&&cam.dist<22&&!isRaining()){const W=typeof wxWind==='function'?wxWind():[.3,0];for(let k=0;k<40;k++){const u=(t*.05+vh(k,1,5))%1,x=cam.tx+(vh(k,2,5)-.5)*10+W[0]*u*6,z=cam.tz+(vh(k,3,5)-.5)*10+W[1]*u*6,lx=x-o.X,lz=z-o.Y;if(lx<0||lz<0||lx>=N||lz>=N)continue;const gy=Math.max(0,hAt3(g,lx,lz));
     P3('sph',TRS(x,gy+.4+vh(k,4,5)*1.4+Math.sin(t+k)*.1,z,0,.006,.006,.006),1,.97,.85,2.3)}}}
+
+/* ---------- cinematic tour: the camera wanders on its own between lives and places ---------- */
+function r3TourShots(g,o){const S=[],L=g.humans.filter(h=>h.alive&&!h.away);for(const h of L.slice(0,6))S.push({kind:'person',h,dist:2.6+R2()*1.4,pitch:.22+R2()*.15,orbit:.12});
+  if(g.huts.length){const u=g.huts[(R2()*g.huts.length)|0];S.push({kind:'place',x:o.X+u.x+.5,z:o.Y+u.y+.5,dist:9,pitch:.32,orbit:.06})}
+  const W=R3.wild;if(W&&W.coast.length){const c=W.coast[(R2()*W.coast.length)|0];S.push({kind:'place',x:o.X+c[0],z:o.Y+c[1],dist:7,pitch:.22,orbit:.05})}
+  if(g.fires.length){const f=g.fires[0];S.push({kind:'place',x:o.X+f.x+.5,z:o.Y+f.y+.5,dist:3,pitch:.3,orbit:.15})}
+  S.push({kind:'place',x:o.X+N/2,z:o.Y+N/2,dist:38,pitch:.45,orbit:.03});for(let i=S.length-1;i>0;i--){const j=(R2()*(i+1))|0;[S[i],S[j]]=[S[j],S[i]]}return S}
+function r3Tour(g,o,dt){const T=R3.tour,cam=R3.cam;if(!T.shots||!T.shots.length||T.g!==g){T.shots=r3TourShots(g,o);T.i=0;T.t=0;T.g=g}T.t+=dt;const sh=T.shots[T.i%T.shots.length],hold=sh.kind==='person'?11:9;
+  let tx=sh.x,tz=sh.z;if(sh.kind==='person'){if(!sh.h.alive||sh.h.away||withIsland(g,()=>indoors(sh.h))){T.t=hold+1}else{tx=o.X+sh.h.x;tz=o.Y+sh.h.y;selected=sh.h.id}}else if(T.t<.1)selected=null;
+  const k=Math.min(1,dt*(T.t<2.5?1.1:2.5));cam.tx+=(tx-cam.tx)*k;cam.tz+=(tz-cam.tz)*k;cam.dist+=(sh.dist-cam.dist)*Math.min(1,dt*.9);cam.pitch+=(sh.pitch-cam.pitch)*Math.min(1,dt*.9);cam.yaw+=sh.orbit*dt;
+  if(T.t>hold){T.i++;T.t=0;if(T.i>=T.shots.length){T.shots=r3TourShots(g,o);T.i=0}}}
 
 /* ---------- CLOTHING ENGINE: whatever people invent to wear becomes a unique garment ----------
    An invented item's name and materials decide what it is (hat, hood, crown, mask, necklace, bracelet,
