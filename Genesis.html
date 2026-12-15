@@ -317,7 +317,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
 #peoplesCard .pRow{padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);margin-top:6px;cursor:pointer}#peoplesCard .pRow.on{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 #peoplesCard .pTop{display:flex;justify-content:space-between;font-size:13px}#peoplesCard .pTop span{opacity:.75}#peoplesCard .pTr{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:12px}#peoplesCard .pTr i{opacity:.6}
 .tchip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;color:#f4fbf8;background:color-mix(in srgb,var(--tc) 22%,transparent);border:1px solid color-mix(in srgb,var(--tc) 65%,transparent);white-space:nowrap}
-.tchip b{font-weight:800;opacity:.9}#inspector h3 .tchip{margin-left:6px;vertical-align:middle}
+.tchip b{font-weight:800;opacity:.9}#peoplesCard .pRels{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#peoplesCard .pRel{font-size:12px;padding:1px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);color:var(--rc)}#peoplesCard .pRel small{opacity:.85;margin-left:2px}#peoplesCard .pChief{font-size:11.5px;opacity:.7;margin-top:5px}#inspector h3 .tchip{margin-left:6px;vertical-align:middle}
 .isle .tdots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.isle .tdots i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 /* ---- v72 AAA layer ---- */
 #moment .era{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
@@ -585,7 +585,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v76 crystal clear</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v77 peoples &amp; borders</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -593,6 +593,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v77</b> · PEOPLES &amp; BORDERS (roadmap 1 + 2): tribes now have relationships that grow from how their members treat each other, from marriages and shared family, and strain when food is short and they live close: allied 🤝, friendly 🙂, keeping apart ⚖️, wary 😠, or feud ⚔️. Allies share meals; wary peoples quarrel over hunting grounds; feuding people sometimes come to blows, and elders can make peace. Small allied tribes may become one people. Each tribe looks to a chief (the respected elder). Each people's land shows on the ground as a soft tint with a clean border line in their colour (⚙ to hide). AI minds now know their people, their chief, and how they stand with their neighbours. See it all in ‘Peoples of the world’</li>
       <li><b>v76</b> · CRYSTAL CLEAR: sharpening that brings out fine detail without halos; far less distance haze and only a whisper of morning mist; gentler glow; edge smoothing only on true edges; phones draw closer to their screen's real resolution (and still step down if they slow); the miniature blur and depth of field are now off unless you switch them on in ⚙; the see-through patch in trees in front of your people is smaller</li>
       <li><b>v75</b> · ULTRA, PEOPLES &amp; PACE: capable PCs switch to Ultra by themselves (sharper 16-tap shadows over the whole view, a 4096 shadow map, full-resolution soft shading with light bouncing colour off the ground, depth of field, water that reflects the shore and trees, supersampled edges, longer grass and detailed trees further out; phones unchanged). Every person now belongs to a tribe with its own name, colour and sign: see ‘Peoples of the world’ in the World tab, coloured dots on each island tab, a chip on each person, and a dot by their name in 3D. Families who settle far apart can become a new people. Time is calmer: ▶ is now a 75-second day, with long, gentle dawns and dusks, so people walk at a natural pace. Rivers no longer show zig-zag lines; their foam drifts smoothly with the current. Misty mornings.</li>
       <li><b>v74</b> · A SOFTER, SUNNIER WORLD (first Tiny Glade-style pass): warmer sunlight and softer shadows; brighter yellow-green meadows with gentle lighter and darker patches; warmer, paler stone; puffier, softly lit tree canopies and fresher pines; thicker, taller grass; wildflowers in white, yellow, pink, lavender and orange drifting through meadows in spring and summer; a miniature (tilt-shift) blur at the top and bottom of the view when you look from above (⚙ to turn off)</li>
@@ -1354,7 +1355,7 @@ function startActivity(h,k,hr){
     case 'teach':{const kid=h.children.map(byId).find(k=>isAlive(k)&&k.age<14);if(!kid)return false;const kt=tileOf(kid);
       if(goTask(h,'teach',i=>cheb(i,kt)<=1,2,{kid:kid.id},900))return true;return false}
     case 'talk':{
-      let best=null,bd=1e9;for(const o of living())if(o!==h&&!(o.task&&o.task.kind==='sleep')){const d=dist(h,o)-(h.rel[o.id]||0)*.05;if(d<bd){bd=d;best=o}}
+      let best=null,bd=1e9;for(const o of living())if(o!==h&&!(o.task&&o.task.kind==='sleep')){const d=dist(h,o)-(h.rel[o.id]||0)*.05+(typeof tribeTalkBias==='function'?tribeTalkBias(h,o):0);if(d<bd){bd=d;best=o}}
       if(!best)return false;const ot=tileOf(best);
       if(goTask(h,'talk',i=>cheb(i,ot)<=1,2,{w:best.id},2500))return true;return false}
     case 'pray':stayTask(h,'pray',2);return true;
@@ -2653,7 +2654,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('.ctoggle');if(t)
 if(innerWidth<=760)$('#cfgCard').classList.add('collapsed');
 $('#soundBtn').onclick=e=>{e.stopPropagation();toggleSound()};
 $('#r3Btn').onclick=e=>{e.stopPropagation();setR3(!R3.on)};
-{const P=$('#gfxPanel'),ITEMS=[['cine','Cinematic moments'],['music','Music'],['score','Background score'],['uisfx','Interface sounds'],['haptic','Vibration on big moments (phones)'],['ultra','Ultra quality on capable PCs'],['dof','Depth of field (Ultra)'],['reflect','Water reflections (Ultra)'],['shadows','Shadows'],['tilt','Miniature blur (tilt-shift)'],['ao','Soft shading'],['bloom','Glow'],['grass','Grass & small plants'],['life','Birds, fish & night life'],['fx','Falling leaves & effects'],['far','Far islands']];
+{const P=$('#gfxPanel'),ITEMS=[['cine','Cinematic moments'],['music','Music'],['score','Background score'],['uisfx','Interface sounds'],['haptic','Vibration on big moments (phones)'],['borders','Tribe territory borders'],['ultra','Ultra quality on capable PCs'],['dof','Depth of field (Ultra)'],['reflect','Water reflections (Ultra)'],['shadows','Shadows'],['tilt','Miniature blur (tilt-shift)'],['ao','Soft shading'],['bloom','Glow'],['grass','Grass & small plants'],['life','Birds, fish & night life'],['fx','Falling leaves & effects'],['far','Far islands']];
   const draw=()=>{let G2={};try{G2=Object.assign({cine:1,music:1,score:1,shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1},JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(_){}P.innerHTML='<b>GRAPHICS</b>'+ITEMS.map(([k,l])=>`<label><span>${l}</span><input type="checkbox" data-k="${k}" ${G2[k]?'checked':''}></label>`).join('')+'<div class="hint" style="margin-top:6px;opacity:.7;font-size:11px">Turn things off if your phone runs slowly.</div>';
     P.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{G2[inp.dataset.k]=inp.checked?1:0;try{localStorage.setItem('genesis-gfx',JSON.stringify(G2))}catch(_){}try{R3.gfx=null;for(const g of islands)g._st3=null}catch(_){}})};
   $('#gfxBtn').onclick=e=>{e.stopPropagation();if(P.style.display==='none'){draw();P.style.display='block'}else P.style.display='none'};P.onclick=e=>e.stopPropagation()}
@@ -2915,7 +2916,7 @@ function snapIsland(g){return{N:g.N,gen:g.gen,id:g.id,name:g.name,seed:g.seed,gl
   humans:g.humans.map(h=>{const c={};for(const k in h){if(k==='read'||k==='chunks'||k==='wrote')continue;c[k]=h[k]}c.mem=h.mem.slice(0,8);c.path=h.path.slice(0,2);
     c.bubble=h.bubble&&h.bubble.end>realTime?{text:h.bubble.text,left:h.bubble.end-Math.max(realTime,h.bubble.start),delay:Math.max(0,h.bubble.start-realTime)}:null;
     c.emote=h.emote&&h.emote.end>realTime?{e:h.emote.e,left:h.emote.end-realTime}:null;return c}),
-  structs:g.structs,tribes:g.tribes,dug:g.dug,plan:g.plan,power:g.power,age:g.age,deepFish:g.deepFish,trees:g.trees,rocks:g.rocks,animals:g.animals,stock:g.stock,fish:g.fish,treeStart:g.treeStart,bushes:g.bushes,huts:g.huts,fires:g.fires,graves:g.graves,marks:g.marks,log:g.log.slice(0,80),ledger:g.ledger.slice(0,150),prayers:g.prayers.slice(0,30),
+  structs:g.structs,tribes:g.tribes,trel:g.trel,dug:g.dug,plan:g.plan,power:g.power,age:g.age,deepFish:g.deepFish,trees:g.trees,rocks:g.rocks,animals:g.animals,stock:g.stock,fish:g.fish,treeStart:g.treeStart,bushes:g.bushes,huts:g.huts,fires:g.fires,graves:g.graves,marks:g.marks,log:g.log.slice(0,80),ledger:g.ledger.slice(0,150),prayers:g.prayers.slice(0,30),
   disc:g.disc,lost:g.lost||{},sig:g.sig,milestones:g.milestones,history:g.history.slice(-200)}}
 function sznOf(g){return g.rules.weather?Math.floor(Math.floor(g.tick/24)/DPS)%4:0}
 function applySnap(s,origin){
@@ -4900,7 +4901,7 @@ const FS_MESH=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vN;in vec3 vW;in vec3 vC;in vec3 vO;in vec4 vL;in float vE;in float vM;in float vA;in vec4 vTW;in vec3 vCen;
 uniform vec3 uSun;uniform vec3 uSunC;uniform vec3 uSky;uniform vec3 uGnd;uniform vec3 uFogC;uniform float uFog;uniform vec3 uCam;uniform sampler2DShadow uSh;uniform float uShOn;uniform float uShQ;uniform float uShTex;
-uniform vec4 uPL[12];uniform vec3 uPLC[12];uniform int uNPL;uniform float uTime;uniform float uCloud;uniform vec4 uOcc[4];uniform int uNOcc;uniform float uSnow;uniform float uQ;uniform sampler2D uHgt;uniform vec4 uIsl;uniform float uInst;uniform float uSeason;uniform float uLin;uniform float uWet;uniform float uNight;
+uniform vec4 uPL[12];uniform vec3 uPLC[12];uniform int uNPL;uniform float uTime;uniform float uCloud;uniform vec4 uOcc[4];uniform int uNOcc;uniform float uSnow;uniform float uQ;uniform sampler2D uHgt;uniform vec4 uIsl;uniform float uInst;uniform float uSeason;uniform sampler2D uTerr;uniform float uTerrOn;uniform float uLin;uniform float uWet;uniform float uNight;
 out vec4 o;
 vec3 lin(vec3 c){return uLin>.5?pow(max(c,0.),vec3(2.2)):c;}
 float hfog(vec3 p){vec3 rd=p-uCam;float L=length(rd),k=.18,y0=max(uCam.y,0.);float fy=rd.y/max(L,1e-3);float f=uFog*exp(-y0*k)*(abs(fy)>1e-3?(1.-exp(-L*fy*k))/(fy*k):L);return clamp(1.-exp(-f*1.6),0.,1.);}
@@ -4981,6 +4982,8 @@ if(uWet>.02&&!is(22.)){float up=smoothstep(.2,.8,ng.y);if(vM<-.5){float pud=smoo
   else if(!is(9.)){b*=1.-.22*uWet*(is(1.)?.5:1.);spec=max(spec,uWet*(.25+.3*up)*(is(1.)?.6:1.));shin=max(shin,70.);}}
 if(uSnow>.05&&vM>.5&&(vM<7.5||vM>16.5)&&!is(5.)&&!is(6.)){float sc=smoothstep(.3,.75,ng.y)*smoothstep(.15,.55,uSnow+(n3(vW*3.1)-.5)*.5);b=mix(b,vec3(.93,.95,.99),sc);trans*=1.-sc;H*=1.-sc;}
 if(hq&&H!=0.&&!is(22.))n=bumpN(n,H);
+// territory: each people's land, a soft tint with a clean border line in their colour
+if(uInst<.5&&uTerrOn>.5&&uIsl.w>.5){vec2 tuv=(vW.xz-uIsl.xy)/uIsl.z;if(tuv.x>0.&&tuv.y>0.&&tuv.x<1.&&tuv.y<1.){vec4 tt=texture(uTerr,tuv);float own=smoothstep(.04,.2,tt.r+tt.g+tt.b);b=mix(b,tt.rgb,own*.06*uTerrOn);float ln=smoothstep(.25,.75,tt.a);b=mix(b,mix(tt.rgb,vec3(1.),.15),ln*.7);}}
 // contact shadow where things meet the ground
 if(uInst>.5&&uIsl.w>.5&&!is(9.)&&!is(22.)){vec2 tuv=(vW.xz-uIsl.xy)/uIsl.z;if(tuv.x>0.&&tuv.y>0.&&tuv.x<1.&&tuv.y<1.){float gy=(texture(uHgt,tuv).r*12.-4.)*.42;ao*=mix(.5,1.,smoothstep(0.,.3,vW.y-gy));}}
 float sh=uShOn>.5?shad():1.;float cs=1.-uCloud*.55*smoothstep(.42,.72,n2(vW.xz*.045+vec2(uTime*.012,uTime*.007)));
@@ -5299,7 +5302,7 @@ function ppFinish(VP,Pm,L,eye,W,H){const gl=R3.gl,P=R3.pp,QL=R3.ql||0;gl.disable
   gl.uniform2f(c.uPx,1/P.w,1/P.h);gl.uniform3fv(c.uSunUV,sun);gl.uniform3fv(c.uSunC,L.sunC);gl.uniform1f(c.uExp,1);gl.uniform1f(c.uVib,.3);gl.uniform1f(c.uSharp,R3.ultra?.45:R3.mob?.8:.65);gl.uniform1f(c.uGI,aoOn&&R3.ultra?1:0);gl.uniform1f(c.uDOF,R3.ultra&&gfx('dof')&&!R3.photo?1:0);gl.uniformMatrix4fv(c.uIPc,false,M4.inv(Pm));gl.uniform1f(c.uTS,gfx('tilt')&&!R3.photo?clamp((R3.cam.dist-7)/18,0,1)*(R3.mob?.8:1):0);gl.uniform1f(c.uAOon,aoOn?1:0);gl.uniform1f(c.uBl,QL<2&&gfx('bloom')?.05:0);gl.uniform1f(c.uNight,L.night);gl.uniform1f(c.uT,R3.t%100);ppDraw(P.comp);gl.activeTexture(gl.TEXTURE0)}
 
 /* graphics settings chosen by the player */
-const GFX_DEF={ultra:1,dof:0,reflect:1,cine:1,music:1,score:1,uisfx:1,haptic:1,tilt:0,shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1};
+const GFX_DEF={borders:1,ultra:1,dof:0,reflect:1,cine:1,music:1,score:1,uisfx:1,haptic:1,tilt:0,shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1};
 function gfx(k){if(!R3.gfx){try{R3.gfx=Object.assign({},GFX_DEF,JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(e){R3.gfx=Object.assign({},GFX_DEF)}}return R3.gfx[k]}
 /* ---------- scene: everything on the islands, as parts ---------- */
 function personCloth(h){return!G.disc.weaving?mix(hex('#8a6a4a'),hex('#6e5238'),(h.id%3)/3):!(G.disc.dyes||G.disc.c_clothdye)?mix(hex('#cdbb94'),hex('#b8a47c'),(h.id%3)/3):CLOTH[h.look.cloth]}
@@ -5621,7 +5624,9 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;if(R3.mob==null){R3.mob=/Mobi|
   gl.disable(gl.DEPTH_TEST);const PS=R3.ps.u;gl.useProgram(R3.ps.p);gl.uniformMatrix4fv(PS.uIVP,false,M4.inv(VP));gl.uniform3fv(PS.uSun,L.sun);gl.uniform3fv(PS.uSunC,L.sunC);gl.uniform3fv(PS.uZen,L.zen);gl.uniform3fv(PS.uHor,L.hor);gl.uniform1f(PS.uNight,L.night);gl.uniform1f(PS.uTime,R3.t);gl.uniform1f(PS.uCloud,L.cl);gl.uniform1f(PS.uBow,r3Rainbow());gl.uniform1f(PS.uFlash,Math.min(1,flash*1.6));gl.uniform1f(PS.uPhase,((G.tick/24)%29.5)/29.5);gl.uniform1f(PS.uAur,r3Aurora(L));const MT=r3Meteor(L);gl.uniform4fv(PS.uMetH,MT[0]);gl.uniform4fv(PS.uMetT,MT[1]);gl.bindVertexArray(R3.skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
   const hrM=hourOf()+frac,mistK=Math.exp(-Math.pow((hrM-6.4)/1.3,2))*(G.wx&&G.wx.type==='clear'?1:.6)*(effSeason()===1?.5:1),fog=(G.wx&&G.rules.weather&&G.wx.type==='fog'?.05:0)+.0022+mistK*.0035+(LOWQ?.002:0),pm=R3.pm,U=pm.u;gl.useProgram(pm.p);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLVP,false,LVP);setCommon(U);gl.uniform3fv(U.uSun,L.sun);gl.uniform3fv(U.uSunC,L.sunC);gl.uniform3fv(U.uSky,L.sky);gl.uniform3fv(U.uGnd,L.gnd);gl.uniform3fv(U.uFogC,L.hor);gl.uniform1f(U.uFog,fog);gl.uniform3fv(U.uCam,eye);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);gl.uniform1f(U.uShQ,R3.ultra?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||QL>=2?0:QL>=1?1:2);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);gl.uniform1f(U.uNight,L.night);gl.uniform1f(U.uSeason,effSeason());
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);{let on=0;const TM=g._terrMap;if(!R3.terrTex){R3.terrTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R3.terrTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));for(const[pn,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,pn,v)}
+    gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,R3.terrTex);if(TM&&gfx('borders')&&R3.hIsl===g){if(R3.terrK!==g.id+':'+g._terrV){R3.terrK=g.id+':'+g._terrV;gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,TM.W,TM.W,0,gl.RGBA,gl.UNSIGNED_BYTE,TM.D)}on=1}
+    gl.uniform1i(U.uTerr,4);gl.uniform1f(U.uTerrOn,on);gl.activeTexture(gl.TEXTURE0)}gl.uniform1f(U.uShQ,R3.ultra?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||QL>=2?0:QL>=1?1:2);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);gl.uniform1f(U.uNight,L.night);gl.uniform1f(U.uSeason,effSeason());
   const occ=new Float32Array(16);R3.occ.forEach((p,i)=>occ.set([p[0],p[1],p[2],1],i*4));gl.uniform4fv(U.uOcc,occ);gl.uniform1i(U.uNOcc,R3.occ.length);
   gl.uniform1f(U.uInst,0);for(const m of terr){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
   gl.uniform1f(U.uInst,1);drawSet(pm,stat,false);
@@ -6402,16 +6407,75 @@ function tribesDay(){tribesEnsure();const L=living().filter(h=>!h.away);
     const grp=cl.slice(1).find(c=>c.length>=3&&c.filter(h=>h.age>=16).length>=2&&Math.hypot(c[0].x-mx,c[0].y-my)>12);if(!grp)continue;const lead=grp.filter(h=>h.age>=16).sort((a,b)=>b.age-a.age)[0];
     const nt=newTribe(G,lead,t.id);const ids=new Set(grp.map(h=>h.id));for(const h of grp)h.tribe=nt.id;for(const h of L)if(h.age<14&&(h.parents||[]).some(p=>ids.has(p)))h.tribe=nt.id;t.split=G.tick;nt.split=G.tick;
     log(`${nt.sig} ${lead.name} and ${grp.length-1} others have made a home apart from the ${t.name}. They call themselves the ${nt.name}.`,'gold',true);
-    if(typeof moment==='function')moment({kind:'first',icon:nt.sig,title:'The '+nt.name,sub:`A new people, led by ${lead.name}`,h:lead});break}}
+    if(typeof moment==='function')moment({kind:'first',icon:nt.sig,title:'The '+nt.name,sub:`A new people, led by ${lead.name}`,h:lead});break}
+  try{tribesRelDay()}catch(e){console.warn(e)}}
 function tribeChip(t,n){return t?`<span class="tchip" style="--tc:${t.col}" title="${esc(t.name)}${t.founder?' · founded by '+esc(t.founder):''}">${t.sig} ${esc(t.name)}${n!=null?` <b>${n}</b>`:''}</span>`:''}
 // the World tab: every island, how many live there, and which peoples they belong to
 function peoplesHTML(){const isl=islands.filter(g=>!isWild(g));let tot=0,tribes=new Set();
   const rows=isl.map(g=>{let C=[];if(!isRemote(g))C=tribeCounts(g);const n=living2(g);tot+=n;C.forEach(c=>tribes.add(c.t.id));
-    return`<div class="pRow ${g===viewI?'on':''}" data-isle="${esc(g.id)}"><div class="pTop"><b>${esc(g.name)}</b><span>${n} ${n===1?'person':'people'}</span></div><div class="pTr">${C.length?C.map(c=>tribeChip(c.t,c.n)).join(''):isRemote(g)?'<i>a friend\'s island</i>':n?'':'<i>no one lives here now</i>'}</div></div>`}).join('');
+    let rel='';if(C.length>1){const pr=[];for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const v=tribeRel(C[i].t,C[j].t,g),S=relStatus(v);pr.push(`<span class="pRel" style="--rc:${S[3]}">${C[i].t.sig} ${S[2]} ${C[j].t.sig} <small>${S[1]}</small></span>`)}rel=`<div class="pRels">${pr.join('')}</div>`}
+    const chiefs=C.filter(c=>c.t.chiefName).map(c=>`${c.t.sig} chief: ${esc(c.t.chiefName)}`).join(' · ');
+    return`<div class="pRow ${g===viewI?'on':''}" data-isle="${esc(g.id)}"><div class="pTop"><b>${esc(g.name)}</b><span>${n} ${n===1?'person':'people'}</span></div><div class="pTr">${C.length?C.map(c=>tribeChip(c.t,c.n)).join(''):isRemote(g)?'<i>a friend\'s island</i>':n?'':'<i>no one lives here now</i>'}</div>${rel}${chiefs?`<div class="pChief">${chiefs}</div>`:''}</div>`}).join('');
   return`<h4>PEOPLES OF THE WORLD <span class="pSum">${tot} living · ${tribes.size} ${tribes.size===1?'tribe':'tribes'}</span></h4>${rows}`}
-function peoplesTick(){if(typeof islands==='undefined'||!started)return;for(const g of islands)if(!isRemote(g)&&!isWild(g))withIsland(g,tribesEnsure);useIsland(viewI);
+function peoplesTick(){if(typeof islands==='undefined'||!started)return;for(const g of islands)if(!isRemote(g)&&!isWild(g))withIsland(g,tribesEnsure);useIsland(viewI);try{if(viewI)terrTick(viewI)}catch(e){console.warn(e)}
   const el=$('#peoplesCard');if(!el)return;const h=peoplesHTML();if(el._h!==h){el._h=h;el.innerHTML=h;el.querySelectorAll('.pRow').forEach(r=>r.onclick=()=>{const g=islands.find(i=>i.id===r.dataset.isle);if(g&&g!==viewI)switchView(g)})}}
 function tribeColOf(h){const t=tribeOf(h);return t?t.col:null}
+/* ---------- relations between peoples: they grow from how their members treat each other ---------- */
+const TREL=[[60,'allied','🤝','#6ee7b7'],[25,'friendly','🙂','#a7f3d0'],[-25,'neutral','⚖️','#cbd5e1'],[-60,'wary','😠','#fca5a5'],[-101,'feud','⚔️','#f87171']];
+function relKey(a,b){return a<b?a+'|'+b:b+'|'+a}
+function tribeRel(a,b,g){g=g||G;g.trel=g.trel||{};const k=relKey(a.id||a,b.id||b);return g.trel[k]?g.trel[k].v:0}
+function relStatus(v){for(const r of TREL)if(v>=r[0])return r;return TREL[TREL.length-1]}
+function tribeTalkBias(h,o){if(!h.tribe||!o.tribe||h.tribe===o.tribe)return 0;const v=tribeRel(h.tribe,o.tribe);return v<=-60?9:v<=-25?3:v>=60?-.5:0}
+function tribeMembers(t){return living().filter(h=>!h.away&&h.tribe===t.id)}
+function chiefOf(t){const M=tribeMembers(t).filter(h=>h.age>=18);if(!M.length)return null;let best=null,bs=-1e9;for(const h of M){let s=Math.min(h.age,60)*.6;for(const o of tribeMembers(t))if(o!==h)s+=(o.rel[h.id]||0)*.15;s+=Object.keys(h.knows).length*.4;if(t.chief===h.id)s+=6;if(s>bs){bs=s;best=h}}return best}
+function tribesRelDay(){const T=tribesOf(G).filter(t=>tribeMembers(t).length);G.trel=G.trel||{};
+  // chiefs
+  for(const t of T){const c=chiefOf(t);if(c&&c.id!==t.chief){const was=t.chief;t.chief=c.id;t.chiefName=c.name;if(was)log(`${t.sig} ${c.name} is now looked to as chief of the ${t.name}.`,'cyan',true);addMem(c,`My people look to me now.`)}}
+  const L=living().filter(h=>!h.away),hungry=L.length&&L.filter(h=>h.hunger>55).length>=L.length/2&&(G.stock.food||0)<L.length;
+  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j],A=tribeMembers(a),B=tribeMembers(b),k=relKey(a.id,b.id);let R0=G.trel[k];
+    if(!R0)R0=G.trel[k]={v:(a.from===b.id||b.from===a.id)?35:0,st:'',since:G.tick};
+    let sum=0,n=0,mar=0,kin=0;for(const x of A)for(const y of B){sum+=(x.rel[y.id]||0)+(y.rel[x.id]||0);n+=2;if(x.partner===y.id)mar++;if(x.parents.includes(y.id)||y.parents.includes(x.id)||x.parents.some(p=>y.parents.includes(p)))kin++}
+    const ax=A.reduce((s,h)=>s+h.x,0)/A.length,ay=A.reduce((s,h)=>s+h.y,0)/A.length,bx=B.reduce((s,h)=>s+h.x,0)/B.length,by=B.reduce((s,h)=>s+h.y,0)/B.length,near=Math.hypot(ax-bx,ay-by)<16;
+    const target=clamp((n?sum/n:0)*.7+mar*14+Math.min(kin,4)*7-(hungry&&near?28:0),-100,100);R0.v=clamp(R0.v+(target-R0.v)*.07,-100,100);
+    // things that happen between them
+    const st=relStatus(R0.v);
+    if(st[1]==='feud'&&R()<(hungry?.18:.06)){const x=A[(R()*A.length)|0],y=B.filter(y=>y.age>=14).sort((p,q)=>dist(p,x)-dist(q,x))[0];if(x&&y&&x.age>=14&&dist(x,y)<20){const d1=rr(3,10),d2=rr(3,10);x.health-=d1;y.health-=d2;x.cause=y.cause=`a fight between the ${a.name} and the ${b.name}`;
+      x.rel[y.id]=clamp((x.rel[y.id]||0)-15,-100,100);y.rel[x.id]=clamp((y.rel[x.id]||0)-15,-100,100);addThought(x,'fight'+y.id,`Fought with ${y.name}`,-8,4);addThought(y,'fight'+x.id,`Fought with ${x.name}`,-8,4);addMem(x,`${y.name} of the ${b.name} and I came to blows.`);addMem(y,`${x.name} of the ${a.name} and I came to blows.`);
+      log(`⚔️ ${x.name} of the ${a.name} and ${y.name} of the ${b.name} came to blows.`,'red',true);R0.v=clamp(R0.v-4,-100,100)}}
+    else if(st[1]==='wary'&&R()<.04){const x=A[(R()*A.length)|0],y=B[(R()*B.length)|0];if(x&&y){addThought(x,'distrust'+b.id,`I don't trust the ${b.name}`,-3,3);addThought(y,'distrust'+a.id,`I don't trust the ${a.name}`,-3,3);log(`😠 The ${a.name} and the ${b.name} quarrelled over hunting grounds.`,'red',false);R0.v=clamp(R0.v-3,-100,100)}}
+    else if((st[1]==='allied'||st[1]==='friendly')&&R()<.07){for(const h of A.concat(B))addThought(h,'feast'+k,`Feasted with the ${h.tribe===a.id?b.name:a.name}`,5,3);for(const x of A)for(const y of B)if(R()<.3){x.rel[y.id]=clamp((x.rel[y.id]||0)+4,-100,100);y.rel[x.id]=clamp((y.rel[x.id]||0)+4,-100,100)}
+      log(`🍖 The ${a.name} and the ${b.name} shared a meal around one fire.`,'green',false);R0.v=clamp(R0.v+3,-100,100)}
+    else if(st[1]==='feud'&&R()<.025){R0.v=clamp(R0.v+30,-100,100);log(`🕊 Elders of the ${a.name} and the ${b.name} sat together and ended their feud.`,'gold',true);for(const h of A.concat(B))addThought(h,'peace'+k,'The feud is over',6,5)}
+    const ns=relStatus(R0.v)[1];if(ns!==R0.st){const prev=R0.st;R0.st=ns;R0.since=G.tick;if(prev){const S=relStatus(R0.v);
+      const txt=ns==='allied'?`The ${a.name} and the ${b.name} are now allies.`:ns==='feud'?`A feud has begun between the ${a.name} and the ${b.name}.`:ns==='wary'?`The ${a.name} and the ${b.name} have grown wary of each other.`:ns==='friendly'?`The ${a.name} and the ${b.name} are on friendly terms.`:`The ${a.name} and the ${b.name} keep to themselves.`;
+      log(`${S[2]} ${txt}`,ns==='feud'||ns==='wary'?'red':'gold',ns==='allied'||ns==='feud');if((ns==='allied'||ns==='feud')&&typeof moment==='function')moment({kind:'first',icon:S[2],title:ns==='allied'?'An Alliance':'A Feud',sub:txt,h:A[0]})}}
+    // two small allied peoples may become one
+    if(ns==='allied'&&G.tick-R0.since>24*DPY&&Math.min(A.length,B.length)<=4&&R()<.08){const big=A.length>=B.length?a:b,small=big===a?b:a;for(const h of living())if(h.tribe===small.id)h.tribe=big.id;delete G.trel[k];
+      log(`🤝 The ${small.name} have joined the ${big.name}. They are one people now.`,'gold',true);if(typeof moment==='function')moment({kind:'first',icon:big.sig,title:'One People',sub:`The ${small.name} joined the ${big.name}`,h:A[0]});return}}}
+// AI minds hear about their people and their neighbours
+if(typeof mindUser==='function'){const _mu=mindUser;mindUser=function(h,...a){const s=_mu(h,...a);try{const t=tribeOf(h);if(!t)return s;const M=tribeMembers(t),c=t.chief&&byId(t.chief);
+  const others=tribesOf(G).filter(o=>o!==t&&tribeMembers(o).length).map(o=>{const st=relStatus(tribeRel(t,o))[1];return`the ${o.name} (${tribeMembers(o).length}): ${st==='feud'?'there is a feud between you':st==='wary'?'you are wary of them':st==='allied'?'they are your allies':st==='friendly'?'you are on good terms':'you keep apart'}`});
+  return s+`\nYOUR PEOPLE: you are one of the ${t.name}, ${M.length} of you${c?c===h?'; the others look to you as chief':`; ${c.name} is looked to as chief`:''}.${others.length?' Other peoples here: '+others.join('; ')+'.':''}`}catch(e){return s}}}
+/* ---------- territory: the land around each people's homes, drawn softly on the ground ---------- */
+function terrBuild(g){const n=g.N||N,S=3,W=(n+1)*S,own=new Int8Array(W*W).fill(-1),T=tribesOf(g),src=[];const id2i=new Map(T.map((t,i)=>[t.id,i]));
+  const tribeOfId=id=>{const h=g.humans.find(x=>x.id===id);return h&&h.alive?id2i.get(h.tribe):undefined};
+  for(const u of g.huts){const ti=tribeOfId((u.owners||[])[0]);if(ti!==undefined)src.push([u.x+.5,u.y+.5,ti,1,4.2])}
+  for(const st of g.structs||[]){if(st.purpose==='vessel')continue;const h=g.humans.find(x=>x.name===st.byName&&x.alive);const ti=h?id2i.get(h.tribe):undefined;if(ti!==undefined)src.push([st.x+st.w/2,st.y+st.d/2,ti,1.2,4.8])}
+  for(const h of g.humans)if(h.alive&&!h.away&&h.tribe&&id2i.has(h.tribe))src.push([h.x,h.y,id2i.get(h.tribe),.45,3.2]);
+  if(!src.length)return null;const sc=new Float32Array(T.length);
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){const px=(x+.5)/S,py=(y+.5)/S,tx=Math.min(n-1,px|0),ty=Math.min(n-1,py|0),tt=g.type[ty*n+tx];if(tt===T_WATER()||tt===T_DEEP())continue;sc.fill(0);
+    for(const s of src){const dx=px-s[0],dy=py-s[1],d2=dx*dx+dy*dy,r=s[4];if(d2>r*r*6)continue;sc[s[2]]+=s[3]*Math.exp(-d2/(2*r*r))}
+    let bi=-1,bv=.42;for(let i=0;i<sc.length;i++)if(sc[i]>bv){bv=sc[i];bi=i}own[y*W+x]=bi}
+  const D=new Uint8Array(W*W*4),col=T.map(t=>[parseInt(t.col.slice(1,3),16),parseInt(t.col.slice(3,5),16),parseInt(t.col.slice(5,7),16)]),edge=new Float32Array(W*W);
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){const i=y*W+x,o=own[i];if(o<0)continue;let e=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=W||own[Y*W+X]!==o){e=1;break}}edge[i]=e;D.set(col[o],i*4)}
+  // soften the border line and let its colour spill one step outward so it is drawn smooth
+  const E2=new Float32Array(W*W);for(let y=0;y<W;y++)for(let x=0;x<W;x++){let s=0,c=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const X=x+k,Y=y+j;if(X<0||Y<0||X>=W||Y>=W)continue;const w=(j||k)?(j&&k?.5:.75):1;s+=edge[Y*W+X]*w;c+=w}E2[y*W+x]=s/c;
+    const i=y*W+x;if(own[i]<0&&E2[i]>0){for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const X=x+k,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<W&&own[Y*W+X]>=0){D.set(col[own[Y*W+X]],i*4);D[i*4]=D[i*4]|1;break}}}}
+  for(let i=0;i<W*W;i++)D[i*4+3]=Math.min(255,Math.round(Math.min(1,E2[i]*1.8)*255));
+  return{W,D,n}}
+const T_WATER=()=>T.WATER,T_DEEP=()=>T.DEEP;
+function terrTick(g){if(isRemote(g)||isWild(g))return;const sig=(g.huts||[]).length+'|'+(g.structs||[]).length+'|'+Math.floor((g.tick||0)/24)+'|'+tribesOf(g).map(t=>t.id+t.col).join(',')+'|'+g.humans.filter(h=>h.alive).map(h=>h.tribe).join(',');
+  if(g._terrSig===sig)return;g._terrSig=sig;withIsland(g,()=>{g._terrMap=terrBuild(g);g._terrV=(g._terrV||0)+1})}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
