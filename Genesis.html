@@ -459,7 +459,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v42 weather & sky</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v43 living vegetation</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -467,6 +467,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v43</b> · LIVING VEGETATION: every broadleaf grows its own branching skeleton with leaf clusters at the tips (bare trees show real winter silhouettes), weeping willow strands from the branch tips, ivy on old trunks, moss on north faces of bark and stone; daisies, poppies, bluebells and lupines; heather on the hills; fairy rings of mushrooms in autumn; kelp swaying in the shallows; trees and foliage in front of your people now fade to see-through instead of being cut away</li>
       <li><b>v42</b> · WEATHER & SKY: rain falls as 3D streaks with splashes, everything turns wet and glossy and puddles gather in hollows; snow drifts down as 3D flakes; lightning lights up the clouds; auroras ripple over clear winter nights; shooting stars; weathered rock with natural fissures</li>
       <li><b>v41</b> · PHYSICS EVERYWHERE: felled trees hinge at the cut and crash down as rigid bodies, scattering leaves, then lie as logs; spears, arrows and sling stones fly true ballistic arcs; quarried chunks tumble downhill; work throws wood chips, bark, stone chips, soil and sparks; anything hitting water splashes; leaves flutter down in autumn and wind; cloaks billow in the wind; foliage right in front of the camera steps aside</li>
       <li><b>v40</b> · CINEMATIC RENDERING: physically based materials and lighting, HDR with filmic tone mapping, bloom, ambient occlusion, sun shafts, height fog, edge smoothing and supersampled resolution (AUTO/HD/ULTRA/SAVE button); real surface relief on everything — bark furrows, planks with grain and nails, cut-stone courses, brick, cracked mud, straw thatch, woven cloth, fur, metal; ground that blends grass, earth and pebbles, rippled sand, layered rock and sparkling snow; contact shadows; dozens of detailed tools and belongings, family goods by the huts and village stockpiles; TRACKS: species-true footprints of people and animals sized and sunk by weight, only in snow, mud and sand, shaded in the ground's own colour, filled by snow, pooled by rain, smoothed by wind, scuffed and churned by later feet, carts cut ruts</li>
@@ -4705,7 +4706,7 @@ vec3 bumpN(vec3 n,float h){vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(h),hy=dF
 vec2 courses(vec2 uv,vec2 sz){float row=floor(uv.y/sz.y);float x=uv.x/sz.x+mod(row,2.)*.5;vec2 f=vec2(fract(x),fract(uv.y/sz.y));float e=min(min(f.x,1.-f.x)*sz.x,min(f.y,1.-f.y)*sz.y);return vec2(e,h3(vec3(floor(x),row,9.)));}
 void main(){
 if(vM>.5&&vM<2.5&&length(vW-uCam)<1.1)discard;
-if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCam;float t=clamp(dot(vW-uCam,ab)/dot(ab,ab),0.,1.);float d=length(uCam+ab*t-vW);if(t<.96&&d<.62)discard;}}
+if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCam;float t=clamp(dot(vW-uCam,ab)/dot(ab,ab),0.,1.);float d=length(uCam+ab*t-vW);if(t<.96&&d<.85){vec2 f=mod(floor(gl_FragCoord.xy),4.);float bay=(mod(f.x+f.y*2.,4.)*4.+mod(f.y+f.x*3.,4.))/16.;float keep=mix(.18,1.,smoothstep(.45,.85,d));if(bay>=keep)discard;}}}
 vec3 n=normalize(vN);if(!gl_FrontFacing&&!is(9.))n=-n;vec3 ng=n;vec3 b=vC;float ao=1.,spec=0.,trans=0.,wrap=0.,H=0.,shin=36.;
 if(vE>0.){vec3 e=uLin>.5?lin(b)*(1.+vE*4.):b*(1.+vE*1.6);float fd=hfog(vW);o=vec4(mix(e,lin(uFogC),fd*.6),1.);return;}
 float aOut=1.;
@@ -4735,10 +4736,10 @@ if(vM<-.5){vec2 p=vW.xz;float wg=vTW.x,ws=vTW.y,wr=vTW.z,wd=vTW.w;float tw=max(.
   b*=1.-vA*.38;spec=max(spec,vA*.35);
   if(vW.y<-.02){float c1=n2(vW.xz*2.3+uTime*vec2(.25,.15)),c2=n2(vW.xz*2.9-uTime*vec2(.2,.27));float ca=pow(1.-abs(c1-c2),12.)*smoothstep(-.02,-.25,vW.y)*smoothstep(-2.,-.4,vW.y);b+=vec3(.55,.75,.7)*ca*.5*max(uSun.y,0.);}}
 else if(is(1.)){float lf=n3(vW*13.)*.6+n3(vW*29.+9.)*.4;b*=.55+.65*lf;H=lf*.03;ao=clamp(.45+.55*(vO.y*.5+.5),0.,1.);trans=.42;}
-else if(is(2.)){float fur=1.-abs(n3(vec3(a*4.,vO.y*5.,vO.x*.5))*2.-1.);float fine=n3(vec3(a*14.,vO.y*30.,2.));H=fur*.04+fine*.008;b*=.55+.5*fur+.12*fine;float li=smoothstep(.6,.8,n3(vW*2.3+4.));b=mix(b,vec3(.55,.6,.45),li*.35);ao=mix(.7,1.,clamp(vO.y*2.5,0.,1.));}
+else if(is(2.)){float fur=1.-abs(n3(vec3(a*4.,vO.y*5.,vO.x*.5))*2.-1.);float fine=n3(vec3(a*14.,vO.y*30.,2.));H=fur*.04+fine*.008;b*=.55+.5*fur+.12*fine;float li=smoothstep(.6,.8,n3(vW*2.3+4.));b=mix(b,vec3(.55,.6,.45),li*.35);ao=mix(.7,1.,clamp(vO.y*2.5,0.,1.));float nm=smoothstep(.1,.7,-ng.z)*smoothstep(.4,.7,n3(vW*3.))*(1.-uSnow)*smoothstep(1.4,.2,vO.y);b=mix(b,vec3(.24,.36,.14)*(.8+.4*n3(vW*25.)),nm*.6);}
 else if(is(3.)){float st=n3(vec3(a*110.,vO.y*3.,1.))*.6+n3(vec3(a*45.,vO.y*1.2,4.))*.4;float layer=fract(vO.y*7.+st*.15);H=st*.012+smoothstep(0.,.35,layer)*.03;b*=(.62+.5*st)*(.78+.25*smoothstep(0.,.3,layer));}
-else if(is(4.)){float crack=smoothstep(.035,0.,abs(n3(vW*1.7+vec3(0.,vW.y,0.))-.5))*.6+smoothstep(.02,0.,abs(n3(vW*4.3+9.)-.5))*.3;float s=fbm(vW*2.4);H=s*.06-crack*.03+n3(vW*18.)*.01;b*=(.68+.55*s)*(1.-crack*.45);b*=.92+.12*h3(floor(vW*6.)+2.);
-  float moss=smoothstep(.5,.9,ng.y)*smoothstep(.45,.72,n3(vW*1.6))*(1.-uSnow);b=mix(b,vec3(.32,.42,.19)*(.8+.4*n3(vW*20.)),moss*.65);spec=.05;}
+else if(is(4.)){float crack=smoothstep(.025,0.,abs(n3(vW*2.3+vec3(0.,vW.y,0.))-.5))*.22+smoothstep(.015,0.,abs(n3(vW*6.1+9.)-.5))*.12;float s=fbm(vW*2.4);H=s*.06-crack*.03+n3(vW*18.)*.01;b*=(.68+.55*s)*(1.-crack*.45);b*=.92+.12*h3(floor(vW*6.)+2.);
+  float moss=smoothstep(.5,.9,ng.y)*smoothstep(.45,.72,n3(vW*1.6))*(1.-uSnow);b=mix(b,vec3(.32,.42,.19)*(.8+.4*n3(vW*20.)),moss*.65);float nm=smoothstep(.2,.8,-ng.z)*smoothstep(.45,.7,n3(vW*2.2+5.))*(1.-uSnow);b=mix(b,vec3(.26,.38,.15),nm*.5);spec=.05;}
 else if(is(5.)){float s=n3(vW*55.+vO*9.);H=s*.012;b*=.74+.38*s;}
 else if(is(6.)){wrap=.4;spec=.07;H=n3(vW*120.)*.0015;b*=.97+.05*n3(vW*9.);}
 else if(is(7.)){float gr=n3(vec3(vO.x*30.,vO.y*1.8,vO.z*30.))*.7+n3(vec3(vO.x*90.,vO.y*5.,vO.z*90.))*.3;float ring=fract(length(vO.xz)*14.+gr*.8);float knot=smoothstep(.75,.95,n3(vO*vec3(8.,3.,8.)+7.));H=gr*.012+ring*.004-knot*.01;b*=(.7+.42*gr)*(1.-knot*.35);}
@@ -5062,19 +5063,25 @@ function r3Trees(g,o,full){const sn=withIsland(g,()=>snowAmt()),wi=withIsland(g,
       P3('sph',TRS(px,py-.05,pz,0,.07*s,.07*s,.07*s),.42,.3,.17,0);P3('sph',TRS(px+.07*s,py-.07,pz,0,.065*s,.065*s,.065*s),.45,.32,.18,0)}
     else{const vv=treeVariant(t),lf=st.leaf,fa=st.fall,ac=(t.x*31+t.y*17)%AUTUMN.length,au=AUTUMN[ac],R=mulberry32(k);
       const gr2=doyF()<9&&doyF()>1?[.42,.72,.3]:[.27,.56,.24],leafC=jit(mixc(gr2,[au[0]/255,au[1]/255,au[2]/255],fa),k,.2).map(v=>v*dk),bark=vv==='birch'?[.9,.89,.84]:[.38,.27,.17];
-      const th=vv==='birch'?1.35:vv==='willow'?1.0:.95,tw=vv==='birch'?.06:vv==='willow'?.13:.13;P3('trunk',TRS(X,Y,Z,ry,tw*s,th*s,tw*s),bark[0],bark[1],bark[2],MF.bark);
+      const th=vv==='birch'?1.35:vv==='willow'?1.0:.95,tw=vv==='birch'?.06:vv==='willow'?.13:.13;if(!near)P3('trunk',TRS(X,Y,Z,ry,tw*s,th*s,tw*s),bark[0],bark[1],bark[2],MF.bark);
       if(!near){if(lf>.08){if(vv==='willow')P3('leaf2',TRS(X,Y+.75*s,Z,ry,.75*s,.7*s,.75*s),leafC[0],leafC[1],leafC[2],MF.leaf+.4);else P3(vv==='birch'?'leaf2':'leaf',TRS(X,Y+(th+.15)*s,Z,ry,(vv==='birch'?.4:.62)*s*(.5+.5*lf),(vv==='birch'?.6:.55)*s*(.5+.5*lf),(vv==='birch'?.4:.62)*s*(.5+.5*lf)),leafC[0],leafC[1],leafC[2],MF.leaf+.4)}
         else P3('leaf2',TRS(X,Y+(th+.1)*s,Z,ry,.5*s,.45*s,.5*s),.4,.33,.26,MF.leaf+.2);continue}
       for(let j=0;j<4;j++){const a=ry+j*1.57+.4;P3('trunk',TRS(X+Math.sin(a)*.05*s,Y+.02,Z+Math.cos(a)*.05*s,a,.05*s*tw/.13,.2*s,.05*s*tw/.13,1.25,0),bark[0]*.92,bark[1]*.92,bark[2]*.92,MF.bark)}
       if(fa>.3&&vv!=='willow'&&sn<.3)for(let j=0;j<7;j++){const a=R()*6.28,d=.15+R()*.6,lc=jit([au[0]/255,au[1]/255,au[2]/255],k+j*3,.35);P3('disc',TRS(X+Math.cos(a)*d*s,hAt3(g,tx+Math.cos(a)*d*s,ty+Math.sin(a)*d*s)+.008,Z+Math.sin(a)*d*s,a,.035,1,.022),lc[0],lc[1],lc[2],0)}
-      // limbs
-      const nb=lf>.08?3:6;for(let j=0;j<nb;j++){const a=ry+j*(6.283/nb)+R()*.5,tl=.55+R()*.35,y0=(th*.55+R()*th*.3)*s,L=(vv==='birch'?.4:.55)*s;P3('trunk',TRS(X,Y+y0,Z,a,.045*s,L,.045*s,tl,0),bark[0],bark[1],bark[2],MF.bark);
-        if(lf<=.08){const bx=X+Math.sin(a)*Math.sin(tl)*L,bz=Z+Math.cos(a)*Math.sin(tl)*L,by=Y+y0+Math.cos(tl)*L;for(const da of[-.7,.6])P3('trunk',TRS(bx,by,bz,a+da,.018*s,.32*s,.018*s,.4+R()*.4,0),bark[0]*1.05,bark[1]*1.05,bark[2],MF.bark+.3)}}
-      if(lf>.08){const sc=.5+.5*lf;
-        if(vv==='willow'){P3('leaf2',TRS(X,Y+1.02*s,Z,ry,.72*s,.48*s,.72*s),leafC[0],leafC[1],leafC[2],MF.leaf+.4);for(let j=0;j<18;j++){const a=j/18*6.283+R()*.3,d=.45+R()*.25;P3('cone',TRS(X+Math.cos(a)*d*s,Y+(1.05+R()*.12)*s,Z+Math.sin(a)*d*s,a,.07*s,-(.75+R()*.3)*s,.05*s),leafC[0]*(.9+R()*.2),leafC[1]*(.9+R()*.2),leafC[2],MF.leaf+.9)}}
-        else{const nc=vv==='birch'?5:8,cy=(th+(vv==='birch'?.25:.2))*s;for(let j=0;j<nc;j++){const a=j*2.4+ry,d=j?(vv==='birch'?.2:.36)*s:0,r=(j?(vv==='birch'?.24:.34):(vv==='birch'?.28:.44))*s*sc*(.85+R()*.3),yy=cy+(j?(R()-.35)*(vv==='birch'?.6:.38)*s:.12*s),cc=jit(leafC,k+j,.18);
-          P3(j%2?'leaf2':'leaf',TRS(X+Math.cos(a)*d,Y+yy,Z+Math.sin(a)*d,a,r,r*(vv==='birch'?1.35:.85),r),cc[0],cc[1],cc[2],MF.leaf+.45)}
-          if(st.bloom)for(let j=0;j<7;j++){const a=j*.9+ry;P3('leaf',TRS(X+Math.cos(a)*.42*s,Y+cy+Math.sin(j*2.1)*.2*s,Z+Math.sin(a)*.42*s,a,.09*s,.08*s,.09*s),1,.8,.88,MF.leaf+.4)}}}}}}
+      branchTree(X,Y,Z,s,k,vv,leafC,lf,bark,th,tw,st.bloom,R)}}}
+/* a broadleaf grown from its own seed: trunk, limbs, twigs, and leaf clusters at the tips */
+function branchTree(X,Y,Z,s,k,vv,leafC,lf,bark,th,tw,bloom,R){const tips=[],mids=[],willow=vv==='willow',birch=vv==='birch',bare=lf<=.08,maxD=birch?3:3;
+  const seg=(x,y,z,a,p,L,r,d)=>{const ex=x+Math.sin(a)*Math.sin(p)*L,ey=y+Math.cos(p)*L,ez=z+Math.cos(a)*Math.sin(p)*L;P3('trunk',TRS(x,y,z,a,r,L*1.04,r,p,0),bark[0]*(1-d*.04),bark[1]*(1-d*.04),bark[2]*(1-d*.03),MF.bark+(d>=2?.25:0));
+    if(d>=1)mids.push([(x+ex)/2,(y+ey)/2,(z+ez)/2,d]);if(d>=maxD||r<.012*s){tips.push([ex,ey,ez,a,p,d]);return}
+    const n=d===0?(birch?2+(R()<.5?1:0):3+(R()<.5?1:0)):2+(R()<.35?1:0);for(let j=0;j<n;j++){const na=(d===0?j*(6.283/n)+R()*.8:a+(j-(n-1)/2)*(1.1+R()*.5)),np=birch?clamp(p+.18+R()*.22,.12,.75):willow?clamp(p+.45+R()*.3,.3,1.25):clamp((d===0?.5:p+.25)+R()*.35,.2,1.25);seg(ex,ey,ez,na,np,L*(birch?.7:.64)*(.85+R()*.3),r*.62,d+1)}};
+  const lean=(R()-.5)*.12,trunkL=th*s*(birch?.62:.58);seg(X,Y,Z,R()*6.28,Math.abs(lean),trunkL,tw*s,0);
+  if(bare){for(const t of tips)for(let j=0;j<3;j++)P3('trunk',TRS(t[0],t[1],t[2],t[3]+(j-1)*.8,.008*s,.18*s,.008*s,clamp(t[4]+.2,.1,1.3),0),bark[0]*1.05,bark[1]*1.05,bark[2],MF.bark+.3);return}
+  const sc=.5+.5*lf;for(let j=0;j<tips.length;j++){const t=tips[j],cc=jit(leafC,k+j*3,.22),r=(birch?.17:willow?.24:.27)*s*sc*(.8+R()*.4);P3(j%2?'leaf2':'leaf',TRS(t[0],t[1]+r*.25,t[2],t[3]+j,r*(birch?.85:1.05),r*(birch?1.25:.82),r*(birch?.85:1.05)),cc[0],cc[1],cc[2],MF.leaf+.45);
+    if(willow)for(let q=0;q<3;q++){const a=R()*6.28,d=R()*r*.8;P3('cone',TRS(t[0]+Math.cos(a)*d,t[1]+r*.1,t[2]+Math.sin(a)*d,a,.05*s,-(.55+R()*.35)*s,.035*s),cc[0]*(.9+R()*.15),cc[1]*(.92+R()*.12),cc[2],MF.leaf+.9)}
+    if(bloom&&j%2===0)P3('leaf',TRS(t[0],t[1]+r*.6,t[2],j,r*.35,r*.3,r*.35),1,.8,.9,MF.leaf+.4)}
+  for(let j=0;j<mids.length;j+=2){const m=mids[j];if(m[3]<2)continue;const cc=jit(leafC,k+j*5+1,.25),r=(birch?.13:.2)*s*sc;P3('leaf2',TRS(m[0],m[1],m[2],j,r,r*.8,r),cc[0]*.9,cc[1]*.9,cc[2]*.9,MF.leaf+.35)}
+  // ivy on some old trunks
+  if(!birch&&vh(k,3,17)<.18)for(let j=0;j<7;j++){const a=j*1.9,y=Y+.08+j*th*s*.08;P3('leaf2',TRS(X+Math.sin(a)*tw*s*1.05,y,Z+Math.cos(a)*tw*s*1.05,a,.05*s,.04*s,.03*s),.2,.38,.16,MF.leaf+.2)}}
 /* ---------- the ground layer: rocks, bushes, grass, ferns, flowers, reeds, logs, fields, graves ---------- */
 function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp(cam.dist*.95,10,26)*((R3.ql||0)>=2?.6:1),cx=cam.tx-o.X,cz=cam.tz-o.Y,grassOn=cam.dist<42&&!LOWQ;
   for(const k of g.rocks){const x=k.x+.5+k.ox,y=k.y+.5+k.oy,X=o.X+x,Z=o.Y+y,Y=hAt3(g,x,y),s=k.s||1,ry=vh(k.x,k.y,3)*6.28,v=vh(k.x,k.y,4),gc=.47+v*.12;
@@ -5093,6 +5100,10 @@ function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp
         else P3('blades',TRS(X2,Yc,Z,c,.1,.06,.1),.55,.48,.3,MF.grass)}}}
   for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=y*n+x;if(G.type[i]!==T.STREAM||vh(x,y,91)>.28)continue;if(Math.hypot(o.X+x-cam.tx,o.Y+y-cam.tz)>Rg*1.5)continue;const fx=x+.3+vh(x,y,92)*.4,fy=y+.3+vh(x,y,93)*.4,wy=bil(g._w3,n,fx,fy)*H3-.12,sc=.08+vh(x,y,94)*.1;
     P3('rock2',TRS(o.X+fx,wy-sc*.35,o.Y+fy,vh(x,y,95)*6,sc*1.3,sc,sc*1.1),.36,.37,.36,MF.stone);if(vh(x,y,96)<.5)P3('rock2',TRS(o.X+fx+.18,wy-.06,o.Y+fy-.1,1,.06,.05,.05),.34,.35,.34,MF.stone)}
+  if(grassOn){const x0=Math.max(1,Math.floor(cx-Rg)),x1=Math.min(n-2,Math.ceil(cx+Rg)),y0=Math.max(1,Math.floor(cz-Rg)),y1=Math.min(n-2,Math.ceil(cz+Rg));for(let y=y0;y<=y1;y+=1)for(let x=x0;x<=x1;x+=1){const i=y*n+x,t=G.type[i],hh=vh(x,y,61);if(Math.hypot(x+.5-cx,y+.5-cz)>Rg)continue;
+      if(t===T.HILL&&hh<.55&&sn<.35){for(let j=0;j<3;j++){const fx=x+vh(x,y,62+j),fy=y+vh(y,x,63+j),c=es===1||es===2?[.52,.3,.55]:[.38,.36,.3];P3('leaf',TRS(o.X+fx,hAt3(g,fx,fy)+.03,o.Y+fy,j,.12,.07,.12),c[0],c[1],c[2],MF.leaf+.3)}}
+      if(t===T.FOREST&&es===2&&hh<.025&&sn<.3){const fx=x+.5,fy=y+.5,Yc=hAt3(g,fx,fy);for(let j=0;j<9;j++){const a=j/9*6.283,mx=o.X+fx+Math.cos(a)*.38,mz=o.Y+fy+Math.sin(a)*.38;P3('cyl',TRS(mx,Yc,mz,0,.01,.05,.01),.93,.9,.82,0);P3('sph',TRS(mx,Yc+.05,mz,0,.03,.016,.03),.62,.44,.3,0)}}
+      if(t===T.WATER&&hh<.22&&!iceOn()){const fx=x+vh(x,y,64),fy=y+vh(y,x,65),bed=hAt3(g,fx,fy);if(bed<-.06&&bed>-.7)for(let j=0;j<3;j++){const a=j*2.1+hh*9;P3('cone',TRS(o.X+fx+Math.cos(a)*.06,bed,o.Y+fy+Math.sin(a)*.06,a,.025,-bed+.02,.012),.28,.36,.16,MF.leaf+.95)}}}}
   if(!grassOn)return;
   // grass tufts, thick near the eye
   const x0=Math.max(1,Math.floor(cx-Rg)),x1=Math.min(n-2,Math.ceil(cx+Rg)),y0=Math.max(1,Math.floor(cz-Rg)),y1=Math.min(n-2,Math.ceil(cz+Rg)),plots=new Set(g.plots||[]);
@@ -5107,7 +5118,11 @@ function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp
       case'fern':if(hid||es===3)break;{const c=es===2?[.62,.44,.18]:jit([.24,.5,.22],v*9,.2);for(let j=0;j<6+v;j++)P3('frond',TRS(X,Y,Z,a+j*1.05,.36,.36,.36,0,.55+vh(j,v,3)*.3),c[0],c[1],c[2],MF.leaf+.6)}break;
       case'mushroom':if(hid||(es!==2&&es!==1)||(es===1&&v>1))break;for(let j=0;j<2+(v>1);j++){const mx=X+(j-1)*.07,mz=Z+(j%2)*.05,h=.05+j*.02;P3('cyl',TRS(mx,Y,mz,0,.012,h,.012),.94,.9,.82,0);P3('sph',TRS(mx,Y+h,mz,0,.04+j*.008,.025,.04+j*.008),v%2?.6:.78,v%2?.4:.16,v%2?.25:.13,0);if(v%2===0)P3('sph',TRS(mx+.012,Y+h+.02,mz,0,.007,.005,.007),1,1,1,0)}break;
       case'log':P3('cyl',TRS(X,Y+.06,Z,a,.07,.55,.07,Math.PI/2),.4,.29,.18,MF.bark);P3('leaf',TRS(X,Y+.12,Z,a,.16,.04,.1),hid?.95:.32,hid?.97:.46,hid?1:.2,MF.leaf);break;
-      case'flowers':if(hid||es===3||(es===2&&v<2))break;{const cc=[[.96,.45,.7],[.98,.82,.2],[.97,.97,.98],[.66,.55,.95]][v];for(let j=0;j<7;j++){const fx=X+Math.cos(j*2.4+a)*.12*vh(j,v,1),fz=Z+Math.sin(j*2.4+a)*.12*vh(j,v,2),h=.08+vh(j,v,3)*.08;P3('cyl',TRS(fx,Y,fz,0,.004,h,.004),.3,.55,.25,.6);P3('sph',TRS(fx,Y+h,fz,0,.022,.012,.022),cc[0],cc[1],cc[2],.6)}}break;
+      case'flowers':if(hid||es===3||(es===2&&v<2))break;{const sp=(v+((d.x*7+d.y*3)|0))%4;for(let j=0;j<7;j++){const fx=X+Math.cos(j*2.4+a)*.14*vh(j,v,1),fz=Z+Math.sin(j*2.4+a)*.14*vh(j,v,2),h=.07+vh(j,v,3)*.09;
+          if(sp===0){P3('cyl',TRS(fx,Y,fz,0,.003,h,.003),.3,.55,.25,.6);for(let q=0;q<6;q++)P3('disc',TRS(fx+Math.cos(q*1.05)*.011,Y+h,fz+Math.sin(q*1.05)*.011,q*1.05,.011,1,.005),.97,.97,.95,.6);P3('sph',TRS(fx,Y+h+.002,fz,0,.007,.004,.007),.98,.8,.15,.6)}
+          else if(sp===1){P3('cyl',TRS(fx,Y,fz,0,.003,h*1.2,.003),.3,.55,.25,.6);P3('sph',TRS(fx,Y+h*1.2,fz,0,.018,.012,.018),.85,.12,.1,.6);P3('sph',TRS(fx,Y+h*1.2+.008,fz,0,.006,.003,.006),.08,.06,.06,.6)}
+          else if(sp===2){P3('cyl',TRS(fx,Y,fz,j,.003,h*1.1,.003,.25,0),.28,.5,.25,.6);for(let q=0;q<3;q++)P3('cone',TRS(fx+.012+q*.008,Y+h*1.05-q*.02,fz,j,.008,-.018,.008),.45,.45,.88,.6)}
+          else{P3('cyl',TRS(fx,Y,fz,0,.003,h*1.4,.003),.3,.52,.24,.6);for(let q=0;q<5;q++)P3('sph',TRS(fx,Y+h*.9+q*.017,fz,0,.009-q*.001,.008,.009-q*.001),q%2?.68:.6,.38,.85,.6)}}}break;
       case'tallgrass':case'dunegrass':if(hid)break;{const c=d.k==='dunegrass'?[.72,.69,.44]:jit([[.42,.66,.28],[.38,.6,.24],[.75,.65,.32],[.6,.58,.45]][es],v,.2);P3('blades',TRS(X,Y,Z,a,.5,.42,.5),c[0],c[1],c[2],MF.grass+.9)}break;
       case'pebbles':for(let j=0;j<4;j++)P3('rock2',TRS(X+(j-1.5)*.06,Y,Z+(j%2)*.05,j,.035,.025,.03),.55,.56,.57,MF.stone);break;
       case'reeds':if(hid&&v<2)break;{const c=es===3?[.6,.54,.38]:es===2?[.66,.6,.3]:[.36,.55,.24];P3('reeds',TRS(X,Y-.02,Z,a,.35,.75,.35),c[0],c[1],c[2],MF.grass+.7);if(es>=1)for(let j=0;j<2;j++)P3('cyl',TRS(X+(j?.05:-.04),Y+.5+j*.06,Z+(j?.02:-.03),0,.018,.09,.018),.36,.23,.14,.7)}break;
