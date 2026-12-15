@@ -459,7 +459,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v46 people</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v47 settlements</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -467,6 +467,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v47</b> · SETTLEMENTS: every home's yard fills with the life of its family — a chopping block with the axe left in it and chips around, tools leaning on the wall, a vegetable patch once they farm, drying racks hung with fish and hides, washing flapping on a line once they weave, a torch on a post after dark; fences around the fields and stepping stones along well-worn paths; smoke and spray now dim with the night</li>
       <li><b>v46</b> · PEOPLE: feet settle onto slopes with the uphill knee bending, people sit on logs around the fire, faces smile, frown and furrow with mood and sickness, long hair and braids swing as they walk and in the wind, hunters carry the deer, boar or rabbit home on their shoulders, and children jump as they play</li>
       <li><b>v45</b> · WILDLIFE: little birds hop and peck on the ground and burst into flight when someone comes close; gulls glide and bank over the shores; fish schools swim through the shallows; gnats swarm on summer evenings; deer, goats and wolves turn their heads, flick their ears and look around while resting</li>
       <li><b>v44</b> · LANDFORMS: weathered rock outcrops crown the hills, scree spills below steep ground, sea stacks rise off the coast, tide pools sit among rocks on the beaches, and streams pour down steep drops as foaming cascades with spray, rapids and boulders</li>
@@ -4709,7 +4710,7 @@ vec3 bumpN(vec3 n,float h){vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(h),hy=dF
 vec2 courses(vec2 uv,vec2 sz){float row=floor(uv.y/sz.y);float x=uv.x/sz.x+mod(row,2.)*.5;vec2 f=vec2(fract(x),fract(uv.y/sz.y));float e=min(min(f.x,1.-f.x)*sz.x,min(f.y,1.-f.y)*sz.y);return vec2(e,h3(vec3(floor(x),row,9.)));}
 void main(){
 if(vM>.5&&vM<2.5&&length(vW-uCam)<1.1)discard;
-if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCam;float t=clamp(dot(vW-uCam,ab)/dot(ab,ab),0.,1.);float d=length(uCam+ab*t-vW);if(t<.96&&d<.85){vec2 f=mod(floor(gl_FragCoord.xy),4.);float bay=(mod(f.x+f.y*2.,4.)*4.+mod(f.y+f.x*3.,4.))/16.;float keep=mix(.18,1.,smoothstep(.45,.85,d));if(bay>=keep)discard;}}}
+if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCam;float t=clamp(dot(vW-uCam,ab)/dot(ab,ab),0.,1.);float d=length(uCam+ab*t-vW);if(t<.96&&d<.85){vec2 f=mod(floor(gl_FragCoord.xy),4.);float bay=(mod(f.x+f.y*2.,4.)*4.+mod(f.y+f.x*3.,4.))/16.;float keep=mix(.32,1.,smoothstep(.45,.85,d));if(bay>=keep)discard;}}}
 vec3 n=normalize(vN);if(!gl_FrontFacing&&!is(9.))n=-n;vec3 ng=n;vec3 b=vC;float ao=1.,spec=0.,trans=0.,wrap=0.,H=0.,shin=36.;
 if(vE>0.){vec3 e=uLin>.5?lin(b)*(1.+vE*4.):b*(1.+vE*1.6);float fd=hfog(vW);o=vec4(mix(e,lin(uFogC),fd*.6),1.);return;}
 float aOut=1.;
@@ -4850,14 +4851,14 @@ const VS_BB=`#version 300 es
 layout(location=0) in vec2 aQ;layout(location=1) in vec4 iP;layout(location=2) in vec4 iD;uniform mat4 uVP;uniform vec3 uR;uniform vec3 uU;out vec2 vQ;out vec4 vD;
 uniform float uTypeV;void main(){vQ=aQ;vD=iD;float asp=uTypeV>2.5?iD.y:1.;vec3 w=iP.xyz+uR*aQ.x*iP.w*.5*asp+uU*(aQ.y+.5)*iP.w;gl_Position=uVP*vec4(w,1.);}`;
 const FS_BB=`#version 300 es
-precision highp float;in vec2 vQ;in vec4 vD;uniform float uTime;uniform float uType;uniform float uLin;out vec4 o;
+precision highp float;in vec2 vQ;in vec4 vD;uniform float uTime;uniform float uType;uniform float uLin;uniform float uLit;out vec4 o;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){vec2 q=vQ;if(uType<.5){float y=q.y+.5;float n=nz(vec2(q.x*4.+vD.x*10.,y*5.-uTime*6.))*.35;float w=(1.-y)*.5*(1.+n);float f=smoothstep(w,w-.18,abs(q.x+n*.15*y));f*=smoothstep(1.,.55,y)*smoothstep(0.,.08,y);
-vec3 c=mix(vec3(1.,.35,.05),vec3(1.,.95,.6),smoothstep(.25,.9,f)*(1.-y));if(uLin>.5)c=pow(c,vec3(2.2))*5.;o=vec4(c*f*1.6,f);}
-else if(uType<1.5){float r=length(q)+(nz(q*5.+vD.x*7.)-.5)*.15;float a=smoothstep(.5,.1,r)*vD.z;vec3 sc=mix(vec3(.55,.55,.58),vec3(.95,.97,1.),vD.y);if(uLin>.5)sc=pow(sc,vec3(2.2))*1.3;o=vec4(sc*a,a);}
-else if(uType<2.5){float r=length(q);float a=smoothstep(.5,0.,r);a*=a*vD.z;o=vec4(vec3(vD.x,vD.y,vD.w)*a,a);}
-else{float a=smoothstep(.5,.0,abs(q.x))*smoothstep(.5,.1,abs(q.y))*vD.z;vec3 c=vec3(.75,.8,.86)*(uLin>.5?1.6:1.);o=vec4(c*a,a);}}`;
+vec3 c=mix(vec3(1.,.35,.05),vec3(1.,.95,.6),smoothstep(.25,.9,f)*(1.-y));if(uLin>.5)c=pow(c,vec3(2.2))*2.6;o=vec4(c*f*1.4,f);}
+else if(uType<1.5){float r=length(q)+(nz(q*5.+vD.x*7.)-.5)*.15;float a=smoothstep(.5,.1,r)*vD.z;vec3 sc=mix(vec3(.55,.55,.58),vec3(.95,.97,1.),vD.y)*uLit;if(uLin>.5)sc=pow(sc,vec3(2.2))*1.3;o=vec4(sc*a,a);}
+else if(uType<2.5){float r=length(q);float a=smoothstep(.5,0.,r);a*=a*vD.z;o=vec4(vec3(vD.x,vD.y,vD.w)*uLit*a,a);}
+else{float a=smoothstep(.5,.0,abs(q.x))*smoothstep(.5,.1,abs(q.y))*vD.z;vec3 c=vec3(.75,.8,.86)*(uLin>.5?1.6:1.)*uLit;o=vec4(c*a,a);}}`;
 /* ---------- GL helpers and shapes ---------- */
 function glProg(gl,vs,fs){const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh};const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
   const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const inf=gl.getActiveUniform(p,i);u[inf.name.replace('[0]','')]=gl.getUniformLocation(p,inf.name)}return{p,u}}
@@ -5096,6 +5097,10 @@ function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp
     for(let j=0;j<Math.min(8,(b.fruit||0)*2);j++){const a=j*1.9+k*.3;P3('sph',TRS(X+Math.cos(a)*.24,Y+.14+(j%3)*.07,Z+Math.sin(a)*.24,0,.035,.035,.035),.78,.07,.12,0)}}
   for(const q of g.graves){const X=o.X+q.x+.5,Z=o.Y+q.y+.5,Y=hAt3(g,q.x+.5,q.y+.5);P3('rock',TRS(X,Y-.06,Z,.3,.3,.13,.42),.42,.33,.22,0);P3('rock2',TRS(X,Y,Z-.32,0,.1,.24,.06),.6,.6,.58,MF.stone);if(es<2&&sn<.3)for(let j=0;j<4;j++)P3('sph',TRS(X-.1+j*.07,Y+.08,Z+(j%2)*.1,0,.025,.02,.025),[1,.95,.6,1][j],[.6,.9,.5,.8][j],[.7,.4,.9,.9][j],0)}
   r3Landforms(g,o,Rg);
+  if(g.plots&&g.plots.length){const ps=new Set(g.plots);for(const i of g.plots){const px=i%n,py=(i/n)|0;if(Math.hypot(o.X+px-cam.tx,o.Y+py-cam.tz)>Rg*1.6)continue;for(const[dx,dy,ax]of[[0,-1,0],[0,1,0],[-1,0,1],[1,0,1]]){if(ps.has((py+dy)*n+px+dx))continue;
+      const ex=px+.5+dx*.5,ey=py+.5+dy*.5;for(const t of[-.5,0,.5]){const fx=ex+(ax?0:t),fy=ey+(ax?t:0);P3('cyl',TRS(o.X+fx,hAt3(g,fx,fy)-.02,o.Y+fy,0,.02,.32,.02),.42,.32,.2,MF.wood)}
+      for(const hgt of[.14,.26])P3('cyl',TRS(o.X+ex,hAt3(g,ex,ey)+hgt,o.Y+ey,ax?0:Math.PI/2,.012,1,.012,Math.PI/2,0),.46,.35,.22,MF.wood)}}}
+  if(G.paths)for(let y=Math.max(1,Math.floor(cz-Rg));y<Math.min(n-1,Math.ceil(cz+Rg));y++)for(let x=Math.max(1,Math.floor(cx-Rg));x<Math.min(n-1,Math.ceil(cx+Rg));x++){const i=y*n+x;if((G.paths[i]||0)<22||G.type[i]===T.STREAM||G.occ[i])continue;for(let j=0;j<3;j++){const fx=x+.2+vh(x,y,130+j)*.6,fy=y+.2+vh(y,x,131+j)*.6;P3('rock2',TRS(o.X+fx,hAt3(g,fx,fy)-.02,o.Y+fy,j,.1,.025,.08),.55,.54,.51,MF.stone)}}
   // fields: soft furrows and the crop of the season
   for(const i of g.plots||[]){const px=i%n,py=(i/n)|0;if(Math.hypot(o.X+px-cam.tx,o.Y+py-cam.tz)>Rg*1.6)continue;for(let r=0;r<3;r++){const fy=py+.2+r*.3,X=o.X+px+.5,Z=o.Y+fy,Y=hAt3(g,px+.5,fy);
       P3('cyl',TRS(X,Y-.02,Z,0,.05,.95,.07,0,Math.PI/2),.33,.23,.14,0);
@@ -5157,7 +5162,7 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
         P3('pyr',TRS(X,Y+.52*sz*ht,Z,ry,.66*sz,.5*sz,.66*sz),rc[0],rc[1],rc[2],MF.thatch);door(.4,.36)}}
     {const sx=Math.cos(ry),sz2=-Math.sin(ry),wx=X+sx*.62*sz-dx*.1,wz=Z+sz2*.62*sz-dz*.1;for(let k2=0;k2<5;k2++){const row=k2<3?0:1,off=(k2<3?k2-1:k2-3.5)*.075;P3('cyl',TRS(wx+dx*off,Y+.04+row*.065,wz+dz*off,ry,.035,.36,.035,Math.PI/2),.45,.32,.19,MF.bark)}
       if(G.disc.pottery){P3('sph',TRS(X+dx*.58*sz-sx*.22,Y+.06,Z+dz*.58*sz-sz2*.22,0,.07,.075,.07),.64,.4,.25,0);P3('cyl',TRS(X+dx*.58*sz-sx*.22,Y+.11,Z+dz*.58*sz-sz2*.22,0,.04,.03,.04),.6,.38,.24,0)}}
-    if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)<R3.cam.dist*1.2+6)r3Belongings(g,o,u,X,Y,Z,ry,sz);
+    if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)<R3.cam.dist*1.2+6){r3Belongings(g,o,u,X,Y,Z,ry,sz);r3Yard(g,o,u,X,Y,Z,ry,sz)}
     if(lit){R3.lights.push([X+dx*.6,Y+.3,Z+dz*.6,1.1,[1,.62,.3]]);if(R2()<.05&&g.disc.fire)R3.smoke.push({x:X,y:Y+1.2*sz,z:Z,vy:.5,life:3,max:3,s:.4})}
     if(u.burning){R3.flames.push([X,Y+.4,Z,1.4,u.x]);R3.lights.push([X,Y+.8,Z,2.6,[1,.5,.18]])}}
   r3Structs(g,o);r3Stores(g,o);
@@ -5340,7 +5345,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   gl.uniform3f(WU.uOff,0,0,0);gl.uniform1f(WU.uStream,1);gl.uniform1f(WU.uIce,iceOn()?.85:0);for(const isl of islands){const m=isl._m3;if(!m||!m.sCount)continue;gl.bindVertexArray(m.sVAO);gl.drawArrays(gl.TRIANGLES,0,m.sCount)}
   gl.uniform1f(WU.uIce,0);gl.uniform1f(WU.uStream,0);gl.bindVertexArray(R3.wVAO);gl.vertexAttrib1f(1,1);gl.vertexAttrib2f(2,0,0);const snap=1.4*8;for(let sx=-1;sx<=1;sx++)for(let sz=-1;sz<=1;sz++){if(cam.dist<60&&(sx||sz))continue;gl.uniform3f(WU.uOff,Math.round(cam.tx/snap)*snap+sx*R3.wSize,0,Math.round(cam.tz/snap)*snap+sz*R3.wSize);gl.drawElements(gl.TRIANGLES,R3.wCount,gl.UNSIGNED_INT,0)}
   // fire, smoke, spray
-  const right=[V[0],V[4],V[8]],up=[V[1],V[5],V[9]],pb=R3.pb;gl.useProgram(pb.p);gl.uniformMatrix4fv(pb.u.uVP,false,VP);gl.uniform3fv(pb.u.uR,right);gl.uniform3fv(pb.u.uU,up);gl.uniform1f(pb.u.uTime,R3.t);gl.bindVertexArray(R3.bbVAO);
+  const right=[V[0],V[4],V[8]],up=[V[1],V[5],V[9]],pb=R3.pb;gl.useProgram(pb.p);gl.uniformMatrix4fv(pb.u.uVP,false,VP);gl.uniform3fv(pb.u.uR,right);gl.uniform3fv(pb.u.uU,up);gl.uniform1f(pb.u.uTime,R3.t);gl.uniform1f(pb.u.uLit,Math.max(.1,1-L.night*.88));gl.bindVertexArray(R3.bbVAO);
   r3Mist(g,o);if(R3.falls&&!LOWQ){const cam2=R3.cam;for(const f of R3.falls){if(Math.hypot(f[0]-cam2.tx,f[2]-cam2.tz)>cam2.dist*1.6+8)continue;if(R2()<.5)R3.smoke.push({x:f[0]+(R2()-.5)*.3,y:f[1],z:f[2]+(R2()-.5)*.3,vy:.35,life:1.6,max:1.6,s:.25+f[3]*.4,w:1});if(typeof fxBurst==='function'&&R2()<.4)fxBurst(f[0],f[1],f[2],'drop',2,.6,1.6)}}
   if(R3.smoke.length){const d=new Float32Array(R3.smoke.length*8);R3.smoke.forEach((p,i)=>d.set([p.x,p.y,p.z,p.s,i*.37%1,p.w||0,Math.min(1,p.life/p.max)*(p.w?.3:.45),0],i*8));gl.bindBuffer(gl.ARRAY_BUFFER,R3.bbBuf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW);gl.uniform1f(pb.u.uType,1);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,R3.smoke.length)}
   {const pr=r3Precip(L);if(pr.n){gl.bindBuffer(gl.ARRAY_BUFFER,R3.bbBuf);gl.bufferData(gl.ARRAY_BUFFER,pr.d.subarray(0,pr.n*8),gl.DYNAMIC_DRAW);gl.uniform1f(pb.u.uType,pr.snow?2:3);gl.uniform1f(pb.u.uTypeV,pr.snow?2:3);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLES,0,6,pr.n);gl.uniform1f(pb.u.uTypeV,0)}}
@@ -5434,6 +5439,24 @@ function r3Wild(g,o,dt){if(LOWQ)return;const t=realTime,cam=R3.cam,es=effSeason(
         const yaw=Math.atan2(f.vx,f.vz),wig=Math.sin(t*14+f.x*9)*.3;P3('sph',M4.mul(M4.T(f.x,-.07,f.z),M4.mul(M4.RY(yaw+wig*.3),M4.S(.026,.02,.085))),.22,.26,.24,0);P3('sph',M4.mul(M4.T(f.x,-.078,f.z),M4.mul(M4.RY(yaw+wig*.3),M4.S(.022,.012,.075))),.75,.78,.76,0);P3('cone',M4.mul(M4.T(f.x-Math.sin(yaw)*.085,-.07,f.z-Math.cos(yaw)*.085),M4.mul(M4.RY(yaw+wig),M4.mul(M4.RX(-1.57),M4.S(.005,.04,.02)))),.25,.28,.26,0)}}}
   // gnats on summer evenings over grass and water
   if(es===1&&hr>=17&&hr<21&&cam.dist<16)for(let s2=0;s2<3;s2++){const cx=cam.tx+Math.sin(s2*2.3)*3,cz=cam.tz+Math.cos(s2*1.7)*3,lx=cx-o.X,lz=cz-o.Y;if(lx<0||lz<0||lx>=n||lz>=n)continue;const gy=Math.max(0,hAt3(g,lx,lz));for(let k=0;k<22;k++){const a=t*(3+k%5)+k,r=.12+vh(k,s2,1)*.15;P3('sph',TRS(cx+Math.cos(a)*r,gy+.9+Math.sin(t*5+k)*.12,cz+Math.sin(a*1.3)*r,0,.004,.004,.004),.08,.08,.08,0)}}}
+
+/* ---------- the yard around each home: what a family's days leave lying about ---------- */
+function r3Yard(g,o,u,X,Y,Z,ry,sz){const K=G.disc||{},r=k=>vh(u.x*7+u.y,k,23),dx=Math.sin(ry),dz=Math.cos(ry),sx=Math.cos(ry),sz2=-Math.sin(ry),at=(f,s2)=>[X+dx*f*sz+sx*s2*sz,Z+dz*f*sz+sz2*s2*sz],gy=(p)=>hAt3(g,p[0]-o.X,p[1]-o.Y),night=daylight()<.35;
+  // a chopping block with the axe left in it
+  if(K.tools||K.c_axe||r(1)<.6){const p=at(-.2,-.85),y=gy(p);P3('cyl',TRS(p[0],y,p[1],0,.1,.16,.1),.48,.35,.22,MF.bark);P3('disc',TRS(p[0],y+.161,p[1],0,.09,1,.09),.72,.58,.38,0);P3('cyl',TRS(p[0]+.03,y+.16,p[1],r(2)*6,.012,.3,.012,.5,0),.45,.32,.19,MF.wood);P3('rock2',TRS(p[0],y+.17,p[1],r(2)*6,.012,.05,.06),.55,.56,.58,MF.stone);
+    for(let k=0;k<4;k++)P3('box',TRS(p[0]+(r(10+k)-.5)*.4,y+.01,p[1]+(r(20+k)-.5)*.4,r(30+k)*6,.06,.02,.025),.75,.58,.36,MF.wood)}
+  // a tool leaning against the wall
+  if(r(3)<.7){const p=at(.05,.62),y=gy(p);P3('cyl',TRS(p[0],y,p[1],ry+.2,.012,.6,.012,.25,0),.45,.32,.19,MF.wood);P3('box',TRS(p[0]+Math.sin(ry+.2)*.14,y+.56,p[1]+Math.cos(ry+.2)*.14,ry,.07,.09,.012),.55,.55,.56,K.metallurgy?200:MF.stone)}
+  // a small garden of greens once they farm
+  if(K.farming&&r(4)<.75){const p=at(.15,-1.1),y=gy(p);P3('disc',TRS(p[0],y+.006,p[1],ry,.32,1,.22),.33,.24,.15,0);const es=effSeason();if(es<3)for(let k=0;k<8;k++){const q=[p[0]+((k%4)-1.5)*.14*sx,p[1]+((k%4)-1.5)*.14*sz2],off=(k<4?-.08:.08);P3('leaf',TRS(q[0]+dx*off,y+.04,q[1]+dz*off,k,.05+es*.01,.04,.05),.3,.55,.22,MF.leaf+.4)}}
+  // a drying rack with fish or hides after good days
+  if((K.fishing||K.hunting||r(5)<.3)&&r(6)<.65){const p=at(-.5,.95),y=gy(p);for(const sd of[-1,1])P3('cyl',TRS(p[0]+sx*sd*.25,y,p[1]+sz2*sd*.25,0,.015,.5,.015),.42,.3,.18,MF.wood);P3('cyl',TRS(p[0]-sx*.27,y+.48,p[1]-sz2*.27,ry,.012,.54,.012,0,-Math.PI/2),.42,.3,.18,MF.wood);
+    for(let k=0;k<4;k++){const q=[p[0]+sx*(k-1.5)*.12,p[1]+sz2*(k-1.5)*.12];if(K.fishing&&k%2===0)P3('sph',TRS(q[0],y+.38,q[1],ry,.025,.08,.012),.62,.66,.68,0);else P3('box',TRS(q[0],y+.28,q[1],ry,.09,.2,.005),.7,.5,.32,160)}}
+  // washing on a line once they weave
+  if(K.weaving&&r(7)<.5){const a=at(1,-.3),b=at(1,.9),ya=gy(a),yb=gy(b);for(const p of[a,b])P3('cyl',TRS(p[0],gy(p),p[1],0,.015,.55,.015),.42,.3,.18,MF.wood);const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,L=Math.hypot(b[0]-a[0],b[1]-a[1]),yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);P3('cyl',M4.mul(M4.T(a[0],(ya+yb)/2+.52,a[1]),M4.mul(M4.RY(yaw),M4.mul(M4.RX(Math.PI/2),M4.S(.003,L,.003)))),.8,.75,.6,0);
+    const W=(G.wx&&G.wx.wind)||.3;for(let k=0;k<3;k++){const f=(k+1)/4,cx2=a[0]+(b[0]-a[0])*f,cz2=a[1]+(b[1]-a[1])*f,c=[[.75,.45,.3],[.85,.8,.65],[.4,.5,.65]][(k+u.x)%3];P3('box',M4.mul(M4.T(cx2,(ya+yb)/2+.5,cz2),M4.mul(M4.RY(yaw+Math.PI/2),M4.mul(M4.RX(Math.sin(realTime*3+k)*W*.25),M4.mul(M4.T(0,-.16,0),M4.S(.16,.16,.006))))),c[0],c[1],c[2],MF.cloth+.5)}}
+  // a torch on a post by the door after dark
+  if(K.fire&&night){const p=at(.75,-.45),y=gy(p);P3('cyl',TRS(p[0],y,p[1],0,.018,.62,.018),.4,.28,.16,MF.wood);R3.flames.push([p[0],y+.62,p[1],.22,u.x+u.y]);R3.lights.push([p[0],y+.75,p[1],1.2,[1,.6,.25]])}}
 
 /* ---------- CLOTHING ENGINE: whatever people invent to wear becomes a unique garment ----------
    An invented item's name and materials decide what it is (hat, hood, crown, mask, necklace, bracelet,
