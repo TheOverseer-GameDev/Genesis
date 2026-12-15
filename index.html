@@ -459,7 +459,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v44 landforms</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v45 wildlife</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -467,6 +467,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v45</b> · WILDLIFE: little birds hop and peck on the ground and burst into flight when someone comes close; gulls glide and bank over the shores; fish schools swim through the shallows; gnats swarm on summer evenings; deer, goats and wolves turn their heads, flick their ears and look around while resting</li>
       <li><b>v44</b> · LANDFORMS: weathered rock outcrops crown the hills, scree spills below steep ground, sea stacks rise off the coast, tide pools sit among rocks on the beaches, and streams pour down steep drops as foaming cascades with spray, rapids and boulders</li>
       <li><b>v43</b> · LIVING VEGETATION: every broadleaf grows its own branching skeleton with leaf clusters at the tips (bare trees show real winter silhouettes), weeping willow strands from the branch tips, ivy on old trunks, moss on north faces of bark and stone; daisies, poppies, bluebells and lupines; heather on the hills; fairy rings of mushrooms in autumn; kelp swaying in the shallows; trees and foliage in front of your people now fade to see-through instead of being cut away</li>
       <li><b>v42</b> · WEATHER & SKY: rain falls as 3D streaks with splashes, everything turns wet and glossy and puddles gather in hollows; snow drifts down as 3D flakes; lightning lights up the clouds; auroras ripple over clear winter nights; shooting stars; weathered rock with natural fissures</li>
@@ -4741,7 +4742,7 @@ if(vM<-.5){vec2 p=vW.xz;float wg=vTW.x,ws=vTW.y,wr=vTW.z,wd=vTW.w;float tw=max(.
 else if(is(1.)){float lf=n3(vW*13.)*.6+n3(vW*29.+9.)*.4;b*=.55+.65*lf;H=lf*.03;ao=clamp(.45+.55*(vO.y*.5+.5),0.,1.);trans=.42;}
 else if(is(2.)){float fur=1.-abs(n3(vec3(a*4.,vO.y*5.,vO.x*.5))*2.-1.);float fine=n3(vec3(a*14.,vO.y*30.,2.));H=fur*.04+fine*.008;b*=.55+.5*fur+.12*fine;float li=smoothstep(.6,.8,n3(vW*2.3+4.));b=mix(b,vec3(.55,.6,.45),li*.35);ao=mix(.7,1.,clamp(vO.y*2.5,0.,1.));float nm=smoothstep(.1,.7,-ng.z)*smoothstep(.4,.7,n3(vW*3.))*(1.-uSnow)*smoothstep(1.4,.2,vO.y);b=mix(b,vec3(.24,.36,.14)*(.8+.4*n3(vW*25.)),nm*.6);}
 else if(is(3.)){float st=n3(vec3(a*110.,vO.y*3.,1.))*.6+n3(vec3(a*45.,vO.y*1.2,4.))*.4;float layer=fract(vO.y*7.+st*.15);H=st*.012+smoothstep(0.,.35,layer)*.03;b*=(.62+.5*st)*(.78+.25*smoothstep(0.,.3,layer));}
-else if(is(4.)){float crack=smoothstep(.025,0.,abs(n3(vW*2.3+vec3(0.,vW.y,0.))-.5))*.22+smoothstep(.015,0.,abs(n3(vW*6.1+9.)-.5))*.12;float s=fbm(vW*2.4);H=s*.06-crack*.03+n3(vW*18.)*.01;b*=(.68+.55*s)*(1.-crack*.45);b*=.92+.12*h3(floor(vW*6.)+2.);
+else if(is(4.)){float crack=smoothstep(.05,0.,abs(n3(vW*2.3+vec3(0.,vW.y,0.))-.5))*.16;float s=fbm(vW*2.4);H=s*.06-crack*.03+n3(vW*18.)*.01;b*=(.68+.55*s)*(1.-crack*.45);b*=.92+.12*h3(floor(vW*6.)+2.);
   float moss=smoothstep(.5,.9,ng.y)*smoothstep(.45,.72,n3(vW*1.6))*(1.-uSnow);b=mix(b,vec3(.32,.42,.19)*(.8+.4*n3(vW*20.)),moss*.65);float nm=smoothstep(.2,.8,-ng.z)*smoothstep(.45,.7,n3(vW*2.2+5.))*(1.-uSnow);b=mix(b,vec3(.26,.38,.15),nm*.5);spec=.05;}
 else if(is(5.)){float s=n3(vW*55.+vO*9.);H=s*.012;b*=.74+.38*s;}
 else if(is(6.)){wrap=.4;spec=.07;H=n3(vW*120.)*.0015;b*=.97+.05*n3(vW*9.);}
@@ -5183,7 +5184,7 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
   // animals and people
   for(const a of g.animals){const X=o.X+a.x,Z=o.Y+a.y;if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)>R3.cam.dist*2.2+20)continue;const Y=hAt3(g,a.x,a.y),dx=a.tx-a.x,dz=a.ty-a.y,mv=a.mv&&Math.hypot(dx,dz)>.02,ry=yawTo(a,mv?dx:0,mv?dz:0,dt),sc=AI_(a).size*(a.age<1?.65:1),w=a.walk||0,rest=!a.mv&&daylight()<.25,run=a.mv&&a.flee&&g.tick<=a.flee;r3Animal(a,X,Y,Z,ry,sc,w,mv,rest,run)}
   R3.pick=[];for(const h of g.humans){if(!h.alive||h.away)continue;if(indoors(h))continue;r3Person(g,h,o,dt)}
-  r3Tracks(g,o);r3Critters(g,o,dt);if(typeof leafFall==='function'){leafFall(g,o,dt);r3FX()}r3Bolts(o);
+  r3Tracks(g,o);r3Critters(g,o,dt);r3Wild(g,o,dt);if(typeof leafFall==='function'){leafFall(g,o,dt);r3FX()}r3Bolts(o);
   R3.embers=(R3.embers||[]).filter(e=>(e.life-=dt)>0).slice(-90);for(const e of R3.embers){e.x+=(e.vx+Math.sin(realTime*3+e.ph)*.15)*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;e.vy*=.995;P3('sph',TRS(e.x,e.y,e.z,0,.012,.012,.012),1,.55,.15,2+Math.min(.9,e.life))}}
 /* ---------- dawn mist lying on the water and in the hollows ---------- */
 function r3Mist(g,o){if(LOWQ||!G.rules.weather||!G.wx)return;const hr=hourOf()+frac,es=effSeason();let k=hr>=4.5&&hr<9.5?Math.sin((hr-4.5)/5*Math.PI):0;k*=es===2?1:es===3?.5:.55;if(G.wx.type==='fog')k=1;if(k<.05||isRaining())return;
@@ -5219,14 +5220,14 @@ function r3Animal(a,X,Y,Z,ry,sc,w,mv,rest,run){R3._mat=()=>MF.fur;const base=M4.
   const legs=(hip,len,wd,fx,bx,c)=>{if(rest)return;limb3(base,-.07,hip,fx,sw,0,len,wd,c);limb3(base,.07,hip,fx,-sw,0,len,wd,c);limb3(base,-.07,hip,bx,-sw,0,len,wd,c);limb3(base,.07,hip,bx,sw,0,len,wd,c)};
   switch(a.kind){
     case'deer':{const c=C3(animalTint(a)||'#9a6a3e'),hip=rest?.12:.46;legs(.46,.46,.045,.2,-.2,[.4,.28,.17]);part3(base,'sph',0,hip+.05,0,.15,.14,.3,c);part3(base,'sph',0,hip-.02,0,.12,.08,.26,[.92,.86,.75]);
-      const graze=!mv&&!rest&&daylight()>.3&&((realTime*.25+a.id*1.7)%5)<3.2,nk=graze?.9:-.5;const nb=M4.mul(base,M4.mul(M4.T(0,hip+.1,.22),M4.RX(nk)));part3(nb,'cyl',0,0,0,.045,.25,.045,c);const hb=M4.mul(nb,M4.T(0,.27,0));part3(hb,'sph',0,0,.05,.06,.06,.11,c);part3(hb,'sph',0,-.01,.15,.025,.025,.025,[.12,.08,.06]);
-      part3(hb,'box',-.05,.05,0,.05,.09,.015,c,0,.5);part3(hb,'box',.05,.05,0,.05,.09,.015,c,0,-.5);if(a.age>=1.5&&a.id%2===0){for(const d of[-1,1]){part3(hb,'cyl',d*.03,.05,0,.008,.2,.008,[.9,.85,.72],-.3,d*.4);part3(hb,'cyl',d*.06,.15,-.03,.007,.1,.007,[.9,.85,.72],-.9,d*.6)}}
+      const graze=!mv&&!rest&&daylight()>.3&&((realTime*.25+a.id*1.7)%5)<3.2,nk=graze?.9:-.5;const look=!mv&&!graze?Math.sin(realTime*.35+a.id*2.1)*.7*smoothstep(.3,.8,Math.sin(realTime*.13+a.id)):0,flick=Math.max(0,Math.sin(realTime*7+a.id*5))*smoothstep(.97,1,Math.sin(realTime*.9+a.id*3)),nb=M4.mul(base,M4.mul(M4.T(0,hip+.1,.22),M4.mul(M4.RY(look),M4.RX(nk))));part3(nb,'cyl',0,0,0,.045,.25,.045,c);const hb=M4.mul(nb,M4.T(0,.27,0));part3(hb,'sph',0,0,.05,.06,.06,.11,c);part3(hb,'sph',0,-.01,.15,.025,.025,.025,[.12,.08,.06]);
+      part3(hb,'box',-.05,.05,0,.05,.09,.015,c,flick*.6,.5+flick*.4);part3(hb,'box',.05,.05,0,.05,.09,.015,c,0,-.5-Math.sin(realTime*.7+a.id)*.15);if(a.age>=1.5&&a.id%2===0){for(const d of[-1,1]){part3(hb,'cyl',d*.03,.05,0,.008,.2,.008,[.9,.85,.72],-.3,d*.4);part3(hb,'cyl',d*.06,.15,-.03,.007,.1,.007,[.9,.85,.72],-.9,d*.6)}}
       part3(base,'sph',0,hip+.08,-.3,.03,.05,.03,run?[1,1,1]:c);if(a.age<1)for(let k=0;k<5;k++)part3(base,'sph',(k%2?.06:-.06),hip+.14,-.15+k*.07,.015,.012,.015,[1,.98,.93]);break}
     case'rabbit':{const c=a.id%3?[.72,.66,.6]:a.id%2?[.93,.9,.87]:[.56,.5,.42],hop=mv?Math.abs(Math.sin(w*(run?1.2:.8)))*.12:0;part3(base,'sph',0,.1+hop,0,.1,.09,.13,c);part3(base,'sph',0,.18+hop,.12,.07,.065,.07,c);part3(base,'box',-.025,.22+hop,.1,.025,.11,.012,c,-.2);part3(base,'box',.025,.22+hop,.1,.025,.11,.012,c,-.2);part3(base,'sph',0,.12+hop,-.13,.035,.035,.035,[1,1,1]);break}
     case'boar':{const c=[.3,.24,.19];legs(.24,.24,.055,.16,-.18,[.18,.14,.11]);part3(base,'sph',0,rest?.14:.3,0,.17,.16,.3,c);part3(base,'box',0,rest?.22:.42,-.05,.04,.06,.4,[.16,.12,.09]);const hy=rest?.12:.26,root=!mv&&((realTime*.4+a.id)%4)<2.2?-.08:0;part3(base,'sph',0,hy+root,.3,.1,.1,.13,c);part3(base,'cyl',0,hy-.02+root,.4,.045,.04,.045,[.55,.42,.36],Math.PI/2);
       if(a.age>1.5){part3(base,'cyl',-.05,hy-.04+root,.38,.008,.07,.008,[.95,.92,.84],-.9);part3(base,'cyl',.05,hy-.04+root,.38,.008,.07,.008,[.95,.92,.84],-.9)}break}
     case'wolf':case'dog':{const dog=a.kind==='dog',c=C3(dog?(a.id%2?'#8a6a48':'#5b4a3c'):(animalTint(a)||'#8d8f93')),light=[Math.min(1,c[0]*1.4),Math.min(1,c[1]*1.4),Math.min(1,c[2]*1.4)],hip=rest?.12:.36,howl=!dog&&daylight()<.25&&!a.mv&&((realTime*.1+a.id*.37)%8)<.9;
-      legs(.36,.36,.04,.17,-.19,[c[0]*.7,c[1]*.7,c[2]*.7]);part3(base,'sph',0,hip+.04,0,.13,.12,.28,c);part3(base,'sph',0,hip+.02,.2,.1,.1,.08,light);const hb=M4.mul(base,M4.mul(M4.T(0,hip+.14,.26),M4.RX(howl?-.9:0)));part3(hb,'sph',0,0,0,.08,.075,.08,c);part3(hb,'box',0,-.03,.06,.045,.045,.13,c);part3(hb,'sph',0,-.01,.19,.02,.02,.02,[.1,.08,.07]);
+      legs(.36,.36,.04,.17,-.19,[c[0]*.7,c[1]*.7,c[2]*.7]);part3(base,'sph',0,hip+.04,0,.13,.12,.28,c);part3(base,'sph',0,hip+.02,.2,.1,.1,.08,light);const look2=!mv&&!rest?Math.sin(realTime*.4+a.id*1.7)*.6:0,hb=M4.mul(base,M4.mul(M4.T(0,hip+.14,.26),M4.mul(M4.RY(look2),M4.RX(howl?-.9:0))));part3(hb,'sph',0,0,0,.08,.075,.08,c);part3(hb,'box',0,-.03,.06,.045,.045,.13,c);part3(hb,'sph',0,-.01,.19,.02,.02,.02,[.1,.08,.07]);
       part3(hb,'box',-.04,.06,-.01,.035,.07,.015,c);part3(hb,'box',.04,.06,-.01,.035,.07,.015,c);if(!dog&&daylight()<.25){part3(hb,'sph',-.03,.02,.07,.01,.01,.01,[1,.9,.4],0,0,2.6);part3(hb,'sph',.03,.02,.07,.01,.01,.01,[1,.9,.4],0,0,2.6)}
       const wag=dog?Math.sin(realTime*(a.mv?14:6)+a.id)*.5:0;let tm=M4.mul(base,M4.mul(M4.T(0,hip+.06,-.26),M4.mul(M4.RY(wag),M4.RX(dog?-.6:.7))));P3('cyl',M4.mul(tm,M4.S(.035,.26,.035)),c[0],c[1],c[2],0);break}
     case'goat':{const c=a.id%3?[.92,.89,.84]:a.id%2?[.6,.54,.45]:[.35,.29,.23],hip=rest?.1:.32;legs(.32,.32,.035,.14,-.15,[.37,.31,.25]);part3(base,'sph',0,hip+.04,0,.13,.12,.22,c);const hb=M4.mul(base,M4.T(0,hip+.15,.23));part3(hb,'sph',0,0,0,.065,.06,.09,c);part3(hb,'cyl',-.03,.04,-.02,.012,.12,.012,[.3,.25,.2],-.7);part3(hb,'cyl',.03,.04,-.02,.012,.12,.012,[.3,.25,.2],-.7);part3(hb,'box',0,-.09,.04,.02,.06,.02,[.95,.95,.92]);break}R3._mat=null}}
@@ -5409,6 +5410,29 @@ function r3Landforms(g,o,Rg){const n=N,cam=R3.cam,cx=cam.tx-o.X,cz=cam.tz-o.Y,sn
       {const sx0=o.X+x+.5-nx*.2,sz0=o.Y+y+.5-ny*.2,L=Math.hypot(1.25,drop),pit=Math.acos(clamp(-drop/L,-1,1)),yw=Math.atan2(nx,ny);for(const[wf,off]of[[.62,0],[.42,.012]])P3('wfall',M4.mul(M4.T(sx0,wy0+.025+off,sz0),M4.mul(M4.RY(yw),M4.mul(M4.RX(pit),M4.mul(M4.T(0,0,0),M4.S(wf,L,.02))))),1,1,1,230);
         if(drop>.28){P3('disc',TRS(ex+nx*.3,wy1+.015,ez+ny*.3,yaw,.3,1,.2),.88,.93,.96,0);(R3.falls||(R3.falls=[])).push([ex+nx*.3,wy1+.05,ez+ny*.3,drop])}}
       for(let q=0;q<3;q++){const a=q*2.1+hh*7,r=.18+q*.06;P3('rock2',TRS(ex+Math.cos(a)*r,wy1-.06,ez+Math.sin(a)*r,a,.09,.08,.08),.36,.37,.36,MF.stone)}}}}
+
+/* ---------- more lives: ground birds that flush, gulls over the coast, fish schools, gnat swarms ---------- */
+function r3Wild(g,o,dt){if(LOWQ)return;const t=realTime,cam=R3.cam,es=effSeason(),dl=daylight(),hr=hourOf(),n=g.N||N;const W=R3.wild&&R3.wild.g===g?R3.wild:(R3.wild=(()=>{const coast=[],shal=[];for(let i=0;i<n*n;i++){const x=i%n,y=(i/n)|0;if(G.type[i]===T.SAND&&[1,-1,n,-n].some(d=>G.type[i+d]===T.WATER))coast.push([x+.5,y+.5]);if(G.type[i]===T.WATER){const b=hAt3(g,x+.5,y+.5);if(b>-.45&&b<-.08)shal.push([x+.5,y+.5])}}return{g,coast,shal,birds:[],schools:[]}})());
+  // ground birds near the eye: peck, hop, flush when something comes close
+  if(dl>.3&&es!==3&&cam.dist<20){if(!W.birds.length||Math.hypot(W.bx-cam.tx,W.bz-cam.tz)>14){W.bx=cam.tx+(R2()-.5)*6;W.bz=cam.tz+(R2()-.5)*6;W.birds=[];for(let k=0;k<5;k++)W.birds.push({x:W.bx+(R2()-.5)*.8,z:W.bz+(R2()-.5)*.8,y:0,st:'ground',t:R2()*3,yaw:R2()*6,vy:0,vx:0,vz:0})}
+    const movers=[...g.humans.filter(h=>h.alive&&!h.away).map(h=>[o.X+h.x,o.Y+h.y]),...g.animals.map(a=>[o.X+a.x,o.Y+a.y])];
+    for(const b of W.birds){const lx=b.x-o.X,lz=b.z-o.Y;if(lx<0||lz<0||lx>=n||lz>=n)continue;const gy=hAt3(g,lx,lz);b.t+=dt;
+      if(b.st==='ground'){b.y=gy;if(movers.some(m=>Math.hypot(m[0]-b.x,m[1]-b.z)<1.6)){b.st='fly';b.vy=2.2+R2();const a=R2()*6.28;b.vx=Math.cos(a)*2;b.vz=Math.sin(a)*2;b.t=0}else if(R2()<dt*1.2){b.yaw+=(R2()-.5)*2;b.x+=Math.sin(b.yaw)*.06;b.z+=Math.cos(b.yaw)*.06}}
+      else{b.x+=b.vx*dt;b.z+=b.vz*dt;b.y+=b.vy*dt;b.vy-=dt*1.2;b.yaw=Math.atan2(b.vx,b.vz);if(b.t>2.5&&b.vy<0&&b.y<gy+.4){b.st='ground';b.y=gy}if(b.t>6){b.st='ground';b.x=W.bx+(R2()-.5);b.z=W.bz+(R2()-.5)}}
+      const peck=b.st==='ground'&&Math.sin(t*9+b.t*3)>.6?.35:0,flap=b.st==='fly'?Math.sin(t*28+b.t)*.9:0,M=M4.mul(M4.T(b.x,b.y+.035,b.z),M4.RY(b.yaw));
+      P3('sph',M4.mul(M,M4.S(.028,.024,.04)),.45,.34,.24,MF.fur);P3('sph',M4.mul(M,M4.mul(M4.T(0,.018-peck*.03,.035),M4.S(.016,.016,.016))),.36,.27,.2,MF.fur);P3('cone',M4.mul(M,M4.mul(M4.T(0,.016-peck*.03,.05),M4.mul(M4.RX(1.57+peck),M4.S(.004,.012,.004)))),.85,.7,.3,0);
+      for(const sd of[-1,1])P3('leaf2',M4.mul(M,M4.mul(M4.T(sd*.022,.012,0),M4.mul(M4.RZ(sd*(flap+.2)),M4.mul(M4.T(sd*(b.st==='fly'?.03:0),0,0),M4.S(b.st==='fly'?.04:.018,.006,.028))))),.4,.3,.22,0)}}
+  // gulls over the shore
+  if(dl>.25&&W.coast.length&&!isRaining())for(let k=0;k<3;k++){const c=W.coast[(k*977+((t/40)|0)*31)%W.coast.length],a=t*(.25+k*.05)+k*2,r=2+k,X=o.X+c[0]+Math.cos(a)*r,Z=o.Y+c[1]+Math.sin(a)*r,Y=3+k*.6+Math.sin(t*.7+k)*.3,yaw=a+Math.PI,bank=.35,fl=Math.sin(t*6+k)>.85?Math.sin(t*20)*.5:0;
+    const M=M4.mul(M4.T(X,Y,Z),M4.mul(M4.RY(yaw),M4.RZ(bank)));P3('sph',M4.mul(M,M4.S(.05,.045,.13)),.94,.95,.96,0);P3('sph',M4.mul(M,M4.mul(M4.T(0,.02,.12),M4.S(.035,.035,.04))),.95,.95,.96,0);P3('cone',M4.mul(M,M4.mul(M4.T(0,.02,.16),M4.mul(M4.RX(1.57),M4.S(.008,.03,.008)))),.95,.75,.2,0);
+    for(const sd of[-1,1])P3('box',M4.mul(M,M4.mul(M4.RZ(sd*(.12+fl)),M4.mul(M4.T(sd*.2,0,0),M4.S(.38,.008,.09)))),.88,.89,.9,0)}
+  // fish schools in the shallows near the eye
+  if(W.shal.length&&cam.dist<26&&!iceOn()){if(!W.schools.length||Math.hypot(W.schools[0].cx-cam.tx,W.schools[0].cz-cam.tz)>20){W.schools=[];const near=W.shal.filter(p=>Math.hypot(o.X+p[0]-cam.tx,o.Y+p[1]-cam.tz)<16);for(let k=0;k<Math.min(2,near.length);k++){const p=near[(R2()*near.length)|0];W.schools.push({cx:o.X+p[0],cz:o.Y+p[1],f:Array.from({length:9},(_,i)=>({x:o.X+p[0]+(R2()-.5)*.6,z:o.Y+p[1]+(R2()-.5)*.6,vx:0,vz:0}))})}}
+    for(const S of W.schools){const tx=S.cx+Math.cos(t*.3+S.cx)*1.2,tz=S.cz+Math.sin(t*.27+S.cz)*1.2;for(const f of S.f){let ax=(tx-f.x)*.6,az=(tz-f.z)*.6;for(const q of S.f){if(q===f)continue;const dx=f.x-q.x,dz=f.z-q.z,d2=dx*dx+dz*dz;if(d2<.03){ax+=dx/(d2+.005)*.05;az+=dz/(d2+.005)*.05}}f.vx=(f.vx+ax*dt)*.97;f.vz=(f.vz+az*dt)*.97;const sp=Math.hypot(f.vx,f.vz);if(sp>1.1){f.vx*=1.1/sp;f.vz*=1.1/sp}
+        const nx=f.x+f.vx*dt,nz=f.z+f.vz*dt,lx=nx-o.X,lz=nz-o.Y;if(lx>0&&lz>0&&lx<n&&lz<n&&hAt3(g,lx,lz)<-.06){f.x=nx;f.z=nz}else{f.vx*=-1;f.vz*=-1}
+        const yaw=Math.atan2(f.vx,f.vz),wig=Math.sin(t*14+f.x*9)*.3;P3('sph',M4.mul(M4.T(f.x,-.07,f.z),M4.mul(M4.RY(yaw+wig*.3),M4.S(.026,.02,.085))),.22,.26,.24,0);P3('sph',M4.mul(M4.T(f.x,-.078,f.z),M4.mul(M4.RY(yaw+wig*.3),M4.S(.022,.012,.075))),.75,.78,.76,0);P3('cone',M4.mul(M4.T(f.x-Math.sin(yaw)*.085,-.07,f.z-Math.cos(yaw)*.085),M4.mul(M4.RY(yaw+wig),M4.mul(M4.RX(-1.57),M4.S(.005,.04,.02)))),.25,.28,.26,0)}}}
+  // gnats on summer evenings over grass and water
+  if(es===1&&hr>=17&&hr<21&&cam.dist<16)for(let s2=0;s2<3;s2++){const cx=cam.tx+Math.sin(s2*2.3)*3,cz=cam.tz+Math.cos(s2*1.7)*3,lx=cx-o.X,lz=cz-o.Y;if(lx<0||lz<0||lx>=n||lz>=n)continue;const gy=Math.max(0,hAt3(g,lx,lz));for(let k=0;k<22;k++){const a=t*(3+k%5)+k,r=.12+vh(k,s2,1)*.15;P3('sph',TRS(cx+Math.cos(a)*r,gy+.9+Math.sin(t*5+k)*.12,cz+Math.sin(a*1.3)*r,0,.004,.004,.004),.08,.08,.08,0)}}}
 
 /* ---------- CLOTHING ENGINE: whatever people invent to wear becomes a unique garment ----------
    An invented item's name and materials decide what it is (hat, hood, crown, mask, necklace, bracelet,
