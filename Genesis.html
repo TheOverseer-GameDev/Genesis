@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v67 seasonal ground</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v68 boats with crews</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v68</b> · BOATS WITH CREWS: people fishing from a boat now sit in it out on the water, paddling stroke by stroke with splashes from the paddle as the boat rocks on the waves</li>
       <li><b>v67</b> · SEASONAL GROUND: in autumn the forest floor is carpeted with fallen red, orange and gold leaves; in spring meltwater puddles gather in the hollows; in summer the mud around shores dries and cracks in the sun</li>
       <li><b>v66</b> · WORK YOU CAN SEE: fishers hold a rod with a line running to a bobbing float and spreading ripples; berry pickers carry a basket that fills as they gather; digging and planting turn up mounds of dark soil</li>
       <li><b>v65</b> · FESTIVALS: on the evening of a festival the people gathered at the fire rise and dance around it, arms raised, circling the flames</li>
@@ -5623,7 +5624,7 @@ function limb2(base,px,py,pz,rx1,rz,l1,rx2,l2,w,c1,c2,f1,f2,end,fe){const j1=M4.
   P3('limb',M4.mul(j1,M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-w*.25,0),M4.S(w*.58,l1+w*.45,w*.58)))),c1[0],c1[1],c1[2],f1);const j2=M4.mul(j1,M4.mul(M4.T(0,-l1,0),M4.RX(rx2)));
   P3('limb',M4.mul(j2,M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-w*.22,0),M4.S(w*.48,l2+w*.38,w*.48)))),c2[0],c2[1],c2[2],f2);const je=M4.mul(j2,M4.T(0,-l2,0));
   if(end){if(end.length>8)P3('foot',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,-end[5]*.6),M4.mul(M4.RX(Math.PI/2),M4.S(end[5]*.8,end[7]*1.9,end[6]*.9)))),end[0],end[1],end[2],fe||0);else P3('sph',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,end[4]||0),M4.S(end[5],end[6],end[7]))),end[0],end[1],end[2],fe||0)}return je}
-function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h.task&&!h.path.length?h.task.kind:'';if(G.festDay===dayOf()&&hourOf()>=18&&(kk==='campfire'||kk==='story')){const f=g.fires.reduce((b,f)=>{const d=Math.hypot(f.x+.5-h.x,f.y+.5-h.y);return d<b[0]?[d,f]:b},[1e9,null])[1];if(f&&Math.hypot(f.x+.5-h.x,f.y+.5-h.y)<3){const a=t*.6+h.id*2.1;X=o.X+f.x+.5+Math.cos(a)*.75;Z=o.Y+f.y+.5+Math.sin(a)*.75;h._yaw=Math.atan2(-Math.sin(a),Math.cos(a))}}}const Y=hAt3(g,X-o.X,Z-o.Y),kid=h.age<14,s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*1.15;let dx=0,dz=0;if(h.path.length){dx=h.path[0][0]+.5-h.x;dz=h.path[0][1]+.5-h.y}const ry=X!==o.X+h.x?h._yaw:yawTo(h,dx,dz,dt);
+function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h.task&&!h.path.length?h.task.kind:'';if(G.festDay===dayOf()&&hourOf()>=18&&(kk==='campfire'||kk==='story')){const f=g.fires.reduce((b,f)=>{const d=Math.hypot(f.x+.5-h.x,f.y+.5-h.y);return d<b[0]?[d,f]:b},[1e9,null])[1];if(f&&Math.hypot(f.x+.5-h.x,f.y+.5-h.y)<3){const a=t*.6+h.id*2.1;X=o.X+f.x+.5+Math.cos(a)*.75;Z=o.Y+f.y+.5+Math.sin(a)*.75;h._yaw=Math.atan2(-Math.sin(a),Math.cos(a))}}if(kk==='boatfish'||kk==='voyage'){const v=(g.structs||[]).find(s=>s.purpose==='vessel'&&s.done&&!s.away&&Math.hypot(s.x+s.w/2-h.x,s.y+s.d/2-h.y)<2.5);if(v){X=o.X+v.x+v.w/2;Z=o.Y+v.y+v.d/2;h._boat=1;h._yaw=.6+Math.PI/2}else h._boat=0}else h._boat=0}const Y=h._boat?Math.max(hAt3(g,X-o.X,Z-o.Y),0)+Math.sin(realTime*1.5+(X|0))*.035+.02:hAt3(g,X-o.X,Z-o.Y),kid=h.age<14,s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*1.15;let dx=0,dz=0;if(h.path.length){dx=h.path[0][0]+.5-h.x;dz=h.path[0][1]+.5-h.y}const ry=X!==o.X+h.x?h._yaw:yawTo(h,dx,dz,dt);
   const k=h.task&&!h.path.length?h.task.kind:'walk',moving=h.path.length>0&&SPEEDS[speedIdx]>0,ph=h.walk||0,skin=C3(SKIN[h.look.skin]),hair=(c=>(isRaining()?[c[0]*.7,c[1]*.7,c[2]*.7]:c))(C3(h.age>58?'#cfcfcf':h.age>45&&h.id%2?mix(HAIR[h.look.hair],hex('#bdbdbd'),.45):HAIR[h.look.hair])),O=outfitOf(h),gear=h.gear||{};
   const wetK=(isRaining()&&!withIsland(g,()=>indoors(h)))?.72:1,dk=c=>[c[0]*wetK,c[1]*wetK,c[2]*wetK];const MS=MF.skin,MH=MF.fur,cl=dk(C3(personCloth(h))),woven=!!G.disc.weaving,lc=[cl[0]*.8,cl[1]*.75,cl[2]*.7];const gc=gm=>gm.base,gf=gm=>gm.mat;
   // what covers each part: invented garments first, then everyday dress
@@ -5633,13 +5634,13 @@ function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h
   if(k==='sleep'||k==='stargaze'){const b=M4.mul(M4.T(X,Y+.06,Z),M4.mul(M4.RY(ry),M4.mul(M4.RX(-Math.PI/2),M4.S(s,s,s))));const bc=O.back?gc(O.back):torsoG?gc(torsoG):cl;
     P3('leaf2',M4.mul(b,M4.mul(M4.T(0,.25,.02),M4.S(.17,.3,.09))),bc[0],bc[1],bc[2],O.back?gf(O.back):MF.cloth);P3('sph',M4.mul(b,M4.mul(M4.T(0,.6,0),M4.S(.09,.095,.09))),skin[0],skin[1],skin[2],MS);P3('sph',M4.mul(b,M4.mul(M4.T(0,.62,-.02),M4.S(.096,.08,.096))),hair[0],hair[1],hair[2],MH);
     if(h.age>1&&daylight()<.3&&(realTime+h.id)%6<.05)R3.smoke.push({x:X,y:Y+.2,z:Z,vy:.1,life:1,max:1,s:.1,w:.9});R3.pick.push([h,X,Y+.25,Z]);return}
-  const festive=G.festDay===dayOf()&&hourOf()>=18&&!moving&&(k==='campfire'||k==='story');const sit=!festive&&!moving&&(k==='campfire'||k==='eat'||k==='story'||k==='weave'),kneel=!sit&&withIsland(g,()=>poseOf(h,k))==='kneel'&&k!=='walk',breath=Math.sin(t*1.6+h.id)*.004,jump=kid&&k==='play'&&!moving?Math.abs(Math.sin(t*6+h.id))*.09:0;
+  const festive=G.festDay===dayOf()&&hourOf()>=18&&!moving&&(k==='campfire'||k==='story');const sit=h._boat||(!festive&&!moving&&(k==='campfire'||k==='eat'||k==='story'||k==='weave')),kneel=!sit&&withIsland(g,()=>poseOf(h,k))==='kneel'&&k!=='walk',breath=Math.sin(t*1.6+h.id)*.004,jump=kid&&k==='play'&&!moving?Math.abs(Math.sin(t*6+h.id))*.09:0;
   // feet find the ground: the downhill foot reaches down, the uphill knee bends
-  const fl=(sd)=>{const ox=Math.cos(ry)*sd*.056*s,oz=-Math.sin(ry)*sd*.056*s,fx=h.x+ox+Math.sin(ry)*(moving?Math.sin(ph)*sd*.12:0),fz=h.y+oz+Math.cos(ry)*(moving?Math.sin(ph)*sd*.12:0);return hAt3(g,fx,fz)},hL=fl(-1),hR=fl(1),low=Math.min(hL,hR,Y);
+  const fl=(sd)=>{const ox=Math.cos(ry)*sd*.056*s,oz=-Math.sin(ry)*sd*.056*s,fx=h.x+ox+Math.sin(ry)*(moving?Math.sin(ph)*sd*.12:0),fz=h.y+oz+Math.cos(ry)*(moving?Math.sin(ph)*sd*.12:0);return hAt3(g,fx,fz)},hL=h._boat?Y:fl(-1),hR=h._boat?Y:fl(1),low=Math.min(hL,hR,Y);
   const bob=moving?Math.abs(Math.sin(ph))*.022*s:breath,base=M4.mul(M4.T(X,low+bob+jump-(sit?.0:0),Z),M4.mul(M4.RY(ry),M4.S(s,s,s))),H=sit?.13:kneel?.16:.31,kL=clamp((hL-low)/s/.3*1.4,0,1.1),kR=clamp((hR-low)/s/.3*1.4,0,1.1);
   // legs with knees
   const sw=moving?Math.sin(ph)*.62:0,kn=a=>moving?Math.max(0,Math.sin(ph+a))*.75:0,foot=[footC[0],footC[1],footC[2],.01,.035,.034,.028,.06,1];
-  if(sit){for(const sd of[-1,1])limb2(base,sd*.06,H,0,-1.45,sd*.12,.155,1.35,.15,.09,legC,shinC,legF,shinF,foot,footF);P3('cyl',M4.mul(base,M4.mul(M4.T(0,.06,-.02),M4.mul(M4.RZ(Math.PI/2),M4.mul(M4.T(0,-.16,0),M4.S(.06,.32,.06))))),.42,.3,.18,MF.bark)}
+  if(sit){for(const sd of[-1,1])limb2(base,sd*.06,H,0,-1.45,sd*.12,.155,1.35,.15,.09,legC,shinC,legF,shinF,foot,footF);if(!h._boat)P3('cyl',M4.mul(base,M4.mul(M4.T(0,.06,-.02),M4.mul(M4.RZ(Math.PI/2),M4.mul(M4.T(0,-.16,0),M4.S(.06,.32,.06))))),.42,.3,.18,MF.bark)}
   else if(kneel){for(const sd of[-1,1])limb2(base,sd*.055,H,0,-1.35,0,.155,1.6,.14,.088,legC,shinC,legF,shinF,foot,footF)}
   else{limb2(base,-.056,H,0,sw-kL*.55,0,.155,kn(0)+kL,.15,.09,legC,shinC,legF,shinF,foot,footF);limb2(base,.056,H,0,-sw-kR*.55,0,.155,kn(Math.PI)+kR,.15,.09,legC,shinC,legF,shinF,foot,footF)}
   if(feetG&&feetG.type==='sandals')for(const sd of[-1,1]){/* straps */}
@@ -5687,6 +5688,7 @@ function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h
   if(moving){la=-sw*.75;ra=sw*.75;le=-.25-Math.max(0,sw)*.4;re=-.25-Math.max(0,-sw)*.4}else if(work){ra=-1.3-ws*.9;la=-.7-ws*.4;re=-.4;le=-.6}else if(k==='talk'||k==='teach'){ra=-.6+Math.sin(t*3+h.id)*.3;re=-.9}else if(k==='pray'){la=ra=-2.6;lz=.25;rz=-.25;le=re=-.3}
   else if(k==='campfire'||k==='tend'||k==='heal'||k==='eat'||k==='drink'||k==='weave'||k==='write'||k==='study'){la=ra=-.7+Math.sin(t*4)*.12;le=re=-1}else if(k==='play'){la=-2.4+ws*.4;ra=-2.4-ws*.4;le=re=-.2}
   else if(h.gest&&g.tick-h.gest.t<10){const v=h.gest.v;if(v==='armsup'||v==='dance'||v==='wave')ra=-2.6+ws*.3,la=v==='armsup'||v==='dance'?-2.6-ws*.3:0;else if(v==='holdup'||v==='point'||v==='throw')ra=-1.9,re=0;else ra=-1+ws*.4}
+  else if(h._boat){const st2=Math.sin(t*2.4+h.id);la=-1.2+st2*.5;ra=-1.2-st2*.5;lz=.5;rz=-.5;le=re=-.6}
   else if(festive){const b2=Math.sin(t*5+h.id);la=-2.5+b2*.4;ra=-2.5-b2*.4;lz=.4;rz=-.4;le=re=-.5}
   else{le=re=-.12-Math.sin(t*.8+h.id)*.03;const slot=Math.floor((t+h.id*7.3)/9),ph2=((t+h.id*7.3)%9)/9,on=Math.sin(ph2*Math.PI),kind2=Math.floor(vh(slot,h.id,4)*6);
     if(!k||k==='walk'||k==='idle'||k==='wander'){if(kind2===0){la=ra=-2.9*on;lz=.3*on;rz=-.3*on;le=re=-.2}else if(kind2===1){ra=-2.4*on;re=-1.9*on;rz=-.5*on}else if(kind2===2){la=-.35*on;ra=-.35*on;lz=.9*on;rz=-.9*on;le=re=-1.6*on}}}
@@ -5695,7 +5697,9 @@ function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h
   if(O.wrist)for(const sd of[-1,1]){/* bracelet on the right wrist (and left if beads) */if(sd<0&&!O.wrist.beads)continue;}
   if(O.wrist){const b=O.wrist,m=M4.mul(rh,M4.mul(M4.T(0,.03,0),M4.S(.03,.012,.03)));P3('cyl',m,b.acc[0],b.acc[1],b.acc[2],0)}
   if(h.holding&&!work){const it=itemById(h.holding);if(it&&it.shape!=='wear')r3Item(M4.mul(rh,M4.T(0,-.02,0)),it,X,Y,Z)}
-  if(!moving){const pr=h.task&&h.task.t?clamp(1-h.task.t/9,0,1):.5;
+  if(h._boat){const st2=Math.sin(t*2.4+h.id),side=st2>0?1:-1;P3('cyl',M4.mul(tb,M4.mul(M4.T(0,.12,.12),M4.mul(M4.RZ(side*1.1+st2*.3),M4.mul(M4.RX(.4*st2),M4.mul(M4.T(0,-.45,0),M4.S(.012,.9,.012)))))),.5,.36,.2,MF.wood);
+    const bl=M4.xf(M4.mul(tb,M4.mul(M4.T(0,.12,.12),M4.mul(M4.RZ(side*1.1+st2*.3),M4.mul(M4.RX(.4*st2),M4.T(0,-.85,0))))),0,0,0);P3('leaf2',TRS(bl[0],bl[1],bl[2],ry,.05,.012,.11),.5,.36,.2,MF.wood);if(Math.abs(st2)>.95&&R2()<.3&&typeof fxBurst==='function')fxBurst(bl[0],.03,bl[2],'drop',4,.5,1.5)}
+  if(!moving&&!h._boat){const pr=h.task&&h.task.t?clamp(1-h.task.t/9,0,1):.5;
     if(k==='harvest'||k==='eat'&&h.task&&h.task.data&&h.task.data.bush!=null){P3('trunk',M4.mul(tb,M4.mul(M4.T(-.15,.0,.08),M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-.1,0),M4.S(.07,.1,.07))))),.7,.56,.3,150);for(let j=0;j<Math.round(pr*6);j++)P3('sph',M4.mul(tb,M4.mul(M4.T(-.15+(j%3-1)*.025,.005+Math.floor(j/3)*.02,.08+(j%2)*.02),M4.S(.016,.016,.016))),.8,.08,.12,0)}
     if(k==='fish'){const tip=M4.xf(M4.mul(rh,M4.mul(M4.RX(1.1),M4.T(0,.9,0))),0,0,0);P3('cyl',M4.mul(rh,M4.mul(M4.RX(1.1),M4.S(.008,.9,.008))),.5,.38,.22,MF.wood);const wx=tip[0]+Math.sin(ry)*.5,wz=tip[2]+Math.cos(ry)*.5,dyl=tip[1]-.02,L=Math.hypot(wx-tip[0],dyl,wz-tip[2]);P3('cyl',M4.mul(M4.T(tip[0],tip[1],tip[2]),M4.mul(M4.RY(Math.atan2(wx-tip[0],wz-tip[2])),M4.mul(M4.RX(Math.PI-Math.atan2(Math.hypot(wx-tip[0],wz-tip[2]),dyl)),M4.S(.0015,L,.0015)))),.85,.85,.8,0);
       const rr2=.04+((t*.7)%1)*.2;P3('disc',TRS(wx,.02,wz,0,rr2,1,rr2),.85,.92,.95,0);P3('sph',TRS(wx,.025+Math.sin(t*3)*.008,wz,0,.012,.012,.012),.9,.3,.2,0)}
