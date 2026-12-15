@@ -593,7 +593,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v81 sharper, with real windows</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v82 bigger islands, grander homes</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -601,6 +601,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v82</b> · BIGGER ISLANDS, GRANDER HOMES: new worlds have islands with about 40% more land (your home island and every wild land). Homes can now be L-shaped with a wing whose roof crosses the main ridge, or built around a courtyard (three ranges, a wall with a gate, a well in the yard); roofs can be hipped (sloping on all four sides); attics get dormer windows; and inside, seen through windows and doorways, each household has what it knows how to make — a hearth with embers, a bed of furs or a woven blanket on a frame, a table and stools, shelves of pots, a rug. As always, these come from a person's own imagined design, or slowly with experience</li>
       <li><b>v81</b> · SHARPER &amp; HOMES WITH CHARACTER: on PCs, round things are now twice as smooth (people, trunks, posts, stones), bricks, planks and blocks have softly bevelled edges that catch the light, the picture renders at 1.25× and edges get a soft sky-coloured rim light; grass tufts are fuller. Windows are now real openings: every kind of wall (brick, stone, logs, planks, wattle, palisade) is built around them, with lintels above. Houses now vary like their builders: stone or brick ground floors with half-timbered upper floors, upper storeys that jut out, steep or shallow roofs with deep or shallow eaves, lean-to annexes, timber framing with braces over coloured plaster (whitewash, ochre, rose, sage), windows of different sizes on more walls and upstairs, flower boxes, woodpiles. Discoveries no longer take over the screen: a small banner tells you instead (the cinematic is kept for big moments)</li>
       <li><b>v80</b> · THEY WORK IT OUT: nobody tells your people how to build any more. AI minds describe what they imagine in their own words (no lists of options) and whatever they describe is attempted — physics decides if it stands. Building skill now belongs to people: it grows with each thing they finish, spreads to those who work beside them and to children they teach, but only partly, and it dies with them if never passed on. Better ways of working (notched logs, sawn planks, dressed stone, shingles, tiles, window frames, stairs) appear only when a builder has both the knowledge and the practice, and whoever first manages it is remembered. Knowledge flows freely within a people but only as far as a people is open to outsiders, and feuding peoples share nothing; when a tribe's last member dies, what they knew goes with them. New pieces: windows (bare holes at first, then framed, shutters, glass once known), plank doors with hinges, stone foundations with a step, gable ends, chimneys, porches, balconies on posts, ladders then stairs, fences of rails or dry stone, banners and painted trim in the tribe's colour, battlements. New things to build: defensive walls (palisades of sharpened logs or stone walls with gates, towers and battlements), wells, market stalls with striped awnings and goods, and temples with stepped platforms and columns</li>
       <li><b>v79</b> · BUILT BRICK BY BRICK: every part of a building is now made of real units laid one at a time as people work — bricks in running bond, rough rubble or dressed stone, notched logs with crossed corners, sawn planks, wattle stakes and woven rods before the daub, floorboards, rafters, then thatch rows, shingles or clay tiles, and stone columns in drums. Techniques follow what the builders know when they start (saplings → notched logs → sawn planks; rubble → dressed stone; thatch → shingles → tiles), so each island's buildings show its history. Building sites have layout stakes and string, scaffolding that climbs with the walls, piles of logs, stones, bricks or thatch that shrink as they are used, and each new piece settling into place with a puff of dust. Homes go up in stages: stakes, poles raised and lashed one by one, then the covering row by row. Up close you see every piece; from far away whole parts are drawn to keep it smooth</li>
@@ -744,7 +745,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 
 /* ---------------- constants ---------------- */
 const TS=2;   // terrain rendered at 2× for crisp zooming
-let N=74,LOAD_N=64;const NEW_N=74,TW=32,TH=16,ZH=7,BASE=16,MAXL=13,TICK=0.2;
+let N=88,LOAD_N=64;const NEW_N=88,TW=32,TH=16,ZH=7,BASE=16,MAXL=13,TICK=0.2;
 const T={DEEP:0,WATER:1,STREAM:2,SAND:3,GRASS:4,FOREST:5,HILL:6,ROCK:7,SNOW:8};
 const SEASONS=['Spring','Summer','Autumn','Winter'];
 const DPS=8,DPY=32,TPY=DPY*24;
@@ -3241,9 +3242,9 @@ const WORLD_SHAPES={none:{label:'Just my islands',icon:'🏝',desc:'Only your in
   continent:{label:'Continent nearby',icon:'🗺',desc:'A great land a short sail away, plus small isles.'},
   scattered:{label:'Scattered far',icon:'🌊',desc:'A few wild islands far over the horizon.'}};
 function wildPlan(shape,rng){const pk=a=>a[Math.floor(rng()*a.length)];const out=[];
-  if(shape==='archipelago'){const n=6+Math.floor(rng()*3),kinds=['forest','rocky','sandy','meadow','volcanic','forest','sandy','rocky'];for(let i=0;i<n;i++)out.push({kind:kinds[i],N:pk([36,42,48,56,62]),gap:[7,15]})}
-  else if(shape==='continent'){out.push({kind:'continent',N:96,gap:[10,15]});out.push({kind:pk(['sandy','rocky']),N:40,gap:[8,18]});out.push({kind:pk(['volcanic','meadow']),N:44,gap:[9,18]})}
-  else if(shape==='scattered'){const n=3+Math.floor(rng()*2);for(let i=0;i<n;i++)out.push({kind:pk(['forest','rocky','volcanic','meadow','sandy']),N:pk([44,52,60,68]),gap:[18,32]})}
+  if(shape==='archipelago'){const n=6+Math.floor(rng()*3),kinds=['forest','rocky','sandy','meadow','volcanic','forest','sandy','rocky'];for(let i=0;i<n;i++)out.push({kind:kinds[i],N:pk([42,50,56,66,74]),gap:[7,15]})}
+  else if(shape==='continent'){out.push({kind:'continent',N:112,gap:[10,15]});out.push({kind:pk(['sandy','rocky']),N:48,gap:[8,18]});out.push({kind:pk(['volcanic','meadow']),N:52,gap:[9,18]})}
+  else if(shape==='scattered'){const n=3+Math.floor(rng()*2);for(let i=0;i<n;i++)out.push({kind:pk(['forest','rocky','volcanic','meadow','sandy']),N:pk([52,62,72,80]),gap:[18,32]})}
   return out}
 function createWild(spec,seed,rng){const used=new Set(islands.map(g=>g.name)),names=WILD_NAMES[spec.kind]||['Unknown land'];let name=names.find(n=>!used.has(n))||names[0]+' '+(islands.length+1);
   const g=genIsland(seed,null,name,{},{N:spec.N,kind:spec.kind,wild:true});g.id='w'+seed.toString(36)+Math.floor(rng()*1e6).toString(36);g.owner={type:'wild'};markAllSeen(g);g.aiLast=-999;
@@ -6008,7 +6009,7 @@ function blueprint(s,spec){spec=spec||s.spec||{};const r=mulberry32((s.id*7919+(
     case'mill':{house(.05,.05,w-.1,d-.1,1,'pitch');add('wheel','wood',w+.08,.1,d/2,.08,1.1,1.1,{spin:1,water:1});break}
     case'engine':case'workshop':case'furnace':case'kiln':{const top=house(.05,.05,w-.1,d-.1,1,p==='kiln'?'dome':p==='workshop'?'pitch':'flat');if(p!=='workshop'||K.steam){const cm=mat==='wood'?'stone':mat,CH=p==='engine'?2.6:p==='furnace'?1.9:1.3;add('chimney',cm,w-.3,0,.3,.32,CH,.32,{smoke:1})}if(p==='engine')add('boiler','metal',w/2,.0,d/2,.5,.6,.9);break}
     case'storage':{house(.05,.05,w-.1,d-.1,1,'pitch');break}
-    default:{if(typeof bpCustom==='function'&&bpCustom(p,s,spec,add,r,mat,T))break;if(typeof bpHouse==='function'&&bpHouse(p,s,spec,add,r,house,storeys,mat,wallMat))break;const roof=spec.roof||s.roof||'pitched';house(.05,.05,w-.1,d-.1,storeys,roof==='pitched'?'pitch':roof)}}
+    default:{if(typeof bpCustom==='function'&&bpCustom(p,s,spec,add,r,mat,T))break;if(typeof bpHouse==='function'&&bpHouse(p,s,spec,add,r,house,storeys,mat,wallMat,P))break;const roof=spec.roof||s.roof||'pitched';house(.05,.05,w-.1,d-.1,storeys,roof==='pitched'?'pitch':roof)}}
   if(typeof bpFeatures==='function')try{bpFeatures(s,spec,P,add,r)}catch(e){console.warn(e)}
   P.forEach((q,i)=>{q.i=i});P.sort((a,b)=>a.y-b.y||(VERT.has(b.k)?1:0)-(VERT.has(a.k)?1:0));P.forEach((q,i)=>{q.i=i});return P}
 function ensureBP(s){if(!s.bp||!s.bp.length){s.bp=blueprint(s);s.placed=s.done?s.bp.length:Math.floor((s.prog||0)*s.bp.length)}return s.bp}
@@ -6017,7 +6018,7 @@ function overlap1(a0,a1,b0,b1){return Math.max(0,Math.min(a1,b1)-Math.max(a0,b0)
 function pieceBox(q){return[q.x-q.sx/2,q.x+q.sx/2,q.z-q.sz/2,q.z+q.sz/2,q.y,q.y+q.sy]}
 function solveStruct(s,opts){const P=ensureBP(s).slice(0,s.placed??s.bp.length).filter(q=>!q.down);if(!P.length)return null;opts=opts||{};const K=G.disc||{},snow=snowAmt?snowAmt():0,wind=G.wx?(G.wx.type==='storm'?2.2:G.wx.type==='blizzard'?1.8:(G.wx.wind||.3)):0,hpK=Math.sqrt(clamp((s.hp??100)/100,.05,1));
   const jW=(K.tools?1:.7)*(K.weaving||K.c_rope?1.15:1)*(K.carpentry||K.architecture?1.3:1),jS=(K.masonry?1.35:1)*(K.architecture?1.2:1);
-  const B=P.map(pieceBox),sup=P.map(()=>[]),HUNG=new Set(['wheel','blades','sail','lamp','window','door','banner','trim','ladder','rail','bucket','goods','woodpile']),onGround=P.map(q=>q.y<=.02||q.k==='pier'||q.k==='hull'||HUNG.has(q.k));
+  const B=P.map(pieceBox),sup=P.map(()=>[]),HUNG=new Set(['wheel','blades','sail','lamp','window','door','banner','trim','ladder','rail','bucket','goods','woodpile','dormer','interior']),onGround=P.map(q=>q.y<=.02||q.k==='pier'||q.k==='hull'||HUNG.has(q.k));
   for(let i=0;i<P.length;i++){if(onGround[i])continue;const a=B[i];for(let j=0;j<P.length;j++){if(i===j)continue;const b=B[j];if(Math.abs(b[5]-a[4])>.06)continue;const ox=overlap1(a[0],a[1],b[0],b[1]),oz=overlap1(a[2],a[3],b[2],b[3]);if(ox*oz>1e-5||(ox>1e-3&&oz>1e-3))sup[i].push([j,ox,oz])}}
   // reachability: anything not resting on something that reaches the ground falls
   const grounded=P.map((q,i)=>onGround[i]);let ch=true;while(ch){ch=false;for(let i=0;i<P.length;i++)if(!grounded[i]&&sup[i].some(([j])=>grounded[j])){grounded[i]=true;ch=true}}
@@ -6111,7 +6112,7 @@ function buildFromMind(h,b){if(!b||typeof b!=='object')return false;const what=S
   const spec={desc:desc||what,storeys:sto?num(sto):/tall|tower|high/.test(desc)&&p==='shelter'?2:0,roof:/flat/.test(all)?'flat':/dome|round roof/.test(all)?'dome':/cone|pointed/.test(all)?'cone':/no roof|open/.test(all)?'none':'pitched',
     stilts:/stilt|raised|legs/.test(all),wall:/stone wall/.test(all)?'stone':/mud wall|clay wall/.test(all)?'clay':/log wall|wood wall|plank/.test(all)?'wood':null,roofMat:/stone roof/.test(all)?'stone':/turf|sod/.test(all)?'clay':/hide roof|skin roof/.test(all)?'hide':/thatch|grass|reed|leaf/.test(all)?'thatch':null,
     solid:/log wall|plank wall|solid/.test(all),thin:/thin|stick|twig|slender/.test(all),bold:/huge|giant|very tall|enormous|long|daring|reach/.test(all)?1:/tall|big|large/.test(all)?.5:0,hullMat:/stone boat/.test(all)?'stone':null,sail:/sail/.test(all),tall:/tall mast/.test(all)?1.4:1,span:/long bridge|single span/.test(all)?3:0,len:p==='vessel'&&/big|long|large/.test(all)?2.2:0,windows:/window|opening|light in|see out/.test(all)?(/many windows|windows on|several/.test(all)?2:1):0,shutters:/shutter/.test(all),found:/foundation|stone base|plinth|footing|on stones/.test(all),porch:/porch|veranda|portico|shade in front|covered entr/.test(all),balcony:/balcony|gallery|ledge/.test(all),stairs:/stair|steps up/.test(all),chimney:/chimney|hearth|fireplace|smoke hole/.test(all),fence:/fence|yard|enclosure|garden|pen\b/.test(all),banner:/banner|flag/.test(all),deco:/carv|paint|decorat|colou?r/.test(all),crenel:/battlement|crenel|parapet|defend/.test(all)};
-  if(spec.wall==='stone'&&!(K.masonry||K.tools))spec.wall=null;const big=/huge|giant|big|large|long|hall|great/.test(all);let w=1,d=1;if(p==='shelter'||p==='storage'||p==='workshop'||p==='engine'){w=big?2:1;d=big?(/long/.test(all)?3:2):1}if(p==='monument'){w=d=big?3:2}if(p==='wall'){w=big?5:3;d=1}if(p==='market'){w=big?2:1;d=1}if(p==='shrine'){w=d=big||/temple|columns?/.test(all)?2:1}
+  if(spec.wall==='stone'&&!(K.masonry||K.tools))spec.wall=null;const big=/huge|giant|big|large|long|hall|great/.test(all);let w=1,d=1;if(p==='shelter'||p==='storage'||p==='workshop'||p==='engine'){w=big?2:1;d=big?(/long/.test(all)?3:2):1;if(p==='shelter'&&/courtyard|manor|compound|around a yard/.test(all)){w=d=3}}if(p==='monument'){w=d=big?3:2}if(p==='wall'){w=big?5:3;d=1}if(p==='market'){w=big?2:1;d=1}if(p==='shrine'){w=d=big||/temple|columns?/.test(all)?2:1}
   const ht=p==='lookout'?(spec.bold?34:24):p==='windmill'?18:p==='light'?14:p==='observatory'?16:p==='monument'?(big?5:3):p==='folly'?6:10+spec.storeys*12;
   const units=w*d*Math.max(.4,ht/10),base=p==='vessel'?8:p==='light'?2:Math.ceil(units*10);const cost={};if(mat==='brick'){cost.clay=base;cost.wood=Math.ceil(base/4)}else if(mat==='clay')cost.clay=base;else cost[mat]=base;
   const idea={purpose:p,mat,w,d,h:ht,roof:spec.roof,cost,hours:Math.ceil(8+units*10),name:String(b.name||'').replace(/[^A-Za-zÀ-ɏ' -]/g,'').trim().slice(0,22)||makeWord(),noun:String(b.what||NOUN[p]&&pick(NOUN[p])||p).slice(0,24),spec,mind:true};
@@ -6368,6 +6369,55 @@ function bpHouse(p,s,spec,add,r,house,storeys,mat,wallMat){if(p!=='shelter')retu
     add('roof',C.roof>=2&&K.tools?'wood':'thatch',(xo+xi)/2,Ha,z0+D/2,aw+.12,.24,D+.18,{shape:'shed',th:.08,flip:out?1:0})}
   if(exp>=1&&(mind?/woodpile|firewood|logs stacked/.test(dsc):r()<.55))add('woodpile','wood',x0+MW*.5,0,z0+D+.2,Math.min(.8,MW*.6),.32,.2);
   return true}
+/* ---------- turned pieces: a wing, roof or gable that runs the other way ---------- */
+const R90=new WeakMap();function rq(q){let p=R90.get(q);if(!p||p._v!==q.sx+q.sz+q.sy){p=Object.assign({},q,{sx:q.sz,sz:q.sx,r90:0,_v:q.sx+q.sz+q.sy});R90.set(q,p)}return p}
+{const _dp=drawPiece;drawPiece=function(M,q,s,t,em){if(q.k==='interior')return;if(q.flipZ<0)M=M4.mul(M,M4.RY(Math.PI));if(q.r90)return _dp(M4.mul(M,M4.RY(Math.PI/2)),rq(q),s,t,em);if(q.k==='roof'&&q.shape==='hip')return _dp(M,Object.assign(rq(q),{sx:q.sx,sz:q.sz,shape:'pitch'}),s,t,em);return _dp(M,q,s,t,em)}}
+{const _du=drawUnits;drawUnits=function(M,q,s,t,count,settle){if(q.flipZ<0)M=M4.mul(M,M4.RY(Math.PI));if(q.r90)return _du(M4.mul(M,M4.RY(Math.PI/2)),rq(q),s,t,count,settle);return _du(M,q,s,t,count,settle)}}
+{const _uc=unitCount;unitCount=function(q,s){return _uc(q.r90?rq(q):q,s)}}
+/* ---------- hipped roofs, dormers, and the life inside ---------- */
+{const _uo2=unitsOf;unitsOf=function(q,s){const k=q.k;if(!(k==='roof'&&q.shape==='hip')&&k!=='dormer'&&k!=='interior')return _uo2(q,s);
+  const c0=UCACHE.get(q),key='h'+q.sx+q.sy+q.sz+(q.mat||'');if(c0&&c0.key===key)return c0.u;const R=mulberry32(((s.id||1)*7919+(q.i||0)*131)|0),U=[],T=M4.T,S=M4.S,mul=(...a)=>a.reduce((A,B)=>M4.mul(A,B)),base=pieceCol(q,s),tech=buildTech(s);
+  const add=(p,M,c,f,y)=>U.push({p,M,c:c||base,f:f==null?MF.wood:f,y:y==null?0:y}),jit=(c,a)=>{const v=(R()-.5)*a;return[c[0]*(1+v),c[1]*(1+v),c[2]*(1+v*.8)]};
+  if(k==='roof'){// four slopes meeting at a short ridge: rows shorten as they climb
+    const H=q.sy,y0=-H/2,hx=q.sx/2,hz=q.sz/2,run=Math.min(hx,hz),cover=q.mat==='thatch'||q.mat==='reed'?(tech.roof==='thatch'?'thatch':tech.roof):q.mat==='wood'?'shingle':q.mat==='clay'?'tile':'plain',rows=Math.max(4,Math.round(Math.hypot(run,H)/.13));
+    for(const sd of[-1,1]){add('box',mul(T(sd*(hx-run/2),y0+H/2,0),M4.RZ(sd*Math.atan2(H,run)),S(.05,Math.hypot(run,H)*1.02,.05)),[.46,.33,.19],MF.wood,y0);for(const sz of[-1,1])add('box',mul(T(sd*(hx-run/2),y0+H/2,sz*(hz-run/2)),M4.RY(sd*sz*Math.PI/4),M4.RZ(sd*Math.atan2(H,run*1.41)),S(.05,Math.hypot(run*1.41,H)*1.02,.05)),[.46,.33,.19],MF.wood,y0)}
+    for(let j=0;j<rows;j++){const t=(j+.5)/rows,y=y0+H*t,ix=hx-run*t,iz=hz-run*t,th=cover==='thatch'?.07:.03,col=cover==='tile'?jit([.66,.33,.2],.14):jit(base,.14),f=cover==='thatch'?MF.thatch:cover==='tile'?180:210;
+      for(const sd of[-1,1]){add(cover==='thatch'?'cyl':'box',cover==='thatch'?mul(T(-ix,y,sd*iz),M4.RZ(-Math.PI/2),S(th,ix*2,th*.8)):mul(T(0,y,sd*iz),M4.RX(sd*-.55),S(ix*2+.02,th,.15)),col,f,y);
+        add(cover==='thatch'?'cyl':'box',cover==='thatch'?mul(T(sd*ix,y,-iz),M4.RX(Math.PI/2),S(th,iz*2,th*.8)):mul(T(sd*ix,y,0),M4.RZ(sd*.55),S(.15,th,iz*2+.02)),col,f,y)}}
+    if(hx>hz)add('cyl',mul(T(-(hx-run),H/2,0),M4.RZ(-Math.PI/2),S(.045,(hx-run)*2+.01,.045)),[.42,.3,.17],MF.wood,H/2)}
+  else if(k==='dormer'){// a small gabled window standing out of the roof
+    const W=q.sx,H=q.sy,D=q.sz,y0=-H/2;for(const sd of[-1,1])add('box',mul(T(sd*W/2,y0,0),S(.04,H*.7,D)),[.7,.6,.45],210,y0);add('box',mul(T(0,y0,D/2-.02),S(W,.04,.04)),[.45,.32,.2],MF.wood,y0);
+    add('box',mul(T(0,y0+.06,D/2),S(W*.55,H*.45,.01)),K_glass()?[.62,.8,.86]:[.06,.05,.045],K_glass()?200:0,y0);for(const sd of[-1,1])add('box',mul(T(0,y0+H*.7,0),M4.RZ(sd*.7),T(0,0,0),S(W*.78,.035,D+.06)),jit(base,.12),q.mat==='thatch'?MF.thatch:210,y0+H)}
+  else if(k==='interior'){// a hearth, a bed, a table and stools, shelves with pots, a rug — whatever this household has
+    const y0=-q.sy/2,hw=q.sx/2-.12,hd=q.sz/2-.12,KN=(craftOf(s).K)||{};add('box',mul(T(0,y0,0),S(q.sx-.1,.01,q.sz-.1)),[.42,.33,.24],210,y0);
+    for(let i=0;i<7;i++){const a=i/7*6.283;add('rock2',mul(T(-hw*.4+Math.cos(a)*.1,y0+.02,Math.sin(a)*.1),S(.04,.03,.04)),[.5,.48,.45],MF.stone,y0)}add('sph',mul(T(-hw*.4,y0+.03,0),S(.05,.03,.05)),[1,.45,.12],0,y0);
+    if(KN.weaving||KN.tools){add('box',mul(T(hw-.18,y0,-hd+.13),S(.34,.1,.22)),[.45,.32,.2],210,y0);add('box',mul(T(hw-.18,y0+.1,-hd+.13),S(.32,.04,.2)),jit([.75,.3,.25],.4),MF.cloth,y0+.1)}
+    else add('box',mul(T(hw-.18,y0,-hd+.13),S(.32,.04,.2)),[.55,.45,.3],MF.fur,y0);
+    if(KN.tools){add('box',mul(T(.05,y0+.18,hd*.3),S(.24,.025,.16)),[.5,.36,.22],210,y0+.18);for(const[a,b]of[[-.09,-.05],[.09,-.05],[-.09,.05],[.09,.05]])add('cyl',mul(T(.05+a,y0,hd*.3+b),S(.012,.18,.012)),[.46,.33,.2],MF.wood,y0);for(const sd of[-1,1])add('cyl',mul(T(.05+sd*.2,y0,hd*.3),S(.04,.1,.04)),[.5,.36,.22],MF.wood,y0)}
+    if(KN.pottery){add('box',mul(T(-hw+.05,y0+.22,hd-.06),S(.3,.02,.08)),[.5,.36,.22],210,y0+.2);for(let i=0;i<3;i++)add('sph',mul(T(-hw-.05+i*.1,y0+.27,hd-.06),S(.035,.045,.035)),jit([.68,.42,.26],.2),190,y0+.22)}
+    if(KN.weaving)add('box',mul(T(0,y0+.012,0),S(q.sx*.45,.006,q.sz*.4)),jit([.7,.35,.2],.4),MF.cloth,y0)}
+  U.sort((a,b)=>a.y-b.y);UCACHE.set(q,{key,u:U});return U}}
+function K_glass(){return !!(G.disc&&G.disc.glass)}
+{const _bh=bpHouse;bpHouse=function(p,s,spec,add,r,house,storeys,mat,wallMat,P){if(p!=='shelter')return false;const C=craftOf(s),K=C.K,w=s.w,d=s.d,x0=.05,z0=.05,W=w-.1,D=d-.1,mind=!!(spec&&spec.desc),dsc=(spec&&spec.desc)||'',exp=C.wood+C.stone+C.brick+C.clay;
+  if(spec.pitchK==null){spec.pitchK=.36+r()*.48;spec.ov=.16+r()*.34}
+  const rf=spec.roof||s.roof||'pitched',roof=rf==='pitched'?'pitch':rf,hipOK=roof==='pitch'&&C.roof>=2&&K.tools&&(mind?/hip|four.?sided|sloped on all/.test(dsc):r()<.3);
+  const plan=w>=3&&d>=3&&(mind?/courtyard|around a yard|enclos/.test(dsc):exp>=6&&r()<.6)?'court':w>=2&&d>=2&&(mind?/l.?shape|wing|ell\b|corner/.test(dsc):exp>=4&&r()<.4)?'L':'one';
+  const n0=P?P.length:0,fixRoofs=from=>{if(!P)return;for(let i=from;i<P.length;i++){const q=P[i];if(q.k==='roof'&&q.shape==='pitch'&&hipOK)q.shape='hip'}};
+  if(plan==='one'){const r0=_bh(p,s,spec,add,r,house,storeys,mat,wallMat);fixRoofs(n0);addDormers(s,spec,P,add,r,C,mind,dsc,storeys);addInterior(s,P,add);return r0}
+  if(plan==='L'){const DA=D*.52;house(x0,z0,W,DA,storeys,roof);const nB=P.length;const WB=W*.46;house(x0+W-WB,z0+DA-.08,WB,D-DA+.08,storeys,roof);
+    // the wing runs the other way: turn its roof, drop the wall it shares with the main range
+    for(let i=nB;i<P.length;i++){const q=P[i];if(q.k==='roof'&&q.shape==='pitch'){q.r90=1;const sx=q.sx;q.sx=q.sz;q.sz=sx}if(q.k==='wall'&&q.face===0){P.splice(i,1);i--}if(q.k==='wall'&&q.face===1&&q.door)q.door=false}
+    fixRoofs(n0);addInterior(s,P,add);return true}
+  // a courtyard: three ranges around a yard, closed by a wall with a gate
+  const t=Math.min(W,D)*.36;house(x0,z0,W,t,storeys,roof);const nB=P.length;house(x0,z0+D-t,W,t,storeys,roof);house(x0,z0+t-.06,t,D-2*t+.12,1,roof);
+  for(let i=nB;i<P.length;i++){const q=P[i];if(q.k==='wall'&&q.door&&q.face===1)q.door=false}for(let i=P.length-1;i>=nB;i--){const q=P[i];if(q.k==='roof'&&q.shape==='pitch'&&Math.abs(q.x-(x0+t/2))<.01){q.r90=1;const sx=q.sx;q.sx=q.sz;q.sz=sx;break}}
+  const wm=K.masonry?'stone':'wood',gw=.6,zl=z0+t,zr=z0+D-t,mid=(zl+zr)/2;add('wall',wm,x0+W-.08,0,(zl+mid-gw/2)/2,.16,.9,mid-gw/2-zl,wm==='wood'?{pal:1}:{});add('wall',wm,x0+W-.08,0,(mid+gw/2+zr)/2,.16,.9,zr-mid-gw/2,wm==='wood'?{pal:1}:{});
+  add('post','wood',x0+W-.08,0,mid-gw/2-.05,.1,1.15,.1);add('post','wood',x0+W-.08,0,mid+gw/2+.05,.1,1.15,.1);add('beam','wood',x0+W-.08,1.15,mid,.12,.1,gw+.25);add('door','wood',x0+W,0,mid,.05,.95,gw,{gate:1,face:1});
+  add('ring','stone',x0+W*.62,0,mid,.5,.4,.5);fixRoofs(n0);addInterior(s,P,add);return true}}
+function addDormers(s,spec,P,add,r,C,mind,dsc,storeys){if(!P)return;const roof=P.find(q=>q.k==='roof'&&(q.shape==='pitch'||q.shape==='hip')&&!q.r90);if(!roof||roof.sx<1.2||roof.sy<.45)return;if(!(mind?/dormer|attic|loft|window in the roof/.test(dsc):C.wood>=3&&r()<.4))return;
+  const n=roof.sx>1.7?2:1,a=Math.atan2(roof.sy,roof.sz/2);for(let i=0;i<n;i++){const x=roof.x+(n===1?0:(i?.28:-.28)*roof.sx);for(const sd of(r()<.5?[1]:[-1,1]))add('dormer',roof.mat,x,roof.y+roof.sy*.25,roof.z+sd*roof.sz*.22,.32,.34,.34,{r90:sd<0?0:0,flipZ:sd})}}
+function addInterior(s,P,add){if(!P)return;const g=P.filter(q=>q.k==='wall'&&q.y<.7);if(!g.length)return;let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const q of g){a0=Math.min(a0,q.x-q.sx/2);a1=Math.max(a1,q.x+q.sx/2);b0=Math.min(b0,q.z-q.sz/2);b1=Math.max(b1,q.z+q.sz/2)}
+  const y=Math.min(...g.map(q=>q.y));if(a1-a0<.5||b1-b0<.5)return;const fd=P.find(q=>q.k==='floor'&&q.y<.7&&q.y>0&&Math.abs(q.y+q.sy-y)<.05)?y:y;add('interior','wood',(a0+a1)/2,fd+.005,(b0+b1)/2,Math.min(a1-a0-.2,1.6),.3,Math.min(b1-b0-.2,1.6))}
 
 /* ---------- TRACKS: footprints of people and animals, shaped by species, sized and sunk by weight ----------
    Each footfall is placed by stride as a creature moves. How deep it sinks comes from pressure (weight
