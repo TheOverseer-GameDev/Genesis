@@ -310,9 +310,49 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
 #resBtn{position:absolute;right:10px;bottom:154px;width:40px;height:30px;border-radius:10px;font-size:9px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da;letter-spacing:.3px}
 #r3Btn{position:absolute;right:10px;bottom:108px;width:40px;height:40px;border-radius:12px;font-size:13px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da}
 @media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:146px;right:52px;width:38px}#tourBtn{bottom:146px;right:94px;width:38px}#gfxBtn{bottom:146px;right:136px;width:38px}#gfxPanel{right:8px;bottom:8px;left:8px}}
+
+/* ---- game feel: cinematic moments, chronicle, achievements, title ---- */
+#moment{position:fixed;inset:0;pointer-events:none;z-index:9000}
+#moment:before,#moment:after{content:'';position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.2,.8,.2,1)}
+#moment:before{top:0}#moment:after{bottom:0}
+#moment.show:before,#moment.show:after{height:9vh}
+#moment .card{position:absolute;left:50%;bottom:13vh;transform:translate(-50%,30px);opacity:0;transition:all .9s cubic-bezier(.2,.8,.2,1) .25s;text-align:center;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.8);width:min(90vw,720px)}
+#moment.show .card{opacity:1;transform:translate(-50%,0)}
+#moment .mi{font-size:46px;display:block;filter:drop-shadow(0 0 18px rgba(255,210,120,.7));animation:mpulse 2.4s ease-in-out infinite}
+#moment .mk{display:block;font:700 12px/1 system-ui,sans-serif;letter-spacing:.42em;color:#f5d48a;margin:10px 0 8px}
+#moment .mt{display:block;font:600 clamp(26px,5vw,46px)/1.05 Georgia,'Times New Roman',serif;letter-spacing:.02em}
+#moment .ms{display:block;font:400 clamp(13px,2.2vw,17px)/1.4 system-ui,sans-serif;opacity:.88;margin-top:8px}
+#moment .line{display:block;width:0;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,#f5d48a,transparent);transition:width 1.2s ease .6s}
+#moment.show .line{width:60%}
+#moment.k-death .mk{color:#c9d3e0}#moment.k-death .mi{filter:none}#moment.k-age .mt{font-size:clamp(30px,6vw,56px)}#moment.k-ach .mk{color:#8fe0c6}
+@keyframes mpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,body.cine #viewWrap .glass,body.cine #inspector{opacity:.12;transition:opacity .6s}
+#moment .card:before{content:'';position:absolute;inset:-40px -80px;z-index:-1;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+#chronicle{position:fixed;right:12px;top:12px;bottom:12px;width:min(420px,94vw);z-index:9500;overflow:auto;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,rgba(26,22,14,.96),rgba(14,12,8,.97));border:1px solid rgba(245,212,138,.35);color:#f2e8d0;font-family:Georgia,serif;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.chHead{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:10px;color:#f5d48a}
+.chAch{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.ach{text-align:center;padding:6px 2px;border-radius:10px;background:rgba(255,255,255,.04);opacity:.35;filter:grayscale(1)}.ach.got{opacity:1;filter:none;background:rgba(245,212,138,.12);box-shadow:inset 0 0 0 1px rgba(245,212,138,.35)}
+.ach span{font-size:20px;display:block}.ach small{font:600 9px/1.1 system-ui;display:block;margin-top:3px}
+.chE{display:flex;gap:10px;padding:8px 0;border-top:1px solid rgba(245,212,138,.12)}.chI{font-size:20px;width:26px;text-align:center}.chE small{font:600 10px system-ui;color:#c9b88f;letter-spacing:.06em}
+.achT{position:fixed;left:50%;top:14px;transform:translate(-50%,-90px);z-index:9600;display:flex;gap:10px;align-items:center;padding:10px 18px 10px 12px;border-radius:14px;background:linear-gradient(90deg,#1d3b33,#0f2621);border:1px solid #6ee7b7;color:#e9fff7;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.achT.in{transform:translate(-50%,0)}.achT span{font-size:26px}.achT small{display:block;font:700 10px system-ui;letter-spacing:.2em;color:#8fe0c6}.achT b{font:600 15px Georgia,serif}
+#chronBtn{position:absolute;right:186px;bottom:150px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}body.photo #chronBtn{visibility:hidden}
+@media (max-width:760px){#chronBtn{bottom:146px;right:178px;width:38px}}
+/* title screen: a living sky behind the menu */
+#intro:before{content:'';position:absolute;inset:0;background:radial-gradient(1200px 700px at 50% 110%,rgba(52,211,153,.18),transparent 60%),radial-gradient(800px 500px at 80% -10%,rgba(245,212,138,.12),transparent 60%);animation:skyshift 18s ease-in-out infinite alternate;pointer-events:none}
+#intro:after{content:'';position:absolute;inset:0;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 33% 72%,#fff7,transparent),radial-gradient(1.4px 1.4px at 68% 28%,#fff9,transparent),radial-gradient(1px 1px at 84% 64%,#fff6,transparent),radial-gradient(1.2px 1.2px at 52% 44%,#fff8,transparent),radial-gradient(1px 1px at 22% 86%,#fff5,transparent),radial-gradient(1.3px 1.3px at 92% 12%,#fff8,transparent);animation:twinkle 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes skyshift{to{filter:hue-rotate(25deg) brightness(1.15)}}@keyframes twinkle{to{opacity:.35}}
+#intro .sheet{position:relative;z-index:1;animation:sheetIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sheetIn{from{opacity:0;transform:translateY(26px) scale(.98)}}
+#intro .hero h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#f5d48a,#fff,#8fe0c6,#f5d48a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+#intro .logo{filter:drop-shadow(0 0 14px rgba(52,211,153,.55));animation:mpulse 4s ease-in-out infinite}
+#intro .cta{box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:ctaGlow 2.6s ease-in-out infinite}@keyframes ctaGlow{50%{box-shadow:0 0 28px 4px rgba(52,211,153,.45)}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a30"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
+<div id="moment"><div class="card"><span class="mi"></span><span class="mk"></span><span class="mt"></span><span class="ms"></span><span class="line"></span></div></div>
+<div id="chronicle" style="display:none"></div>
 <div id="gfxPanel" class="glass" style="display:none"></div>
 <div id="app">
 <header>
@@ -339,6 +379,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
     <button id="soundBtn" class="glass" title="Sound off (tap for ambient sound)">🔈</button>
     <button id="r3Btn" class="glass" title="Switch to the 3D view">3D</button>
     <button id="resBtn" class="glass" title="Render resolution: Auto adapts to your device">AUTO</button>
+    <button id="chronBtn" class="glass" title="The Chronicle: your world's history and achievements">📜</button>
     <button id="gfxBtn" class="glass" title="Graphics settings">⚙</button>
     <button id="tourBtn" class="glass" title="Cinematic tour: the camera wanders between your people and the sights (tap again or drag to stop)">🎬</button>
     <button id="photoBtn" class="glass" title="Photo mode: hide everything but the world (tap again to return)">📷</button>
@@ -471,7 +512,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v70 rivers, placement, phone speed</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v71 game feel</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +520,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v71</b> · GAME FEEL: big moments now play like a film — discoveries, new ages, births and deaths swoop the camera in with letterbox bars, a gold title card and a musical sting; a gentle generative score follows the mood, season and night; 15 achievements to witness; 📜 Chronicle with the island's whole history; animated title screen. All of it can be switched off in ⚙ settings</li>
       <li><b>v70</b> · FIXES: rivers now flow one way, downstream to the sea (or to their lowest pool), everywhere along their length; trees, rocks and bushes can no longer stand in the sea or in rivers; phones render at a sensible resolution and step quality down within seconds if the frame rate drops, so the lag is gone</li>
       <li><b>v69</b> · LITTLE ONES: babies and toddlers ride on a parent's hip whenever their mother or father is close by</li>
       <li><b>v68</b> · BOATS WITH CREWS: people fishing from a boat now sit in it out on the water, paddling stroke by stroke with splashes from the paddle as the boat rocks on the waves</li>
@@ -1356,7 +1398,7 @@ function tryLearn(h,key,ch){
 function learn(h,key,how){
   if(h.knows[key])return;h.knows[key]=true;addMem(h,how==='discovered'?`I discovered ${KNOW[key].name.toLowerCase()}!`:`I learned ${KNOW[key].name.toLowerCase()} (${how}).`);
   if(how==='discovered')addThought(h,'disc'+key,`Discovered ${KNOW[key].name.toLowerCase()}`,6,2);
-  if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};recordDiscovery(h,key,!!re,how);if(FIX_FROM[key])queueMicrotask(()=>withIsland(G,()=>placeFixture(h,key)));log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);
+  if(!G.disc[key]){const re=G.lost&&G.lost[key];G.disc[key]={by:h.name,t:G.tick};recordDiscovery(h,key,!!re,how);if(FIX_FROM[key])queueMicrotask(()=>withIsland(G,()=>placeFixture(h,key)));log(`${KNOW[key].icon} ${h.name} ${re?'rediscovered':'discovered'} ${KNOW[key].name}!`,'gold',true);emote(h,'!',2.5);if(typeof moment==='function')moment({kind:'disc',icon:KNOW[key].icon,title:KNOW[key].name,sub:`${h.name} ${re?'rediscovered':'discovered'} it`+(how&&how!=='discovered'?' ('+how+')':''),h});
     if(key==='language')for(const o of living())if(o!==h&&dist(o,h)<4)learn(o,'language','invented together')}
   if(key==='astronomy')mythMoment('stars');if(key==='fire')queueMicrotask(()=>withIsland(G,()=>mythMoment('fire')));
   if(key==='writing'&&!G.milestones.writing)milestone('writing',`${h.name} can write. They may answer you now.`);
@@ -1568,12 +1610,13 @@ function giveBirth(m){
   const f=byId(m.partner),P=[m,f].filter(Boolean);const sex=R()<.5?'M':'F';
   const t=tileOf(m);const c=makeHuman(t%N,(t/N)|0,sex,0,P);c.x=m.x+.2;c.y=m.y+.1;
   for(const p of P){p.children.push(c.id);p.rel[c.id]=70;c.rel[p.id]=70}
-  G.humans.push(c);log(`👶 ${c.name} was born to ${P.map(p=>p.name).join(' & ')}.`,'gold',true);
+  G.humans.push(c);log(`👶 ${c.name} was born to ${P.map(p=>p.name).join(' & ')}.`,'gold',true);if(typeof moment==='function')moment({kind:'birth',icon:'👶',title:c.name,sub:`born to ${P.map(p=>p.name).join(' & ')}`,h:P[0]});
   addMem(m,'My child '+c.name+' was born.');if(f)addMem(f,'My child '+c.name+' was born.');for(const q of P)addThought(q,'baby'+c.id,`My child ${c.name} was born`,15,4);
   milestone('birth','The first child: '+c.name);if(c.gen>=2)milestone('grand','A third generation begins');
   const n=living().length;if(n>=10)milestone('pop10','The family is ten strong');if(n>=25)milestone('pop25','A village of twenty-five');
 }
 function die(h,cause){
+  if(typeof moment==='function'&&h.alive)moment({kind:'death',icon:'🕯',title:h.name,sub:`${Math.floor(h.age)} years · ${cause||'died'}`,h:living().find(o=>o!==h&&dist(o,h)<8)});
   h.alive=false;h.task=null;h.path=[];h.diedAt=G.tick;h.deathCause=cause;if(typeof elderDeath==='function')queueMicrotask(()=>withIsland(G,()=>elderDeath(h)));
   const t=tileOf(h);G.graves.push({x:t%N,y:(t/N)|0,name:h.name,t:G.tick});
   log(`✝ ${h.name} died of ${cause}, aged ${Math.floor(h.age)}.`,'red',true);if(G.disc.burial&&living().length)log(`⚱️ They buried ${h.name} with flowers and songs.`,'',true);queueMicrotask(()=>withIsland(G,()=>mythMoment('death',h.name)));milestone('death','The first death: '+h.name);
@@ -2309,6 +2352,7 @@ function loop(now){
     if(viewI._terrDirty&&realTime-(viewI._terrT||0)>(TERR_S<2?8:3)){viewI._terrDirty=false;viewI._terrT=realTime;renderTerrain()}
     if(follow&&selected){const h=byId(selected);if(isAlive(h)){const[wx,wy]=W2(h.x,h.y);const r=cv.getBoundingClientRect();
       view.x=lerp(view.x,r.width/2-wx*view.s,.08);view.y=lerp(view.y,(r.height-90)/2-wy*view.s,.08)}}
+    if(typeof momentsTick==='function'){momentsTick(dt);momentCam(dt);if((window._mt=(window._mt||0)+dt)>1.5){window._mt=0;scoreTick();achTick()}}
     if(typeof physStep==='function'&&SPEEDS[speedIdx]>0)physStep(dt);if(typeof tracksTick==='function')tracksTick(dt);if(typeof fxStep==='function'&&SPEEDS[speedIdx]>0)fxStep(dt);
     if(R3.on)R3frame(dt);else draw(dt);
     uiT-=dt;if(uiT<=0||dirtyUI){uiT=.35;updateUI();dirtyUI=false}
@@ -2496,10 +2540,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('.ctoggle');if(t)
 if(innerWidth<=760)$('#cfgCard').classList.add('collapsed');
 $('#soundBtn').onclick=e=>{e.stopPropagation();toggleSound()};
 $('#r3Btn').onclick=e=>{e.stopPropagation();setR3(!R3.on)};
-{const P=$('#gfxPanel'),ITEMS=[['shadows','Shadows'],['ao','Soft shading'],['bloom','Glow'],['grass','Grass & small plants'],['life','Birds, fish & night life'],['fx','Falling leaves & effects'],['far','Far islands']];
-  const draw=()=>{let G2={};try{G2=Object.assign({shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1},JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(_){}P.innerHTML='<b>GRAPHICS</b>'+ITEMS.map(([k,l])=>`<label><span>${l}</span><input type="checkbox" data-k="${k}" ${G2[k]?'checked':''}></label>`).join('')+'<div class="hint" style="margin-top:6px;opacity:.7;font-size:11px">Turn things off if your phone runs slowly.</div>';
+{const P=$('#gfxPanel'),ITEMS=[['cine','Cinematic moments'],['music','Music'],['score','Background score'],['shadows','Shadows'],['ao','Soft shading'],['bloom','Glow'],['grass','Grass & small plants'],['life','Birds, fish & night life'],['fx','Falling leaves & effects'],['far','Far islands']];
+  const draw=()=>{let G2={};try{G2=Object.assign({cine:1,music:1,score:1,shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1},JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(_){}P.innerHTML='<b>GRAPHICS</b>'+ITEMS.map(([k,l])=>`<label><span>${l}</span><input type="checkbox" data-k="${k}" ${G2[k]?'checked':''}></label>`).join('')+'<div class="hint" style="margin-top:6px;opacity:.7;font-size:11px">Turn things off if your phone runs slowly.</div>';
     P.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{G2[inp.dataset.k]=inp.checked?1:0;try{localStorage.setItem('genesis-gfx',JSON.stringify(G2))}catch(_){}try{R3.gfx=null;for(const g of islands)g._st3=null}catch(_){}})};
   $('#gfxBtn').onclick=e=>{e.stopPropagation();if(P.style.display==='none'){draw();P.style.display='block'}else P.style.display='none'};P.onclick=e=>e.stopPropagation()}
+document.addEventListener('pointerdown',()=>{MUS.unlocked=true;try{const a=acx();if(a&&a.state==='suspended')a.resume()}catch(_){}},{once:true});
+$('#chronBtn').onclick=e=>{e.stopPropagation();const P=$('#chronicle');if(P.style.display==='block')P.style.display='none';else openChronicle()};
 $('#tourBtn').onclick=e=>{e.stopPropagation();let on=false;try{if(!R3.on){toast('The tour needs the 3D view.');return}R3.tour=R3.tour?null:{};on=!!R3.tour}catch(_){}e.currentTarget.classList.toggle('on',on);if(on)toast('Cinematic tour — tap 🎬 or drag to stop. Try 📷 for full screen.')};
 $('#photoBtn').onclick=e=>{e.stopPropagation();const on=document.body.classList.toggle('photo');try{R3.photo=on}catch(_){}if(on)toast('Photo mode — drag to look around, tap 📷 to return');setTimeout(()=>{try{window.dispatchEvent(new Event('resize'))}catch(_){}},50)};
 {const RES=['auto','sharp','ultra','battery'],LBL={auto:'AUTO',sharp:'HD',ultra:'ULTRA',battery:'SAVE'},TIP={auto:'Resolution adapts to your device (renders above screen resolution when it can)',sharp:'1.5× supersampled',ultra:'2× supersampled — sharpest, heaviest',battery:'Lower resolution to save battery'};const b=$('#resBtn');let cur='auto';try{cur=localStorage.getItem('genesis-res')||'auto'}catch(_){}const show=()=>{b.textContent=LBL[cur];b.title=TIP[cur];let on=false;try{on=R3.on}catch(_){}b.style.display=on?'block':'none'};setTimeout(show,0);setInterval(show,1500);
@@ -3041,7 +3087,7 @@ function energyDay(){
   if(p>0&&!G.power)log(`⚡ ${G.name} harnesses energy for the first time. Work grows lighter.`,'gold',true);
   G.power=Math.round(p*10)/10;
   const cap=20*Math.max(1,living().length);if(G.structs.some(s=>s.done&&s.purpose==='storage')&&G.power>0)G.stock.food=Math.min(cap,G.stock.food+G.power*.05);G.stock.food=Math.min(G.stock.food,cap);
-  const a=ageOf(G);if(a>(G.age||0)){G.age=a;log(`${AGE_ICON[a]} A new age begins on ${G.name}: the ${AGES[a]}.`,'gold',true);milestone('age'+a,`${G.name} entered the ${AGES[a]}`)}
+  const a=ageOf(G);if(a>(G.age||0)){G.age=a;log(`${AGE_ICON[a]} A new age begins on ${G.name}: the ${AGES[a]}.`,'gold',true);if(typeof moment==='function')moment({kind:'age',icon:AGE_ICON[a],title:'The '+AGES[a],sub:`A new age begins on ${G.name}`,h:living()[0]});milestone('age'+a,`${G.name} entered the ${AGES[a]}`)}
 }
 
 /* ---------- voyages across the sea ---------- */
@@ -6033,6 +6079,56 @@ function r3FX(){for(const p of FX){const c=p.c||FXC[p.kind]||[1,1,1],s=p.sz||1,a
     if(q.kind==='stone')P3('rock2',TRS(q.x,q.y,q.z,q.t*9,.035,.03,.032),.55,.55,.53,MF.stone);
     else{const L=q.kind==='arrow'?.5:.95,back=q.stuck?L*.55:L*.5;P3('cyl',M4.mul(M,M4.mul(M4.T(0,-back,0),M4.S(q.kind==='arrow'?.006:.011,L,q.kind==='arrow'?.006:.011))),.5,.36,.2,MF.wood);P3('cone',M4.mul(M,M4.mul(M4.T(0,L-back,0),M4.S(.014,.06,.014))),.45,.45,.47,MF.stone);
       if(q.kind==='arrow')for(let k=0;k<3;k++)P3('box',M4.mul(M,M4.mul(M4.T(0,-back+.04,0),M4.mul(M4.RY(k*2.09),M4.S(.002,.06,.02)))),.92,.9,.86,0)}}}
+
+/* =====================================================================================
+   GAME FEEL: cinematic "moments" (discoveries, new ages, first births, deaths), a camera
+   that swoops to whoever made history, letterbox bars, title cards, musical stings, an
+   adaptive score, achievements and a chronicle. Presentation only — the simulation and the
+   covenant are untouched (the camera watches; it never moves anyone). Nothing here is saved
+   except achievements (G.ach) and the chronicle (G.chron), which are small.
+   ===================================================================================== */
+const MOM={q:[],cur:null,last:-99,cam0:null};
+function gfxOpt(k,d){try{const o=JSON.parse(localStorage.getItem('genesis-gfx')||'{}');return o[k]===undefined?d:o[k]}catch(e){return d}}
+function moment(m){if(!m||typeof G==='undefined')return;G.chron=G.chron||[];G.chron.push({t:G.tick,d:dayOf(),y:yearOf?yearOf():0,i:m.icon,s:m.title+(m.sub?' — '+m.sub:''),isl:G.name});if(G.chron.length>400)G.chron.shift();
+  if(G!==viewI)return;if(m.kind!=='age'&&m.kind!=='disc'&&MOM.q.length>2)return;MOM.q.push(m)}
+function momentsTick(dt){if(MOM.cur){const c=MOM.cur;c.t+=dt;if(c.t>c.dur)endMoment();return}if(!MOM.q.length)return;if(realTime-MOM.last<(MOM.q[0].kind==='age'?2:14)){return}startMoment(MOM.q.shift())}
+function startMoment(m){MOM.cur=Object.assign({t:0,dur:m.kind==='age'?7.5:m.kind==='disc'?6:4.5},m);MOM.last=realTime;
+  const el=$('#moment');el.querySelector('.mi').textContent=m.icon||'✦';el.querySelector('.mk').textContent=({disc:'DISCOVERY',age:'A NEW AGE',birth:'NEW LIFE',death:'LOSS',first:'A FIRST',ach:'ACHIEVEMENT'})[m.kind]||'';
+  el.querySelector('.mt').textContent=m.title;el.querySelector('.ms').textContent=m.sub||'';el.className='show k-'+m.kind;document.body.classList.add('cine');
+  sting(m.kind);
+  // the camera goes to see who made history, then comes back
+  try{if(R3.on&&gfxOpt('cine',1)&&m.h&&m.h.alive!==false&&!R3.tour&&!document.body.classList.contains('photo')){const o=wo3(G),c=R3.cam;MOM.cam0={tx:c.tx,tz:c.tz,dist:c.dist,pitch:c.pitch,yaw:c.yaw,sel:selected,fol:follow};MOM.cur.cam={h:m.h,yaw0:c.yaw};selected=m.h.id}}catch(e){}}
+function momentCam(dt){const c=MOM.cur;if(!c||!c.cam||!R3.on)return;const cam=R3.cam,o=wo3(G),h=c.cam.h,k=Math.min(1,dt*2.2),dist=c.kind==='age'?7:3.2;
+  if(c.t<c.dur-1.2){cam.tx+=(o.X+h.x-cam.tx)*k;cam.tz+=(o.Y+h.y-cam.tz)*k;cam.dist+=(dist-cam.dist)*Math.min(1,dt*1.6);cam.pitch+=(.32-cam.pitch)*Math.min(1,dt*1.6);cam.yaw+=dt*.18}
+  else if(MOM.cam0){const b=MOM.cam0;cam.tx+=(b.tx-cam.tx)*k;cam.tz+=(b.tz-cam.tz)*k;cam.dist+=(b.dist-cam.dist)*k;cam.pitch+=(b.pitch-cam.pitch)*k}}
+function endMoment(){const el=$('#moment');el.className='';document.body.classList.remove('cine');if(MOM.cam0){selected=MOM.cam0.sel;follow=MOM.cam0.fol;MOM.cam0=null}MOM.cur=null;MOM.last=realTime}
+/* ---------- music: stings for moments and a gentle adaptive score ---------- */
+function acx(){try{if(typeof SND!=='undefined'&&SND.ac)return SND.ac;if(!MUS.ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;MUS.ac=new AC()}return MUS.ac}catch(e){return null}}
+const MUS={ac:null,on:true,next:0,bus:null};
+function musOn(){return gfxOpt('music',1)&&(typeof SND==='undefined'||SND.on||MUS.unlocked)}
+function bus(){const ac=acx();if(!ac)return null;if(!MUS.bus){MUS.bus=ac.createGain();MUS.bus.gain.value=.22;const rv=ac.createConvolver(),len=ac.sampleRate*2.6,b=ac.createBuffer(2,len,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}rv.buffer=b;const wet=ac.createGain();wet.gain.value=.55;MUS.bus.connect(ac.destination);MUS.bus.connect(rv);rv.connect(wet);wet.connect(ac.destination)}return MUS.bus}
+function note(f,t0,dur,vol,type){const ac=acx(),B=bus();if(!ac||!B)return;const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type=type||'triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=2400;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.04);g.gain.exponentialRampToValueAtTime(.0008,t0+dur);o.connect(lp);lp.connect(g);g.connect(B);o.start(t0);o.stop(t0+dur+.05)}
+const HZ=n=>440*Math.pow(2,(n-69)/12);
+function sting(kind){if(!musOn())return;const ac=acx();if(!ac)return;if(ac.state==='suspended')ac.resume();const t=ac.currentTime+.05;
+  const seq={disc:[[62,0],[66,.12],[69,.24],[74,.36],[78,.6]],age:[[50,0],[57,0],[62,.0],[66,.4],[69,.8],[74,1.2],[78,1.6],[81,2]],birth:[[72,0],[76,.15],[79,.3],[84,.5]],death:[[57,0],[60,.5],[64,1],[59,1.6]],first:[[67,0],[71,.15],[74,.3]],ach:[[76,0],[79,.1],[83,.2],[88,.35]]}[kind]||[[69,0]];
+  for(const[n,d]of seq){note(HZ(n),t+d,kind==='age'?3.2:kind==='death'?2.4:1.6,kind==='age'?.16:.12,'triangle');if(kind==='age'||kind==='disc')note(HZ(n-12),t+d,2.4,.06,'sine')}}
+// a sparse, generative score: pentatonic phrases whose mood follows the time of day, season and the people's mood
+function scoreTick(){if(!musOn()||!gfxOpt('score',1)||MOM.cur)return;const ac=acx();if(!ac||ac.state!=='running')return;if(ac.currentTime<MUS.next)return;
+  const L=typeof living==='function'?living():[],mood=L.length?L.reduce((a,h)=>a+(h.mood??50),0)/L.length:50,night=1-daylight(),es=effSeason(),root=[62,64,60,57][es]-(mood<40?3:0)-(night>.6?5:0),scale=mood<40?[0,3,5,7,10]:[0,2,4,7,9];
+  const t=ac.currentTime+.1,n=3+((Math.random()*4)|0);let x=t;for(let i=0;i<n;i++){const deg=scale[(Math.random()*scale.length)|0]+(Math.random()<.25?12:0);note(HZ(root+deg),x,2.8,.05+(night>.6?.0:.02),night>.6?'sine':'triangle');if(i===0)note(HZ(root-12),x,4,.04,'sine');x+=.55+Math.random()*.7}
+  MUS.next=x+6+Math.random()*10}
+/* ---------- achievements: things worth witnessing ---------- */
+const ACH=[['fire','🔥','Spark','Witness the discovery of fire',g=>g.disc.fire],['lang','🗣','First Words','They invent a language',g=>g.disc.language],['child','👶','Next Generation','The first child is born',g=>g.humans.some(h=>h.age<14)],
+  ['hut','🛖','A Roof','The first shelter stands',g=>g.huts.some(u=>u.done)],['boat','⛵','Beyond the Shore','A boat is built',g=>(g.structs||[]).some(s=>s.purpose==='vessel'&&s.done)],['farm','🌾','Sowing','They learn to farm',g=>g.disc.farming],
+  ['write','✍️','Written Word','They learn to write',g=>g.disc.writing],['ten','👪','Tribe','Ten living people',g=>g.humans.filter(h=>h.alive).length>=10],['tower','🗼','Reaching Up','A tower stands',g=>(g.structs||[]).some(s=>s.purpose==='lookout'&&s.done)],
+  ['fell','💥','Lessons in Stone','A building collapses — and they learn',g=>(g.structs||[]).some(s=>s.rebuilds>0)],['metal','⚒️','Age of Metal','They work metal',g=>g.disc.metallurgy],['faith','🙏','Belief','They come to believe something about you',g=>g.humans.some(h=>h.beliefs&&h.beliefs.length)],
+  ['invent','💡','Inventor','Someone invents a thing of their own',g=>(g.items||[]).length>0],['wear','🧥','Dressed','Someone wears what they made',g=>g.humans.some(h=>(h.items||[]).some(id=>{const it=itemById(id);return it&&it.shape==='wear'}))],['year5','⏳','Endurance','Five years pass',g=>g.tick>=24*(typeof DPS!=='undefined'?DPS:8)*4*5]];
+function achTick(){if(typeof G==='undefined'||!G||!G.humans)return;G.ach=G.ach||{};for(const[k,icon,name,desc,test]of ACH){if(G.ach[k])continue;let ok=false;try{ok=test(G)}catch(e){}if(ok){G.ach[k]=G.tick;G.chron=G.chron||[];G.chron.push({t:G.tick,d:dayOf(),y:yearOf(),i:icon,s:'Achievement: '+name+' — '+desc,isl:G.name});if(G===viewI){achToast(icon,name);sting('ach')}}}}
+function achToast(icon,name){const t=document.createElement('div');t.className='achT';t.innerHTML=`<span>${icon}</span><div><small>ACHIEVEMENT</small><b>${esc(name)}</b></div>`;document.body.appendChild(t);setTimeout(()=>t.classList.add('in'),30);setTimeout(()=>{t.classList.remove('in');setTimeout(()=>t.remove(),600)},4200)}
+/* ---------- the chronicle: a history book of your world ---------- */
+function chronicleHTML(){const C=(G.chron||[]).slice().reverse(),A=G.ach||{};let h=`<div class="chHead"><b>📜 The Chronicle of ${esc(G.name)}</b><button class="btn small" id="chClose">Close</button></div><div class="chAch">${ACH.map(([k,i,n,d])=>`<div class="ach ${A[k]!=null?'got':''}" title="${esc(d)}"><span>${i}</span><small>${esc(n)}</small></div>`).join('')}</div>`;
+  h+=C.length?C.map(e=>`<div class="chE"><span class="chI">${e.i||'•'}</span><div><small>Year ${e.y+1} · day ${e.d+1}${e.isl&&e.isl!==G.name?' · '+esc(e.isl):''}</small><div>${esc(e.s)}</div></div></div>`).join(''):'<div class="hint">History has not begun yet. Watch.</div>';return h}
+function openChronicle(){const P=$('#chronicle');P.innerHTML=chronicleHTML();P.style.display='block';$('#chClose').onclick=()=>P.style.display='none'}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
