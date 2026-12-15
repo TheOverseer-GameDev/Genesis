@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v64 haze & rain</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v65 festival dances</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v65</b> · FESTIVALS: on the evening of a festival the people gathered at the fire rise and dance around it, arms raised, circling the flames</li>
       <li><b>v64</b> · DEPTH & RAIN: distant islands fade into soft blue haze so the world feels vast; in the rain people's clothes and hair darken as they soak and they hunch as they hurry</li>
       <li><b>v63</b> · VOLCANIC VENTS: steam rises from sulphur-yellow vents scattered across the black basalt of volcanic islands</li>
       <li><b>v62</b> · LITTLE THINGS: pinecones and twigs scatter beneath the trees with the odd fallen branch; people idling stretch their arms, scratch their heads, rest their hands on their hips and stop to gaze up at the sky</li>
@@ -3947,7 +3948,7 @@ function festivalDay(){if(!G.disc.language||!(G.creed||[]).length)return;const L
   for(const[re,sz,day,name,ic,desc]of FESTS){if(seasonOf()!==sz||dayOf()%DPS!==day||!G.creed.some(c=>re.test(c)))continue;const f=G.fests[name]||(G.fests[name]={n:0,since:G.tick,local:null});
     if(!f.local){const w=wordFor(G,re.source.includes('dead')?'death':re.source.includes('Fire')?'fire':re.source.includes('Sun')||re.source.includes('circle')?'sun':re.source.includes('made')?'god':re.source.includes('Child')?'child':re.source.includes('stored')?'food':re.source.includes('learned')?'stone':'friend');f.local=w?w[0].toUpperCase()+w.slice(1)+(name.includes('Night')?'-night':'-day'):null}
     if(/Storing/.test(name))G.stock.food=(G.stock.food||0)+L.length*2;
-    f.n++;for(const h of L){addThought(h,'fest','Celebrated '+name,7,2);if(R()<.5)addMem(h,`${f.n===1?'For the first time, ':''}${desc}.`)}
+    f.n++;G.festDay=dayOf();for(const h of L){addThought(h,'fest','Celebrated '+name,7,2);if(R()<.5)addMem(h,`${f.n===1?'For the first time, ':''}${desc}.`)}
     if(/Fire/.test(name)&&G.disc.fire){const c=L[0];G.fires.push({x:Math.floor(c.x),y:Math.floor(c.y),fuel:30,t:G.tick})}
     log(`${ic} ${f.n===1?'A new custom: ':''}${name}${f.local?' (“'+f.local+'”)':''} — ${desc}.`,'gold',true);break}}
 
@@ -5616,7 +5617,7 @@ function limb2(base,px,py,pz,rx1,rz,l1,rx2,l2,w,c1,c2,f1,f2,end,fe){const j1=M4.
   P3('limb',M4.mul(j1,M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-w*.25,0),M4.S(w*.58,l1+w*.45,w*.58)))),c1[0],c1[1],c1[2],f1);const j2=M4.mul(j1,M4.mul(M4.T(0,-l1,0),M4.RX(rx2)));
   P3('limb',M4.mul(j2,M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-w*.22,0),M4.S(w*.48,l2+w*.38,w*.48)))),c2[0],c2[1],c2[2],f2);const je=M4.mul(j2,M4.T(0,-l2,0));
   if(end){if(end.length>8)P3('foot',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,-end[5]*.6),M4.mul(M4.RX(Math.PI/2),M4.S(end[5]*.8,end[7]*1.9,end[6]*.9)))),end[0],end[1],end[2],fe||0);else P3('sph',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,end[4]||0),M4.S(end[5],end[6],end[7]))),end[0],end[1],end[2],fe||0)}return je}
-function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.y),kid=h.age<14,s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*1.15;let dx=0,dz=0;if(h.path.length){dx=h.path[0][0]+.5-h.x;dz=h.path[0][1]+.5-h.y}const ry=yawTo(h,dx,dz,dt);
+function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h.task&&!h.path.length?h.task.kind:'';if(G.festDay===dayOf()&&hourOf()>=18&&(kk==='campfire'||kk==='story')){const f=g.fires.reduce((b,f)=>{const d=Math.hypot(f.x+.5-h.x,f.y+.5-h.y);return d<b[0]?[d,f]:b},[1e9,null])[1];if(f&&Math.hypot(f.x+.5-h.x,f.y+.5-h.y)<3){const a=t*.6+h.id*2.1;X=o.X+f.x+.5+Math.cos(a)*.75;Z=o.Y+f.y+.5+Math.sin(a)*.75;h._yaw=Math.atan2(-Math.sin(a),Math.cos(a))}}}const Y=hAt3(g,X-o.X,Z-o.Y),kid=h.age<14,s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*1.15;let dx=0,dz=0;if(h.path.length){dx=h.path[0][0]+.5-h.x;dz=h.path[0][1]+.5-h.y}const ry=X!==o.X+h.x?h._yaw:yawTo(h,dx,dz,dt);
   const k=h.task&&!h.path.length?h.task.kind:'walk',moving=h.path.length>0&&SPEEDS[speedIdx]>0,ph=h.walk||0,skin=C3(SKIN[h.look.skin]),hair=(c=>(isRaining()?[c[0]*.7,c[1]*.7,c[2]*.7]:c))(C3(h.age>58?'#cfcfcf':h.age>45&&h.id%2?mix(HAIR[h.look.hair],hex('#bdbdbd'),.45):HAIR[h.look.hair])),O=outfitOf(h),gear=h.gear||{};
   const wetK=(isRaining()&&!withIsland(g,()=>indoors(h)))?.72:1,dk=c=>[c[0]*wetK,c[1]*wetK,c[2]*wetK];const MS=MF.skin,MH=MF.fur,cl=dk(C3(personCloth(h))),woven=!!G.disc.weaving,lc=[cl[0]*.8,cl[1]*.75,cl[2]*.7];const gc=gm=>gm.base,gf=gm=>gm.mat;
   // what covers each part: invented garments first, then everyday dress
@@ -5626,7 +5627,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(k==='sleep'||k==='stargaze'){const b=M4.mul(M4.T(X,Y+.06,Z),M4.mul(M4.RY(ry),M4.mul(M4.RX(-Math.PI/2),M4.S(s,s,s))));const bc=O.back?gc(O.back):torsoG?gc(torsoG):cl;
     P3('leaf2',M4.mul(b,M4.mul(M4.T(0,.25,.02),M4.S(.17,.3,.09))),bc[0],bc[1],bc[2],O.back?gf(O.back):MF.cloth);P3('sph',M4.mul(b,M4.mul(M4.T(0,.6,0),M4.S(.09,.095,.09))),skin[0],skin[1],skin[2],MS);P3('sph',M4.mul(b,M4.mul(M4.T(0,.62,-.02),M4.S(.096,.08,.096))),hair[0],hair[1],hair[2],MH);
     if(h.age>1&&daylight()<.3&&(realTime+h.id)%6<.05)R3.smoke.push({x:X,y:Y+.2,z:Z,vy:.1,life:1,max:1,s:.1,w:.9});R3.pick.push([h,X,Y+.25,Z]);return}
-  const sit=!moving&&(k==='campfire'||k==='eat'||k==='story'||k==='weave'),kneel=!sit&&withIsland(g,()=>poseOf(h,k))==='kneel'&&k!=='walk',breath=Math.sin(t*1.6+h.id)*.004,jump=kid&&k==='play'&&!moving?Math.abs(Math.sin(t*6+h.id))*.09:0;
+  const festive=G.festDay===dayOf()&&hourOf()>=18&&!moving&&(k==='campfire'||k==='story');const sit=!festive&&!moving&&(k==='campfire'||k==='eat'||k==='story'||k==='weave'),kneel=!sit&&withIsland(g,()=>poseOf(h,k))==='kneel'&&k!=='walk',breath=Math.sin(t*1.6+h.id)*.004,jump=kid&&k==='play'&&!moving?Math.abs(Math.sin(t*6+h.id))*.09:0;
   // feet find the ground: the downhill foot reaches down, the uphill knee bends
   const fl=(sd)=>{const ox=Math.cos(ry)*sd*.056*s,oz=-Math.sin(ry)*sd*.056*s,fx=h.x+ox+Math.sin(ry)*(moving?Math.sin(ph)*sd*.12:0),fz=h.y+oz+Math.cos(ry)*(moving?Math.sin(ph)*sd*.12:0);return hAt3(g,fx,fz)},hL=fl(-1),hR=fl(1),low=Math.min(hL,hR,Y);
   const bob=moving?Math.abs(Math.sin(ph))*.022*s:breath,base=M4.mul(M4.T(X,low+bob+jump-(sit?.0:0),Z),M4.mul(M4.RY(ry),M4.S(s,s,s))),H=sit?.13:kneel?.16:.31,kL=clamp((hL-low)/s/.3*1.4,0,1.1),kR=clamp((hR-low)/s/.3*1.4,0,1.1);
@@ -5680,6 +5681,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(moving){la=-sw*.75;ra=sw*.75;le=-.25-Math.max(0,sw)*.4;re=-.25-Math.max(0,-sw)*.4}else if(work){ra=-1.3-ws*.9;la=-.7-ws*.4;re=-.4;le=-.6}else if(k==='talk'||k==='teach'){ra=-.6+Math.sin(t*3+h.id)*.3;re=-.9}else if(k==='pray'){la=ra=-2.6;lz=.25;rz=-.25;le=re=-.3}
   else if(k==='campfire'||k==='tend'||k==='heal'||k==='eat'||k==='drink'||k==='weave'||k==='write'||k==='study'){la=ra=-.7+Math.sin(t*4)*.12;le=re=-1}else if(k==='play'){la=-2.4+ws*.4;ra=-2.4-ws*.4;le=re=-.2}
   else if(h.gest&&g.tick-h.gest.t<10){const v=h.gest.v;if(v==='armsup'||v==='dance'||v==='wave')ra=-2.6+ws*.3,la=v==='armsup'||v==='dance'?-2.6-ws*.3:0;else if(v==='holdup'||v==='point'||v==='throw')ra=-1.9,re=0;else ra=-1+ws*.4}
+  else if(festive){const b2=Math.sin(t*5+h.id);la=-2.5+b2*.4;ra=-2.5-b2*.4;lz=.4;rz=-.4;le=re=-.5}
   else{le=re=-.12-Math.sin(t*.8+h.id)*.03;const slot=Math.floor((t+h.id*7.3)/9),ph2=((t+h.id*7.3)%9)/9,on=Math.sin(ph2*Math.PI),kind2=Math.floor(vh(slot,h.id,4)*6);
     if(!k||k==='walk'||k==='idle'||k==='wander'){if(kind2===0){la=ra=-2.9*on;lz=.3*on;rz=-.3*on;le=re=-.2}else if(kind2===1){ra=-2.4*on;re=-1.9*on;rz=-.5*on}else if(kind2===2){la=-.35*on;ra=-.35*on;lz=.9*on;rz=-.9*on;le=re=-1.6*on}}}
   const hand=[handC[0],handC[1],handC[2],0,.012,0,.03,.034,.026],upC=armC,loC=O.torso&&(O.torso.type==='robe'||O.torso.warm)?armC:skin,loF=loC===skin?MS:armF;
