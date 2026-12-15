@@ -465,7 +465,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v50 fire</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v51 night & seasons</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -473,6 +473,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v51</b> · NIGHT & SEASONS: bats flit at dusk and dawn, an owl keeps watch from a branch with glowing eyes, glow-worms shine in summer grass, dew glistens in the moonlight; spring petals drift from blossoming trees, summer pollen floats in the sunlight, frost sparkles on winter mornings and icicles hang from the eaves</li>
       <li><b>v50</b> · FIRE: flames now rise in layered, licking tongues with a hot core over a glowing, pulsing ember bed; smoke bends and drifts with the wind; blackened charcoal marks stay where old fires burned</li>
       <li><b>v49</b> · WATER & SKY: waves curl and break into white water on the beaches and leave a lingering wash line; foam lines run along river banks; water near the shore mirrors the dark of the land; clouds glow orange from beneath at sunrise and sunset with silver linings toward the sun; the moon waxes and wanes through its phases</li>
       <li><b>v48</b> · PHOTO MODE (📷 button): the world fills the whole screen with every panel hidden, to look around and take pictures; things out of view are no longer drawn so it runs faster; river cascades now show only as foam riding over the rocks</li>
@@ -2269,7 +2270,7 @@ function wrap(t,max){const ws=t.split(' '),L=[];let cur='';for(const w of ws){co
 let last=performance.now(),uiT=0,dirtyUI=true;
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;realTime+=dt;
-  {window._fpsE=(window._fpsE||40)*.97+(dt>0?Math.min(90,1/dt):40)*.03;const f=window._fpsE;if(!LOWQ&&f<24&&realTime>8){LOWQ=true;window._lqT=realTime}else if(LOWQ&&f>40&&realTime-(window._lqT||0)>20){LOWQ=false}}
+  {window._fpsE=(window._fpsE||40)*.97+(dt>0?Math.min(90,1/dt):40)*.03;const f=window._fpsE;if(!LOWQ&&f<24&&realTime>8){LOWQ=true;window._lqT=realTime}else if(LOWQ&&f>40&&realTime-(window._lqT||0)>20){LOWQ=false}}if(window.FORCEQ)LOWQ=false;
   if(viewI){
     const sp=SPEEDS[speedIdx];let n=0,dh=0;
     if(sp>0&&started){acc+=dt*sp;while(acc>=TICK&&n<60){acc-=TICK;n++}frac=acc/TICK;dh=dt*sp/TICK}
@@ -4707,7 +4708,7 @@ const FS_MESH=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vN;in vec3 vW;in vec3 vC;in vec3 vO;in vec4 vL;in float vE;in float vM;in float vA;in vec4 vTW;in vec3 vCen;
 uniform vec3 uSun;uniform vec3 uSunC;uniform vec3 uSky;uniform vec3 uGnd;uniform vec3 uFogC;uniform float uFog;uniform vec3 uCam;uniform sampler2DShadow uSh;uniform float uShOn;uniform float uShTex;
-uniform vec4 uPL[12];uniform vec3 uPLC[12];uniform int uNPL;uniform float uTime;uniform float uCloud;uniform vec4 uOcc[4];uniform int uNOcc;uniform float uSnow;uniform float uQ;uniform sampler2D uHgt;uniform vec4 uIsl;uniform float uInst;uniform float uSeason;uniform float uLin;uniform float uWet;
+uniform vec4 uPL[12];uniform vec3 uPLC[12];uniform int uNPL;uniform float uTime;uniform float uCloud;uniform vec4 uOcc[4];uniform int uNOcc;uniform float uSnow;uniform float uQ;uniform sampler2D uHgt;uniform vec4 uIsl;uniform float uInst;uniform float uSeason;uniform float uLin;uniform float uWet;uniform float uNight;
 out vec4 o;
 vec3 lin(vec3 c){return uLin>.5?pow(max(c,0.),vec3(2.2)):c;}
 float hfog(vec3 p){vec3 rd=p-uCam;float L=length(rd),k=.18,y0=max(uCam.y,0.);float fy=rd.y/max(L,1e-3);float f=uFog*exp(-y0*k)*(abs(fy)>1e-3?(1.-exp(-L*fy*k))/(fy*k):L);return clamp(1.-exp(-f*1.6),0.,1.);}
@@ -4749,6 +4750,7 @@ if(vM<-.5){vec2 p=vW.xz;float wg=vTW.x,ws=vTW.y,wr=vTW.z,wd=vTW.w;float tw=max(.
   b=gb*wg+db*wd+sb*ws+rb*wr;b/=max(.001,wg+wd+ws+wr);if(slope>.0)b=mix(b,vec3(.47,.45,.42)*(.75+.35*strata)*(1.-crack*.5),slope*.7);
   H=(gh*.025*wg+dh*.035*wd+sh2*.02*ws+rh*.05*wr);
   float snowy=smoothstep(.82,.93,min(vC.r,min(vC.g,vC.b)));if(snowy>0.){b=mix(b,vec3(.94,.96,1.)*(.92+.08*n2(p*3.)),snowy*.6);H=mix(H,n2(p*2.5)*.03,snowy);spec=max(spec,snowy*.25);shin=mix(shin,80.,snowy);if(step(.992,h3(vec3(floor(gl_FragCoord.xy*.5),floor(uTime*2.))))>0.)b+=vec3(.6)*snowy;}
+  if(uNight>.5&&uSnow<.2){spec=max(spec,wg*.22*uNight);shin=max(shin,90.);}
   float swash=.03+.07*(sin(uTime*.7+(vW.x+vW.z)*.04)*.5+.5);if(vW.y<swash&&vW.y>-.05){float k=smoothstep(swash,swash-.04,vW.y);b*=1.-k*.3;spec=max(spec,k*.5);}
   b*=1.-vA*.38;spec=max(spec,vA*.35);
   if(vW.y<-.02){float c1=n2(vW.xz*2.3+uTime*vec2(.25,.15)),c2=n2(vW.xz*2.9-uTime*vec2(.2,.27));float ca=pow(1.-abs(c1-c2),12.)*smoothstep(-.02,-.25,vW.y)*smoothstep(-2.,-.4,vW.y);b+=vec3(.55,.75,.7)*ca*.5*max(uSun.y,0.);}}
@@ -5208,7 +5210,7 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
   // animals and people
   for(const a of g.animals){const X=o.X+a.x,Z=o.Y+a.y;if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)>R3.cam.dist*2.2+20)continue;if(!inView(X,hAt3(g,a.x,a.y)+.3,Z,.8))continue;const Y=hAt3(g,a.x,a.y),dx=a.tx-a.x,dz=a.ty-a.y,mv=a.mv&&Math.hypot(dx,dz)>.02,ry=yawTo(a,mv?dx:0,mv?dz:0,dt),sc=AI_(a).size*(a.age<1?.65:1),w=a.walk||0,rest=!a.mv&&daylight()<.25,run=a.mv&&a.flee&&g.tick<=a.flee;r3Animal(a,X,Y,Z,ry,sc,w,mv,rest,run)}
   R3.pick=[];for(const h of g.humans){if(!h.alive||h.away)continue;if(indoors(h))continue;if(!inView(o.X+h.x,hAt3(g,h.x,h.y)+.5,o.Y+h.y,.9)&&selected!==h.id)continue;r3Person(g,h,o,dt)}
-  r3Tracks(g,o);r3Critters(g,o,dt);r3Wild(g,o,dt);if(typeof leafFall==='function'){leafFall(g,o,dt);r3FX()}r3Bolts(o);
+  r3Tracks(g,o);r3Critters(g,o,dt);r3Wild(g,o,dt);r3Night(g,o,dt);r3Season(g,o,dt);if(typeof leafFall==='function'){leafFall(g,o,dt);r3FX()}r3Bolts(o);
   R3.embers=(R3.embers||[]).filter(e=>(e.life-=dt)>0).slice(-90);for(const e of R3.embers){e.x+=(e.vx+Math.sin(realTime*3+e.ph)*.15)*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;e.vy*=.995;P3('sph',TRS(e.x,e.y,e.z,0,.012,.012,.012),1,.55,.15,2+Math.min(.9,e.life))}}
 /* ---------- dawn mist lying on the water and in the hollows ---------- */
 function r3Mist(g,o){if(LOWQ||!G.rules.weather||!G.wx)return;const hr=hourOf()+frac,es=effSeason();let k=hr>=4.5&&hr<9.5?Math.sin((hr-4.5)/5*Math.PI):0;k*=es===2?1:es===3?.5:.55;if(G.wx.type==='fog')k=1;if(k<.05||isRaining())return;
@@ -5349,7 +5351,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   gl.disable(gl.DEPTH_TEST);const PS=R3.ps.u;gl.useProgram(R3.ps.p);gl.uniformMatrix4fv(PS.uIVP,false,M4.inv(VP));gl.uniform3fv(PS.uSun,L.sun);gl.uniform3fv(PS.uSunC,L.sunC);gl.uniform3fv(PS.uZen,L.zen);gl.uniform3fv(PS.uHor,L.hor);gl.uniform1f(PS.uNight,L.night);gl.uniform1f(PS.uTime,R3.t);gl.uniform1f(PS.uCloud,L.cl);gl.uniform1f(PS.uBow,r3Rainbow());gl.uniform1f(PS.uFlash,Math.min(1,flash*1.6));gl.uniform1f(PS.uPhase,((G.tick/24)%29.5)/29.5);gl.uniform1f(PS.uAur,r3Aurora(L));const MT=r3Meteor(L);gl.uniform4fv(PS.uMetH,MT[0]);gl.uniform4fv(PS.uMetT,MT[1]);gl.bindVertexArray(R3.skyVAO);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
   const fog=(G.wx&&G.rules.weather&&G.wx.type==='fog'?.05:0)+.0045+(LOWQ?.002:0),pm=R3.pm,U=pm.u;gl.useProgram(pm.p);gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniformMatrix4fv(U.uLVP,false,LVP);setCommon(U);gl.uniform3fv(U.uSun,L.sun);gl.uniform3fv(U.uSunC,L.sunC);gl.uniform3fv(U.uSky,L.sky);gl.uniform3fv(U.uGnd,L.gnd);gl.uniform3fv(U.uFogC,L.hor);gl.uniform1f(U.uFog,fog);gl.uniform3fv(U.uCam,eye);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||(R3.ql||0)>=2?0:1);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R3.hTex);gl.uniform1i(U.uHgt,1);gl.uniform4f(U.uIsl,o.X,o.Y,N+1,R3.hIsl===g?1:0);gl.uniform1f(U.uShOn,shOn?1:0);gl.uniform1f(U.uShTex,R3.shSize);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R3.shTex);gl.uniform1i(U.uSh,0);gl.uniform4fv(U.uPL,plA);gl.uniform3fv(U.uPLC,plC);gl.uniform1i(U.uNPL,PLs.length);gl.uniform1f(U.uCloud,L.cl);gl.uniform1f(U.uSnow,snowV);gl.uniform1f(U.uQ,LOWQ||(R3.ql||0)>=2?0:1);const WET=G.wx&&G.rules.weather?clamp(isRaining()?Math.max(.6,G.wx.wet||0):(G.wx.wet||0)*.6,0,1)*(snowV>.3?.2:1):0;gl.uniform1f(U.uWet,WET);gl.uniform1f(U.uNight,L.night);
   const occ=new Float32Array(16);R3.occ.forEach((p,i)=>occ.set([p[0],p[1],p[2],1],i*4));gl.uniform4fv(U.uOcc,occ);gl.uniform1i(U.uNOcc,R3.occ.length);
   gl.uniform1f(U.uInst,0);for(const m of terr){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
   gl.uniform1f(U.uInst,1);drawSet(pm,stat,false);
@@ -5478,6 +5480,31 @@ function r3Yard(g,o,u,X,Y,Z,ry,sz){const K=G.disc||{},r=k=>vh(u.x*7+u.y,k,23),dx
 
 /* ---------- frustum test: skip what the camera cannot see ---------- */
 function inView(x,y,z,r){const m=R3.vp;if(!m)return true;const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<-r)return false;const k=r*2.6+.05*Math.abs(cw);return cx>=-cw-k&&cx<=cw+k&&cy>=-cw-k&&cy<=cw+k}
+
+/* ---------- the night shift: bats at dusk, an owl on a branch, glow-worms in the grass ---------- */
+function r3Night(g,o,dt){if(LOWQ)return;const t=realTime,hr=hourOf()+frac,cam=R3.cam,es=effSeason(),n=g.N||N;if(cam.dist>40)return;
+  // bats: erratic flitting at dusk and dawn over the camera's area
+  if(es!==3&&((hr>=19&&hr<22.5)||(hr>=4.5&&hr<6)))for(let k=0;k<6;k++){const ph=k*1.7,x=cam.tx+Math.sin(t*.9+ph)*3+Math.sin(t*3.7+ph*2)*.8,z=cam.tz+Math.cos(t*.8+ph*1.3)*3+Math.cos(t*4.1+ph)*.8,lx=x-o.X,lz=z-o.Y;if(lx<0||lz<0||lx>=n||lz>=n)continue;const y=Math.max(0,hAt3(g,lx,lz))+2.2+Math.sin(t*2.3+ph)*.6,yaw=t*1.8+ph,fl=Math.sin(t*30+ph)*1.1;
+    const M=M4.mul(M4.T(x,y,z),M4.RY(yaw));P3('sph',M4.mul(M,M4.S(.025,.022,.04)),.08,.07,.07,0);for(const sd of[-1,1])P3('leaf2',M4.mul(M,M4.mul(M4.RZ(sd*fl),M4.mul(M4.T(sd*.06,0,0),M4.S(.07,.006,.035)))),.07,.06,.06,0)}
+  // an owl on the nearest big tree, eyes catching the light
+  if(hr>=20||hr<5){const tr=R3.owlT&&R3.owlT.g===g&&!R3.owlT.t.stump?R3.owlT.t:null;let T2=tr;if(!T2){let bd=1e9;for(const t2 of g.trees){if(t2.stump||t2.kind==='palm'||t2.age<2.5)continue;const d=Math.hypot(o.X+t2.x-cam.tx,o.Y+t2.y-cam.tz);if(d<bd&&d>2){bd=d;T2=t2}}R3.owlT={g,t:T2}}
+    if(T2){const X=o.X+T2.x+.5+T2.ox,Z=o.Y+T2.y+.5+T2.oy,Y=hAt3(g,T2.x+.5,T2.y+.5)+T2.s*(T2.kind==='pine'?1.15:1.05),turn=Math.sin(t*.4)*1.2+(Math.sin(t*.13)>.8?2.2:0),M=M4.mul(M4.T(X+.25,Y,Z),M4.RY(turn));
+      P3('cyl',TRS(X+.12,Y-.02,Z,0,.015,.3,.015,0,Math.PI/2),.32,.22,.14,MF.bark);P3('sph',M4.mul(M,M4.mul(M4.T(0,.07,0),M4.S(.06,.085,.055))),.48,.38,.28,MF.fur);P3('sph',M4.mul(M,M4.mul(M4.T(0,.17,0),M4.S(.055,.05,.05))),.5,.4,.3,MF.fur);
+      for(const sd of[-1,1]){P3('sph',M4.mul(M,M4.mul(M4.T(sd*.022,.175,.042),M4.S(.016,.016,.008))),1,.82,.3,2.4);P3('cone',M4.mul(M,M4.mul(M4.T(sd*.03,.215,0),M4.S(.012,.03,.012))),.44,.34,.25,MF.fur)}P3('cone',M4.mul(M,M4.mul(M4.T(0,.16,.05),M4.mul(M4.RX(1.9),M4.S(.008,.02,.008)))),.6,.5,.3,0)}}
+  // glow-worms in summer grass near water
+  if(es===1&&(hr>=22||hr<3)&&cam.dist<20)for(let k=0;k<24;k++){const x=cam.tx+(vh(k,7,4)-.5)*14,z=cam.tz+(vh(k,8,4)-.5)*14,lx=x-o.X,lz=z-o.Y;if(lx<0||lz<0||lx>=n||lz>=n)continue;const gy=hAt3(g,lx,lz);if(gy<.02)continue;P3('sph',TRS(x,gy+.015,z,0,.009,.006,.009),.55,1,.45,2+.6*(.5+.5*Math.sin(t*.7+k)))}}
+/* ---------- season effects: blossom petals, frost, icicles, heat shimmer motes ---------- */
+function r3Season(g,o,dt){if(LOWQ)return;const es=effSeason(),cam=R3.cam,t=realTime,hr=hourOf(),d=typeof doyF==='function'?doyF():0;
+  // spring: petals drift from blossoming trees
+  if(es===0&&typeof FX!=='undefined'&&FX.length<700&&cam.dist<30){let n=Math.floor(dt*6+R2());while(n-->0){const tr=g.trees[(R2()*g.trees.length)|0];if(!tr||tr.stump||tr.kind==='pine'||tr.kind==='palm'||!treeState(tr).bloom)continue;const X=o.X+tr.x+.5+tr.ox,Z=o.Y+tr.y+.5+tr.oy;if(Math.hypot(X-cam.tx,Z-cam.tz)>22)continue;
+      FX.push({x:X+(R2()-.5)*.8,y:hAt3(g,tr.x+.5,tr.y+.5)+1.2*tr.s,z:Z+(R2()-.5)*.8,vx:0,vy:-.2,vz:0,life:12,kind:'leaf',c:[1,.82,.9],rot:R2()*6,spin:(R2()-.5)*8,sz:.55})}}
+  // winter dawn: frost glints on grass and rock near the eye; icicles under the eaves
+  if(es===3){const frost=(hr>=4&&hr<10)?1-(hr-4)/6:0;if(frost>0&&cam.dist<18)for(let k=0;k<60;k++){const x=cam.tx+(vh(k,3,8)-.5)*12,z=cam.tz+(vh(k,4,8)-.5)*12,lx=x-o.X,lz=z-o.Y;if(lx<0||lz<0||lx>=N||lz>=N)continue;const gy=hAt3(g,lx,lz);if(gy<.02)continue;const tw=Math.max(0,Math.sin(t*2+k*1.7));if(tw<.6)continue;P3('sph',TRS(x,gy+.01,z,0,.006,.006,.006),.9,.95,1,2+frost*tw*.8)}
+    for(const u of g.huts){if(!u.done)continue;const X=o.X+u.x+.5,Z=o.Y+u.y+.5;if(Math.hypot(X-cam.tx,Z-cam.tz)>cam.dist+6)continue;const D=u.design||{},sz=Math.max(.92,D.size||1),Y=hAt3(g,u.x+.5,u.y+.5),eave=D.shape==='box'||!D.shape?Y+.52*sz*(D.ht||1):Y+.38*sz,r=D.shape==='cone'?.45*sz:.5*sz;
+      for(let k=0;k<10;k++){const a=k/10*6.283,L=.05+vh(u.x,k,6)*.09;P3('cone',TRS(X+Math.cos(a)*r,eave-.02,Z+Math.sin(a)*r,0,.012,-L,.012),.85,.92,.98,0)}}}
+  // summer midday: drifting pollen and seeds catching the sun
+  if(es===1&&hr>=11&&hr<17&&cam.dist<22&&!isRaining()){const W=typeof wxWind==='function'?wxWind():[.3,0];for(let k=0;k<40;k++){const u=(t*.05+vh(k,1,5))%1,x=cam.tx+(vh(k,2,5)-.5)*10+W[0]*u*6,z=cam.tz+(vh(k,3,5)-.5)*10+W[1]*u*6,lx=x-o.X,lz=z-o.Y;if(lx<0||lz<0||lx>=N||lz>=N)continue;const gy=Math.max(0,hAt3(g,lx,lz));
+    P3('sph',TRS(x,gy+.4+vh(k,4,5)*1.4+Math.sin(t+k)*.1,z,0,.006,.006,.006),1,.97,.85,2.3)}}}
 
 /* ---------- CLOTHING ENGINE: whatever people invent to wear becomes a unique garment ----------
    An invented item's name and materials decide what it is (hat, hood, crown, mask, necklace, bracelet,
