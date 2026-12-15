@@ -459,7 +459,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v45 wildlife</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v46 people</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -467,6 +467,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v46</b> · PEOPLE: feet settle onto slopes with the uphill knee bending, people sit on logs around the fire, faces smile, frown and furrow with mood and sickness, long hair and braids swing as they walk and in the wind, hunters carry the deer, boar or rabbit home on their shoulders, and children jump as they play</li>
       <li><b>v45</b> · WILDLIFE: little birds hop and peck on the ground and burst into flight when someone comes close; gulls glide and bank over the shores; fish schools swim through the shallows; gnats swarm on summer evenings; deer, goats and wolves turn their heads, flick their ears and look around while resting</li>
       <li><b>v44</b> · LANDFORMS: weathered rock outcrops crown the hills, scree spills below steep ground, sea stacks rise off the coast, tide pools sit among rocks on the beaches, and streams pour down steep drops as foaming cascades with spray, rapids and boulders</li>
       <li><b>v43</b> · LIVING VEGETATION: every broadleaf grows its own branching skeleton with leaf clusters at the tips (bare trees show real winter silhouettes), weeping willow strands from the branch tips, ivy on old trunks, moss on north faces of bark and stone; daisies, poppies, bluebells and lupines; heather on the hills; fairy rings of mushrooms in autumn; kelp swaying in the shallows; trees and foliage in front of your people now fade to see-through instead of being cut away</li>
@@ -5475,11 +5476,15 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(k==='sleep'||k==='stargaze'){const b=M4.mul(M4.T(X,Y+.06,Z),M4.mul(M4.RY(ry),M4.mul(M4.RX(-Math.PI/2),M4.S(s,s,s))));const bc=O.back?gc(O.back):torsoG?gc(torsoG):cl;
     P3('leaf2',M4.mul(b,M4.mul(M4.T(0,.25,.02),M4.S(.17,.3,.09))),bc[0],bc[1],bc[2],O.back?gf(O.back):MF.cloth);P3('sph',M4.mul(b,M4.mul(M4.T(0,.6,0),M4.S(.09,.095,.09))),skin[0],skin[1],skin[2],MS);P3('sph',M4.mul(b,M4.mul(M4.T(0,.62,-.02),M4.S(.096,.08,.096))),hair[0],hair[1],hair[2],MH);
     if(h.age>1&&daylight()<.3&&(realTime+h.id)%6<.05)R3.smoke.push({x:X,y:Y+.2,z:Z,vy:.1,life:1,max:1,s:.1,w:.9});R3.pick.push([h,X,Y+.25,Z]);return}
-  const kneel=withIsland(g,()=>poseOf(h,k))==='kneel'&&k!=='walk',breath=Math.sin(t*1.6+h.id)*.004,bob=moving?Math.abs(Math.sin(ph))*.022*s:breath,base=M4.mul(M4.T(X,Y+bob,Z),M4.mul(M4.RY(ry),M4.S(s,s,s))),H=kneel?.16:.31;
+  const sit=!moving&&(k==='campfire'||k==='eat'||k==='story'||k==='weave'),kneel=!sit&&withIsland(g,()=>poseOf(h,k))==='kneel'&&k!=='walk',breath=Math.sin(t*1.6+h.id)*.004,jump=kid&&k==='play'&&!moving?Math.abs(Math.sin(t*6+h.id))*.09:0;
+  // feet find the ground: the downhill foot reaches down, the uphill knee bends
+  const fl=(sd)=>{const ox=Math.cos(ry)*sd*.056*s,oz=-Math.sin(ry)*sd*.056*s,fx=h.x+ox+Math.sin(ry)*(moving?Math.sin(ph)*sd*.12:0),fz=h.y+oz+Math.cos(ry)*(moving?Math.sin(ph)*sd*.12:0);return hAt3(g,fx,fz)},hL=fl(-1),hR=fl(1),low=Math.min(hL,hR,Y);
+  const bob=moving?Math.abs(Math.sin(ph))*.022*s:breath,base=M4.mul(M4.T(X,low+bob+jump-(sit?.0:0),Z),M4.mul(M4.RY(ry),M4.S(s,s,s))),H=sit?.13:kneel?.16:.31,kL=clamp((hL-low)/s/.3*1.4,0,1.1),kR=clamp((hR-low)/s/.3*1.4,0,1.1);
   // legs with knees
   const sw=moving?Math.sin(ph)*.62:0,kn=a=>moving?Math.max(0,Math.sin(ph+a))*.75:0,foot=[footC[0],footC[1],footC[2],.0,.035,.032,.026,.062];
-  if(kneel){for(const sd of[-1,1])limb2(base,sd*.055,H,0,-1.35,0,.155,1.6,.14,.088,legC,shinC,legF,shinF,foot,footF)}
-  else{limb2(base,-.056,H,0,sw,0,.155,kn(0),.15,.09,legC,shinC,legF,shinF,foot,footF);limb2(base,.056,H,0,-sw,0,.155,kn(Math.PI),.15,.09,legC,shinC,legF,shinF,foot,footF)}
+  if(sit){for(const sd of[-1,1])limb2(base,sd*.06,H,0,-1.45,sd*.12,.155,1.35,.15,.09,legC,shinC,legF,shinF,foot,footF);P3('cyl',M4.mul(base,M4.mul(M4.T(0,.06,-.02),M4.mul(M4.RZ(Math.PI/2),M4.mul(M4.T(0,-.16,0),M4.S(.06,.32,.06))))),.42,.3,.18,MF.bark)}
+  else if(kneel){for(const sd of[-1,1])limb2(base,sd*.055,H,0,-1.35,0,.155,1.6,.14,.088,legC,shinC,legF,shinF,foot,footF)}
+  else{limb2(base,-.056,H,0,sw-kL*.55,0,.155,kn(0)+kL,.15,.09,legC,shinC,legF,shinF,foot,footF);limb2(base,.056,H,0,-sw-kR*.55,0,.155,kn(Math.PI)+kR,.15,.09,legC,shinC,legF,shinF,foot,footF)}
   if(feetG&&feetG.type==='sandals')for(const sd of[-1,1]){/* straps */}
   // body
   const elder=h.age>58?.2:0,lean=elder+(moving?.08:0)+(kneel?.1:0),tb=M4.mul(base,M4.mul(M4.T(0,H,0),M4.RX(lean))),fem=h.sex==='F'&&h.age>14,sh=kid?.1:fem?.108:.122;
@@ -5506,11 +5511,12 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   hh('sph',0,0,0,.088*hs,.097*hs,.09*hs,skin,MS);hh('sph',0,-.045,.03,.06,.05,.058,skin,MS);// skull, jaw
   hh('sph',0,-.008,.088,.014,.022,.016,[skin[0]*.96,skin[1]*.9,skin[2]*.88],MS);hh('sph',-.087,0,0,.014,.024,.012,skin,MS);hh('sph',.087,0,0,.014,.024,.012,skin,MS);
   const blink=((t+h.id*1.7)%4.2)<.12;for(const sd of[-1,1]){hh('sph',sd*.031,.012,.078,.014,blink?.003:.01,.007,[.95,.94,.9],0);if(!blink)hh('sph',sd*.031,.012,.084,.007,.007,.004,[.08,.06,.05],0);hh('box',sd*.031,.03,.082,.024,.006,.008,[hair[0]*.8,hair[1]*.8,hair[2]*.8],0,-.1)}
-  const mood=h.mood??50;hh('box',0,-.046,.084,mood>60?.032:.026,.004,.006,[.42,.2,.18],0);
+  const mood=h.mood??50,lip=[.45,.22,.2],cv=mood>62?.35:mood<35?-.35:0;hh('box',0,-.046,.085,.018,.004,.006,lip,0);for(const sd of[-1,1]){const m=M4.mul(ht,M4.mul(M4.T(sd*.016,-.046+cv*.012,.084),M4.mul(M4.RZ(sd*cv),M4.S(.014,.004,.006))));P3('box',m,lip[0],lip[1],lip[2],0)}
+  if(mood<35||h.ill)for(const sd of[-1,1])P3('box',M4.mul(ht,M4.mul(M4.T(sd*.031,.034,.084),M4.mul(M4.RZ(sd*.35),M4.S(.024,.006,.008)))),hair[0]*.8,hair[1]*.8,hair[2]*.8,0);
   // hair styles
   const st=h.look.style,bald=st===3&&h.age>30;if(!O.head||O.head.type==='crown'){if(!bald)hh('sph',0,.03,-.012,.094*hs,.075*hs,.095*hs,hair,MH);else hh('sph',0,-.01,-.04,.09,.05,.07,hair,MH);
-    if(st===1&&!kid){hh('sph',0,-.05,-.055,.09,.13,.05,hair,MH+.4);hh('sph',-.07,-.04,0,.025,.09,.05,hair,MH+.4);hh('sph',.07,-.04,0,.025,.09,.05,hair,MH+.4)}
-    else if(st===2&&!kid){hh('sph',0,.06,-.085,.045,.04,.04,hair,MH);for(let j=0;j<3;j++)hh('sph',0,-.03-j*.045,-.09,.02,.026,.02,hair,MH+.5)}}
+    const hsw=(moving?Math.sin(ph*2)*.12:0)+((G.wx&&G.wx.wind)||.3)*.08*Math.sin(t*3.1+h.id);if(st===1&&!kid){hh('sph',0,-.05,-.055,.09,.13,.05,hair,MH+.4,hsw);hh('sph',-.07,-.04,0,.025,.09,.05,hair,MH+.4);hh('sph',.07,-.04,0,.025,.09,.05,hair,MH+.4)}
+    else if(st===2&&!kid){hh('sph',0,.06,-.085,.045,.04,.04,hair,MH);for(let j=0;j<3;j++)hh('sph',Math.sin(hsw*3)*.01*j,-.03-j*.045,-.09-Math.max(0,hsw)*.03*j,.02,.026,.02,hair,MH+.5)}}
   if(h.sex==='M'&&h.age>18&&h.look.hair%3!==2){const bd=h.look.hair%3===0;hh('sph',0,-.06,.05,bd?.062:.05,bd?.05:.03,.045,hair,MH);hh('box',0,-.025,.083,.045,.008,.01,hair,MH)}
   if(gear.paint)hh('box',0,.005,.086,.07,.008,.004,[.75,.25,.15],0);
   // headwear
@@ -5532,6 +5538,9 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(h.holding&&!work){const it=itemById(h.holding);if(it&&it.shape!=='wear')r3Item(M4.mul(rh,M4.T(0,-.02,0)),it,X,Y,Z)}
   if(work&&typeof workFX==='function'){const tp=M4.xf(M4.mul(rh,M4.mul(M4.RX(1.5),M4.T(0,.3,0))),0,0,0);workFX(h,k,tp)}
   if(work){const tc=k==='chop'||k==='quarry'?[.55,.56,.58]:[.45,.32,.19];P3('cyl',M4.mul(rh,M4.mul(M4.RX(1.5),M4.mul(M4.T(0,-.12,0),M4.S(.022,.42,.022)))),.45,.32,.19,MF.wood);if(k==='chop'||k==='quarry')P3('rock2',M4.mul(rh,M4.mul(M4.RX(1.5),M4.mul(M4.T(0,.28,.02),M4.S(.035,.055,.07)))),tc[0],tc[1],tc[2],MF.stone)}
+  if(h.carry&&G.tick<=h.carry.until){const ck=h.carry.kind,fc=ck==='deer'?[.6,.42,.25]:ck==='boar'?[.3,.24,.19]:ck==='goat'?[.85,.82,.76]:[.65,.6,.55];
+    if(ck==='rabbit'){P3('sph',M4.mul(rh,M4.mul(M4.T(0,-.08,0),M4.S(.04,.07,.035))),fc[0],fc[1],fc[2],MF.fur)}
+    else{const big=ck==='boar'?1.15:1;q('sph',0,.28,-.05,.2*big,.075*big,.08*big,fc,MF.fur);for(const sd of[-1,1]){q('cyl',sd*.17*big,.22,.02,.012,.14,.012,[fc[0]*.7,fc[1]*.7,fc[2]*.7],MF.fur);q('cyl',sd*.15*big,.22,-.1,.012,.13,.012,[fc[0]*.7,fc[1]*.7,fc[2]*.7],MF.fur)}q('sph',.2*big,.27,-.02,.05,.045,.06,fc,MF.fur)}}
   // breath in the cold
   if(G.wx&&G.wx.temp<3&&R2()<dt*.8){const hp=M4.xf(M4.mul(ht,M4.T(0,-.04,.12)),0,0,0);R3.smoke.push({x:hp[0],y:hp[1],z:hp[2],vy:.12,life:1.1,max:1.1,s:.08*s,w:.95})}
   if(selected===h.id)for(let j=0;j<14;j++){const a=j/14*6.283+t*.6;P3('sph',TRS(X+Math.cos(a)*.36,Y+.03,Z+Math.sin(a)*.36,0,.03,.015,.03),.43,.9,.72,2.2)}
