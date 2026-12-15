@@ -459,7 +459,7 @@ canvas#view{touch-action:none}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v40 cinematic + tracks</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v41 physics everywhere</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -467,6 +467,7 @@ canvas#view{touch-action:none}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v41</b> · PHYSICS EVERYWHERE: felled trees hinge at the cut and crash down as rigid bodies, scattering leaves, then lie as logs; spears, arrows and sling stones fly true ballistic arcs; quarried chunks tumble downhill; work throws wood chips, bark, stone chips, soil and sparks; anything hitting water splashes; leaves flutter down in autumn and wind; cloaks billow in the wind; foliage right in front of the camera steps aside</li>
       <li><b>v40</b> · CINEMATIC RENDERING: physically based materials and lighting, HDR with filmic tone mapping, bloom, ambient occlusion, sun shafts, height fog, edge smoothing and supersampled resolution (AUTO/HD/ULTRA/SAVE button); real surface relief on everything — bark furrows, planks with grain and nails, cut-stone courses, brick, cracked mud, straw thatch, woven cloth, fur, metal; ground that blends grass, earth and pebbles, rippled sand, layered rock and sparkling snow; contact shadows; dozens of detailed tools and belongings, family goods by the huts and village stockpiles; TRACKS: species-true footprints of people and animals sized and sunk by weight, only in snow, mud and sand, shaded in the ground's own colour, filled by snow, pooled by rain, smoothed by wind, scuffed and churned by later feet, carts cut ruts</li>
       <li><b>v39</b> · CONSTRUCTION & PHYSICS: every building, boat, bridge, tower, mill, windmill, workshop, furnace and works is assembled part by part (posts, walls, beams, floors, roofs, piers, chimneys, hulls, masts, sails, wheels, blades, lamps) from its builders' own design; AI minds can design their own structures in plain words; real structural physics carries weight to the ground, checks crushing, buckling, spans, overhangs, snow, wind, damage and buoyancy; overloaded parts break and tumble as rigid bodies into rubble; people remember why it fell and rebuild stronger</li>
       <li><b>v38</b> · LIVING WATER & CLOTHES: rivers flow downstream to the sea with currents, streaks and rapids around stones; waves roll in and wash up the beaches with foam; rain rings on water; caustic light in the shallows; a moon that glitters on the sea; dawn mist on rivers; grass bending in wind gusts; embers rising from fires; breath steaming in the cold; woodpiles and pots by huts; roots and fallen autumn leaves; dragonflies. CLOTHING ENGINE: anything people invent to wear (hats, hoods, crowns, masks, necklaces, bracelets, belts, boots, sandals, mittens, cloaks, coats, robes, skirts, leggings) becomes a unique 3D garment from its materials, dyes and patterns; jointed bodies with knees, elbows, faces that blink, hairstyles</li>
@@ -1261,13 +1262,13 @@ function finishTask(h){
     case 'boatfish':{const ok=R()<.75*Math.min(1,G.deepFish/60);if(ok){G.deepFish=Math.max(0,G.deepFish-1.2);h.hunger=Math.max(0,h.hunger-40);think(h,'The deep water is full of fish!')}else think(h,'Nothing bit today.');splash(h.x,h.y);break}
     case 'voyage':{const v=G.structs.find(s=>s.id===d.vid&&!s.away&&s.done);if(v)startVoyage(h,v);break}
     case 'chop':{const tr=G.trees.find(t=>t.y*N+t.x===d.i&&matureTree(t));if(!tr){think(h,'Someone got to it first.');break}
-      tr.stump=1;G.stock.wood+=3;for(let n=0;n<8;n++)spawnP(tr.x+.5,tr.y+.5,6,{vx:rr(-20,20),vy:rr(-30,-8),life:.7,c:'#c89a5c',r:1.3,grav:70});
+      tr.stump=1;if(typeof fellTree==='function')fellTree(tr,h);G.stock.wood+=3;for(let n=0;n<8;n++)spawnP(tr.x+.5,tr.y+.5,6,{vx:rr(-20,20),vy:rr(-30,-8),life:.7,c:'#c89a5c',r:1.3,grav:70});
       milestone('chop',`${h.name} felled the first tree`);addMem(h,'I cut down a tree.');
       if(treeRatio()<.7){h.awareness=clamp(h.awareness+.3,0,100);if(tryLearn(h,'forestry',treeRatio()<.5?.2:.08))think(h,'If we only take, the forest ends. We must plant as we cut!');
         else if(R()<.3){think(h,'So many stumps now. Will the trees come back?');addQ(h,'Will the trees grow back if we keep cutting?')}}
       break}
     case 'sticks':G.stock.wood+=1;think(h,'An armful of sticks.');break;
-    case 'quarry':{const rk=G.rocks.find(r=>r.y*N+r.x===d.i);if(!rk)break;rk.hp=(rk.hp??3)-1;G.stock.stone+=2;spark(h);
+    case 'quarry':{const rk=G.rocks.find(r=>r.y*N+r.x===d.i);if(!rk)break;rk.hp=(rk.hp??3)-1;G.stock.stone+=2;spark(h);if(typeof rockChunk==='function'&&R()<.5)rockChunk(rk);
       if(rk.hp<=0){G.rocks.splice(G.rocks.indexOf(rk),1);G.occ[d.i]=0;if(!G.rocks.length)log('🪨 The last boulder on the island has been broken up.','red',true)}
       if(tryLearn(h,'masonry',.07))think(h,'Stacked stone makes walls that never rot!');break}
     case 'replant':{if(!G.occ[d.i]){const ty=G.type[d.i];addTree(d.i%N,(d.i/N)|0,ty===T.HILL||R()<.4?'pine':'oak',0);think(h,'Grow, little tree. We need you.');
@@ -2263,7 +2264,7 @@ function loop(now){
     if(viewI._terrDirty&&realTime-(viewI._terrT||0)>(TERR_S<2?8:3)){viewI._terrDirty=false;viewI._terrT=realTime;renderTerrain()}
     if(follow&&selected){const h=byId(selected);if(isAlive(h)){const[wx,wy]=W2(h.x,h.y);const r=cv.getBoundingClientRect();
       view.x=lerp(view.x,r.width/2-wx*view.s,.08);view.y=lerp(view.y,(r.height-90)/2-wy*view.s,.08)}}
-    if(typeof physStep==='function'&&SPEEDS[speedIdx]>0)physStep(dt);if(typeof tracksTick==='function')tracksTick(dt);
+    if(typeof physStep==='function'&&SPEEDS[speedIdx]>0)physStep(dt);if(typeof tracksTick==='function')tracksTick(dt);if(typeof fxStep==='function'&&SPEEDS[speedIdx]>0)fxStep(dt);
     if(R3.on)R3frame(dt);else draw(dt);
     uiT-=dt;if(uiT<=0||dirtyUI){uiT=.35;updateUI();dirtyUI=false}
   }
@@ -3453,7 +3454,7 @@ function startHunt(h){if(!G.animals.length)return false;let best=null,bd=1e9;for
   if(bd>24)return false;const W=weapon(h),ax=best.x,ay=best.y,lo=Math.min(1.1,W.range*.5);
   if(goTask(h,'hunt',i=>{const d=Math.hypot(i%N+.5-ax,((i/N)|0)+.5-ay);return d<=W.range&&d>=lo},1,{aid:best.id,w:W.id},2500)){
     think(h,W.id==='bow'?`A ${best.kind}. Close enough for the bow… slowly.`:W.id==='spear'?`A ${best.kind}. If I creep close enough to throw…`:best.kind==='deer'?'A deer. If I am quiet…':'Rabbit! Fast, but I am faster.');return true}return false}
-function shoot(h,a,W){if(G!==viewI)return;const[x0,y0]=W2(h.x,h.y),[x1,y1]=W2(a.x,a.y);particles.push({screen:1,proj:W.proj,x0:x0+h.face*4,y0:y0-14,x1,y1:y1-5,wx:x0,wy:y0,vx:0,vy:0,life:.45,max:.45,c:'#000',r:1})}
+function shoot(h,a,W){if(G!==viewI)return;if(typeof shoot3==='function')shoot3(h,a,W);const[x0,y0]=W2(h.x,h.y),[x1,y1]=W2(a.x,a.y);particles.push({screen:1,proj:W.proj,x0:x0+h.face*4,y0:y0-14,x1,y1:y1-5,wx:x0,wy:y0,vx:0,vy:0,life:.45,max:.45,c:'#000',r:1})}
 function finishHunt(h,d){const a=G.animals.find(a=>a.id===d.aid),W=weapon(h);
   if(!a){think(h,'It got away.');return}const dd=Math.hypot(a.x-h.x,a.y-h.y);if(dd>W.range+1.3){think(h,'It moved off before I was ready.');return}
   shoot(h,a,W);h.face=a.x-a.y>h.x-h.y?1:-1;
@@ -4702,6 +4703,7 @@ vec3 bumpN(vec3 n,float h){vec3 dpx=dFdx(vW),dpy=dFdy(vW);float hx=dFdx(h),hy=dF
 // blocks laid in courses: returns (mortar edge 0..1, block id)
 vec2 courses(vec2 uv,vec2 sz){float row=floor(uv.y/sz.y);float x=uv.x/sz.x+mod(row,2.)*.5;vec2 f=vec2(fract(x),fract(uv.y/sz.y));float e=min(min(f.x,1.-f.x)*sz.x,min(f.y,1.-f.y)*sz.y);return vec2(e,h3(vec3(floor(x),row,9.)));}
 void main(){
+if(vM>.5&&vM<2.5&&length(vW-uCam)<1.1)discard;
 if(vM>.5&&vM<2.5){for(int i=0;i<4;i++){if(i>=uNOcc)break;vec3 ab=uOcc[i].xyz-uCam;float t=clamp(dot(vW-uCam,ab)/dot(ab,ab),0.,1.);float d=length(uCam+ab*t-vW);if(t<.96&&d<.62)discard;}}
 vec3 n=normalize(vN);if(!gl_FrontFacing&&!is(9.))n=-n;vec3 ng=n;vec3 b=vC;float ao=1.,spec=0.,trans=0.,wrap=0.,H=0.,shin=36.;
 if(vE>0.){vec3 e=uLin>.5?lin(b)*(1.+vE*4.):b*(1.+vE*1.6);float fd=hfog(vW);o=vec4(mix(e,lin(uFogC),fd*.6),1.);return;}
@@ -5154,7 +5156,7 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
   // animals and people
   for(const a of g.animals){const X=o.X+a.x,Z=o.Y+a.y;if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)>R3.cam.dist*2.2+20)continue;const Y=hAt3(g,a.x,a.y),dx=a.tx-a.x,dz=a.ty-a.y,mv=a.mv&&Math.hypot(dx,dz)>.02,ry=yawTo(a,mv?dx:0,mv?dz:0,dt),sc=AI_(a).size*(a.age<1?.65:1),w=a.walk||0,rest=!a.mv&&daylight()<.25,run=a.mv&&a.flee&&g.tick<=a.flee;r3Animal(a,X,Y,Z,ry,sc,w,mv,rest,run)}
   R3.pick=[];for(const h of g.humans){if(!h.alive||h.away)continue;if(indoors(h))continue;r3Person(g,h,o,dt)}
-  r3Tracks(g,o);r3Critters(g,o,dt);r3Bolts(o);
+  r3Tracks(g,o);r3Critters(g,o,dt);if(typeof leafFall==='function'){leafFall(g,o,dt);r3FX()}r3Bolts(o);
   R3.embers=(R3.embers||[]).filter(e=>(e.life-=dt)>0).slice(-90);for(const e of R3.embers){e.x+=(e.vx+Math.sin(realTime*3+e.ph)*.15)*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;e.vy*=.995;P3('sph',TRS(e.x,e.y,e.z,0,.012,.012,.012),1,.55,.15,2+Math.min(.9,e.life))}}
 /* ---------- dawn mist lying on the water and in the hollows ---------- */
 function r3Mist(g,o){if(LOWQ||!G.rules.weather||!G.wx)return;const hr=hourOf()+frac,es=effSeason();let k=hr>=4.5&&hr<9.5?Math.sin((hr-4.5)/5*Math.PI):0;k*=es===2?1:es===3?.5:.55;if(G.wx.type==='fog')k=1;if(k<.05||isRaining())return;
@@ -5406,7 +5408,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(torsoG&&torsoG.fringe)for(let j=0;j<8;j++){const a=-.9+j*.26;q('cyl',Math.sin(a)*.1,-.0,Math.cos(a)*.075,.005,.045,.005,[gc(torsoG)[0]*.8,gc(torsoG)[1]*.8,gc(torsoG)[2]*.8],gf(torsoG)+.6)}
   if(O.waist){const b=O.waist;q('cyl',0,.04,0,.1,.028,.078,gc(b),gf(b));q('sph',.06,.035,.06,.025,.03,.018,b.acc,0);if(b.beads)for(let j=0;j<6;j++){const a=j/6*6.283;q('sph',Math.cos(a)*.102,.055,Math.sin(a)*.08,.008,.008,.008,b.acc,0)}}
   // cloak, pelt, things on the back
-  const back=O.back||(gear.pelt?{base:C3((PELT[gear.pelt]||PELT.deer)[0]),mat:140,len:.45,type:'cloak'}:null);if(back){const L=.18+back.len*.2,flap=moving?.15+Math.sin(ph*2)*.04:.06;q('sph',0,.21,-.01,sh*1.12,.05,.09,gc(back),gf(back));q('leaf2',0,.2-L*.5,-.075,sh*1.05,L*.62,.035,gc(back),gf(back)+.3,flap);
+  const back=O.back||(gear.pelt?{base:C3((PELT[gear.pelt]||PELT.deer)[0]),mat:140,len:.45,type:'cloak'}:null);if(back){const L=.18+back.len*.2,wd=(G.wx&&G.wx.wind)||.3,flap=(moving?.15+Math.sin(ph*2)*.04:.06)+wd*.1*(.6+.4*Math.sin(t*5.3+h.id))+wd*.05*Math.sin(t*11+h.id*2);q('sph',0,.21,-.01,sh*1.12,.05,.09,gc(back),gf(back));q('leaf2',0,.2-L*.5,-.075,sh*1.05,L*.62,.035,gc(back),gf(back)+.3,flap);
     if(back.fringe)for(let j=0;j<8;j++)q('cyl',-.09+j*.026,.2-L*1.08,-.085-flap*.4,.005,.05,.005,[gc(back)[0]*.8,gc(back)[1]*.8,gc(back)[2]*.8],gf(back)+.6);if(back.feather)for(let j=0;j<3;j++)q('box',.09-j*.02,.24,-.02,.008,.09,.022,[.92,.9,.85],0,.4+j*.15,0,-.5)}
   if(gear.back){const bc=gear.back==='basket'?[.7,.56,.24]:[.45,.32,.19];if(gear.back==='basket'){q('trunk',0,.03,-.12,.075,.17,.055,bc,150)}else q('cyl',0,-.05,-.1,.012,.55,.012,bc,MF.wood,.25)}
   // neck things
@@ -5441,6 +5443,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(O.wrist)for(const sd of[-1,1]){/* bracelet on the right wrist (and left if beads) */if(sd<0&&!O.wrist.beads)continue;}
   if(O.wrist){const b=O.wrist,m=M4.mul(rh,M4.mul(M4.T(0,.03,0),M4.S(.03,.012,.03)));P3('cyl',m,b.acc[0],b.acc[1],b.acc[2],0)}
   if(h.holding&&!work){const it=itemById(h.holding);if(it&&it.shape!=='wear')r3Item(M4.mul(rh,M4.T(0,-.02,0)),it,X,Y,Z)}
+  if(work&&typeof workFX==='function'){const tp=M4.xf(M4.mul(rh,M4.mul(M4.RX(1.5),M4.T(0,.3,0))),0,0,0);workFX(h,k,tp)}
   if(work){const tc=k==='chop'||k==='quarry'?[.55,.56,.58]:[.45,.32,.19];P3('cyl',M4.mul(rh,M4.mul(M4.RX(1.5),M4.mul(M4.T(0,-.12,0),M4.S(.022,.42,.022)))),.45,.32,.19,MF.wood);if(k==='chop'||k==='quarry')P3('rock2',M4.mul(rh,M4.mul(M4.RX(1.5),M4.mul(M4.T(0,.28,.02),M4.S(.035,.055,.07)))),tc[0],tc[1],tc[2],MF.stone)}
   // breath in the cold
   if(G.wx&&G.wx.temp<3&&R2()<dt*.8){const hp=M4.xf(M4.mul(ht,M4.T(0,-.04,.12)),0,0,0);R3.smoke.push({x:hp[0],y:hp[1],z:hp[2],vy:.12,life:1.1,max:1.1,s:.08*s,w:.95})}
@@ -5554,7 +5557,7 @@ function mv3(R,x,y,z){return[R[0]*x+R[3]*y+R[6]*z,R[1]*x+R[4]*y+R[7]*z,R[2]*x+R[
 function bodyCorners(b){const q=b.q,hx=q.sx/2,hy=q.sy/2,hz=q.sz/2,C=[];for(const a of[-1,1])for(const c of[-1,1])for(const e of[-1,1]){const v=mv3(b.R,a*hx,c*hy,e*hz);C.push([b.x+v[0],b.y+v[1],b.z+v[2],v])}return C}
 function groundAt(g,x,z){const n=g.N||N;if(x<0||z<0||x>=n||z>=n)return-1;return Math.max(hAt3(g,x,z),-.9)}
 function physStep(dt){if(!PHYS.length)return;dt=Math.min(dt,.04);const sub=2,h=dt/sub,GR=4.9;
-  for(const b of PHYS){if(b.sleep)continue;const g=islands.find(x=>x.id===b.g);if(!g){b.sleep=true;continue}if(!b.R)b.R=rotM(b.rx||0,b.ry||0,b.rz||0);
+  for(const b of PHYS){if(b.sleep){if(b.tree||b.chunk){b.lie=(b.lie||0)+dt;if(b.lie>(b.tree?50:25))b.gone=1}continue}const g=islands.find(x=>x.id===b.g);if(!g){b.sleep=true;continue}if(!b.R)b.R=rotM(b.rx||0,b.ry||0,b.rz||0);
     const q=b.q,I=(q.sx*q.sx+q.sy*q.sy+q.sz*q.sz)/14+.002;
     for(let st=0;st<sub;st++){b.t+=h;b.vy-=GR*h;const wet=b.y<0;if(wet){const dens=(BMAT[q.mat]||BMAT.wood).d;b.vy+=(dens<1&&!b.sink?GR*1.7:GR*.45)*h;const k=Math.pow(.2,h);b.vx*=k;b.vz*=k;b.vy*=Math.pow(.1,h);b.wx*=k;b.wy*=k;b.wz*=k}
       b.x+=b.vx*h;b.y+=b.vy*h;b.z+=b.vz*h;
@@ -5566,9 +5569,13 @@ function physStep(dt){if(!PHYS.length)return;dt=Math.min(dt,.04);const sub=2,h=d
         const vp=[b.vx+b.wy*r[2]-b.wz*r[1],b.vy+b.wz*r[0]-b.wx*r[2],b.vz+b.wx*r[1]-b.wy*r[0]];if(vp[1]>=0)continue;
         const rxn=[r[2],0,-r[0]],k=1+(rxn[0]*rxn[0]+rxn[2]*rxn[2])/I,j=-(1.25)*vp[1]/k;b.vy+=j;b.wx+=(-r[2]*j)/I;b.wz+=(r[0]*j)/I;
         const ft=Math.min(.6*j,Math.hypot(vp[0],vp[2])*.5);if(ft>0){const tl=Math.hypot(vp[0],vp[2])||1,fx=-vp[0]/tl*ft,fz=-vp[2]/tl*ft;b.vx+=fx;b.vz+=fz;b.wx+=(r[1]*fz)/I*.5;b.wz+=(-r[1]*fx)/I*.5;b.wy+=(r[2]*fx-r[0]*fz)/I*.3}
+        if(b.tree&&!b.burst&&-vp[1]>.8&&typeof fxBurst==='function'){b.burst=1;const ox=g.wo?g.wo.X:0,oz=g.wo?g.wo.Y:0;fxBurst(ox+c[0],c[1]+.2,oz+c[2],b.q.leaf>.08?'leaf':'bark',b.q.leaf>.08?18:6,1.4,2.2);if(typeof sfx==='function')try{sfx('thud')}catch(e){}}
         if(-vp[1]>1.4&&g===viewI&&typeof R3!=='undefined'&&R3.smoke&&R2()<.3)R3.smoke.push({x:(g.wo?g.wo.X:0)+c[0],y:c[1]+.05,z:(g.wo?g.wo.Y:0)+c[2],vy:.25,life:1.4,max:1.4,s:.3+R2()*.3,w:.35})}
       if(hit){const d=Math.pow(.25,h);b.wx*=d;b.wy*=d;b.wz*=d}}
+    if(b.y<0&&!b.spl&&typeof fxBurst==='function'&&g===viewI){b.spl=1;const ox=g.wo?g.wo.X:0,oz=g.wo?g.wo.Y:0;fxBurst(ox+b.x,.03,oz+b.z,'drop',14,1.1,2.6)}
+    if(b.sleep&&(b.tree||b.chunk)){b.lie=(b.lie||0)+dt;if(b.lie>(b.tree?50:25))b.gone=1}
     const slow=Math.abs(b.vx)+Math.abs(b.vy)+Math.abs(b.vz)<.15&&Math.abs(b.wx)+Math.abs(b.wy)+Math.abs(b.wz)<.3;b.still=slow?(b.still||0)+dt:0;if(b.still>.5||b.t>12||b.y<-3)b.sleep=true}
+  if(PHYS.some(b=>b.gone))PHYS=PHYS.filter(b=>!b.gone);
   if(PHYS.length>500)PHYS=PHYS.filter(b=>!b.sleep).concat(PHYS.filter(b=>b.sleep).slice(-400))}
 function settleBody(b,g){b.x+=(R2()-.5)*b.q.sy*.8;b.z+=(R2()-.5)*b.q.sy*.8;const q=b.q,m=Math.min(q.sx,q.sy,q.sz);b.R=rotM(m===q.sx?0:m===q.sz?Math.PI/2:0,R2()*6,m===q.sx?Math.PI/2:0);b.y=groundAt(g,b.x,b.z)+m/2;b.sleep=true}
 /* rubble is cleared when they start again: some of the fallen material is reused */
@@ -5609,8 +5616,14 @@ function drawPiece(M,q,s,t,em){const c=pieceCol(q,s),f=pieceMat(q.mat,q.k),k=q.k
   else if(k==='wheel'){const a=q.spin?t*1.6:0;const W=M4.mul(M,M4.RX(a));put('cyl',M4.mul(W,M4.mul(M4.RZ(Math.PI/2),M4.mul(M4.T(0,-q.sx/2,0),M4.S(q.sy*.5,q.sx,q.sz*.5)))));for(let j=0;j<8;j++)P3('box',M4.mul(W,M4.mul(M4.RX(j*Math.PI/4),M4.mul(M4.T(0,q.sy*.42,0),M4.S(q.sx*1.6,.06,.14)))),c[0]*.9,c[1]*.9,c[2]*.9,f)}
   else if(k==='blades'){const sp=1.2+((G.wx&&G.wx.wind)||.3)*2.5,a=t*sp;P3('sph',M4.mul(M,M4.S(.08,.08,.08)),.4,.3,.2,MF.wood);for(let j=0;j<4;j++)put('box',M4.mul(M,M4.mul(M4.RZ(a+j*Math.PI/2),M4.mul(M4.T(0,.08,0),M4.S(.18,q.sy*.45,.02)))))}
   else if(k==='lamp'){const on=daylight()<.4;P3('sph',M4.mul(M,M4.S(q.sx*.6,q.sy*.5,q.sz*.6)),on?1:.85,on?.86:.9,on?.55:.88,on?2.9:0);P3('cone',M4.mul(M,M4.mul(M4.T(0,q.sy*.3,0),M4.S(q.sx*.8,q.sy*.5,q.sz*.8))),.25,.25,.27,0)}
+  else if(k==='rock'){put('rock2',M4.mul(M,M4.S(q.sx/2,q.sy/2,q.sz/2)))}
+  else if(k==='tree'){const H=q.sy,r=q.sx*.45,s=q.s||1;P3('trunk',M4.mul(M,M4.mul(M4.T(0,-H/2,0),M4.S(r,H*.92,r))),q.vv==='birch'?.9:.4,q.vv==='birch'?.89:.28,q.vv==='birch'?.84:.17,MF.bark);
+    if(q.tk==='pine'){for(let j=0;j<4;j++){const u=j/3;P3('tier',M4.mul(M,M4.mul(M4.T(0,-H/2+H*(.28+u*.6),0),M4.mul(M4.RY(j),M4.S(.72*s*(1-u*.6),.6*s,.72*s*(1-u*.6))))),.22,.46,.25,MF.leaf)}}
+    else if(q.leaf>.08){const au=AUTUMN[q.col%AUTUMN.length],lc=mixc([.3,.58,.25],[au[0]/255,au[1]/255,au[2]/255],q.fall||0);for(let j=0;j<5;j++){const a=j*1.3;P3(j%2?'leaf2':'leaf',M4.mul(M,M4.mul(M4.T(Math.cos(a)*.25*s*(j?1:0),H/2-.1*s+(j?-.15*s:.05*s),Math.sin(a)*.25*s*(j?1:0)),M4.S(.4*s,.34*s,.4*s))),lc[0],lc[1],lc[2],MF.leaf)}}
+    else for(let j=0;j<5;j++)P3('trunk',M4.mul(M,M4.mul(M4.T(0,H*.15,0),M4.mul(M4.RY(j*1.25),M4.mul(M4.RZ(.7),M4.S(.025*s,.5*s,.025*s))))),.38,.27,.17,MF.bark)}
   else if(k==='boiler'){put('cyl',M4.mul(M,M4.mul(M4.RX(Math.PI/2),M4.mul(M4.T(0,-q.sz/2,0),M4.S(q.sx/2,q.sz,q.sy/2)))))}
   else put('box',M4.mul(M,M4.mul(M4.T(0,-q.sy/2,0),M4.S(q.sx,q.sy,q.sz))));
+  if(k==='sail'&&!em){}
   if(k==='wall'&&q.door&&!em){P3('box',M4.mul(M,M4.mul(M4.T(q.sx/2+.005,-q.sy/2,0),M4.S(.02,q.sy*.62,Math.min(.32,q.sz*.5)))),.12,.08,.05,0)}}
 function r3Structs(g,o){const t=realTime;for(const s of g.structs||[]){if(s.away)continue;ensureBP(s);const n=s.placed??(s.done?s.bp.length:0),vessel=s.purpose==='vessel';
     const cx=s.x+s.w/2,cz=s.y+s.d/2,baseY=vessel?Math.max(hAt3(g,cx,cz),0)+Math.sin(t*1.5+s.x)*.035-.08:hAt3(g,cx,cz)-.02,rock=vessel?Math.sin(t*.9+s.y)*.05:0,creak=s.creak?Math.sin(t*23+s.id)*.006:0;
@@ -5674,6 +5687,61 @@ function r3Tracks(g,o){if(!TRACKS.length)return;const cam=R3.cam;if(cam.dist>34)
 /* and as marks in the classic 2D view */
 function drawTracks2D(){if(!TRACKS.length||view.s<1.3)return;for(const p of TRACKS){if(p.dead||p.g!==G.id)continue;const vis=p.d*(1-Math.min(1,p.fill));const F=FOOT[p.k]||FOOT.human,L=(p.k==='churn'?.28:F.len)*p.s*view.s*TW*.9;if(L<1.2)continue;const[px,py]=W2(p.x,p.y);
   ctx.fillStyle=p.water>.2?`rgba(90,115,135,${.5*vis})`:p.surf==='snow'?`rgba(90,110,150,${.5*vis})`:`rgba(40,28,16,${.45*vis})`;ctx.beginPath();ctx.ellipse(px,py,L*.35,L*.2,0,0,7);ctx.fill()}}
+
+/* =====================================================================================
+   PHYSICS EVERYWHERE: falling trees, ballistic projectiles, tumbling rocks, work debris,
+   splashes, drifting leaves. Uses the rigid-body solver in construct.js (PHYS) plus a light
+   particle system with gravity, drag, wind, flutter, ground and water contact.
+   Visual only — the simulation's outcomes are unchanged. Nothing here is saved.
+   ===================================================================================== */
+let FX=[],PROJ=[];
+const FXC={chip:[.78,.6,.36],bark:[.36,.25,.15],stone:[.62,.62,.6],dirt:[.38,.28,.18],clay:[.62,.42,.27],spark:[1,.7,.25],drop:[.78,.88,.95],leaf:[.6,.45,.18],snow:[.95,.97,1]};
+function fxOn(){return typeof R3!=='undefined'&&R3.on&&G===viewI}
+function fxBurst(x,y,z,kind,n,sp,up){if(!fxOn()||FX.length>900)return;for(let i=0;i<n;i++){const a=R2()*6.283,s=sp*(.4+R2()*.8);FX.push({x,y,z,vx:Math.cos(a)*s,vy:up*(.5+R2()*.8),vz:Math.sin(a)*s,life:.8+R2()*1.4,kind,rot:R2()*6,spin:(R2()-.5)*14,sz:.5+R2()*.8})}}
+function wxWind(){const w=(G.wx&&G.wx.wind)||.3,d=G.wx&&G.wx.dir!=null?G.wx.dir:R3.t*.05;return[Math.cos(d)*w,Math.sin(d)*w]}
+function fxStep(dt){if(!FX.length&&!PROJ.length)return;dt=Math.min(dt,.05);const g=viewI,o=g.wo||{X:0,Y:0},W=wxWind();
+  for(const p of FX){p.life-=dt;if(p.rest){p.vx=p.vy=p.vz=0;continue}const leaf=p.kind==='leaf'||p.kind==='snow';
+    if(leaf){p.vy+=(-.9-p.vy)*Math.min(1,dt*2.5);p.vx+=(W[0]*.8+Math.sin(R3.t*3+p.rot)*.5-p.vx)*dt*2;p.vz+=(W[1]*.8+Math.cos(R3.t*2.6+p.rot)*.5-p.vz)*dt*2;p.rot+=p.spin*dt}
+    else{p.vy-=9*dt;p.vx*=1-dt*.6;p.vz*=1-dt*.6;p.rot+=p.spin*dt}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const lx=p.x-o.X,lz=p.z-o.Y,gy=lx>=0&&lz>=0&&lx<N&&lz<N?hAt3(g,lx,lz):-1;
+    if(p.y<0&&gy<0){if(!p.wet&&p.kind!=='drop'&&p.kind!=='spark'){p.wet=1;if(R2()<.3)fxBurst(p.x,.02,p.z,'drop',2,.4,1.2)}if(p.kind==='spark'){p.life=0}else{p.vy*=.3;p.y=Math.max(p.y,-.05);p.rest=leaf;p.life=Math.min(p.life,leaf?3:.4)}}
+    else if(p.y<gy+.01){p.y=gy+.01;if(p.kind==='spark'||p.kind==='drop'){p.life=Math.min(p.life,.05)}else if(Math.abs(p.vy)>1.2&&!leaf){p.vy*=-.3;p.vx*=.5;p.vz*=.5}else{p.rest=1;p.life=Math.min(p.life+(leaf?6:1.5),leaf?9:3)}}}
+  FX=FX.filter(p=>p.life>0);
+  for(const q of PROJ){if(q.stuck){q.life-=dt;continue}q.t+=dt;q.vy-=9.8*dt*.5;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const lx=q.x-o.X,lz=q.z-o.Y,gy=lx>=0&&lz>=0&&lx<N&&lz<N?hAt3(g,lx,lz):-1;
+    if(q.t>=q.T||q.y<=Math.max(gy,0)+.02){q.stuck=true;q.life=q.kind==='stone'?4:18;if(q.y<.02&&gy<0){fxBurst(q.x,.02,q.z,'drop',8,.7,2);q.life=.1}else fxBurst(q.x,q.y,q.z,G.wx&&snowAmt()>.2?'snow':'dirt',5,.5,1.4);if(q.kind==='stone'){q.stuck=false;q.vy=Math.abs(q.vy)*.25;q.vx*=.4;q.vz*=.4;q.T=q.t+.5}}}
+  PROJ=PROJ.filter(q=>q.life>0)}
+/* a hunter's shot: solve the arc so it lands where the animal stood */
+function shoot3(h,a,W){if(!fxOn())return;const o=G.wo||{X:0,Y:0},x0=o.X+h.x,z0=o.Y+h.y,y0=hAt3(G,h.x,h.y)+.75,x1=o.X+a.x,z1=o.Y+a.y,y1=hAt3(G,a.x,a.y)+.25,d=Math.hypot(x1-x0,z1-z0),kind=W.proj==='arrow'?'arrow':W.proj==='stone'||W.id==='sling'||W.id==='hand'?'stone':'spear';
+  const T=kind==='arrow'?.35+d*.04:.5+d*.08,g=9.8*.5;PROJ.push({kind,x:x0,y:y0,z:z0,vx:(x1-x0)/T,vy:(y1-y0+.5*g*T*T)/T,vz:(z1-z0)/T,t:0,T,life:30})}
+/* felling: the trunk hinges at the cut and falls away from the cutter */
+function fellTree(tr,h){if(!fxOn())return;const o=G.wo||{X:0,Y:0},tx=tr.x+.5+tr.ox,ty=tr.y+.5+tr.oy,gr=clamp(.32+.68*tr.age/3,.32,1),s=tr.s*gr*1.05,H=(tr.kind==='pine'?1.9:tr.kind==='palm'?1.8:1.5)*s,base=hAt3(G,tx,ty)+.12;
+  let ax=tx-h.x,az=ty-h.y;const l=Math.hypot(ax,az)||1;ax/=l;az/=l;const w=.9,body={g:G.id,sid:-1,q:{k:'tree',mat:'log',sx:.26*s,sy:H,sz:.26*s,tk:tr.kind,vv:tr.kind==='pine'||tr.kind==='palm'?tr.kind:treeVariant(tr),s,leaf:treeState(tr).leaf,fall:treeState(tr).fall,col:tr.x*31+tr.y*17,i:0},
+    x:tx,y:base+H/2,z:ty,vx:0,vy:0,vz:0,wx:az*w,wy:0,wz:-ax*w,t:0,sleep:false,R:rotM(0,0,0),tree:1};
+  body.vx=body.wz*(H/2)*-1*0+(-body.wz)*(H/2)*0;// v = w × r with r=(0,H/2,0): (wy*0 - wz*H/2, wz*0 - wx*0, wx*H/2 - wy*0)
+  body.vx=-body.wz*H/2;body.vz=body.wx*H/2;PHYS.push(body);fxBurst(o.X+tx,base,o.Y+ty,'chip',14,1.2,2.4);fxBurst(o.X+tx,base,o.Y+ty,'bark',6,.8,2)}
+/* a broken-off chunk when quarrying, rolling away downhill */
+function rockChunk(rk){if(!fxOn())return;const x=rk.x+.5+rk.ox,y=rk.y+.5+rk.oy,b=hAt3(G,x,y)+.25,s=.1+R2()*.08;PHYS.push({g:G.id,sid:-1,q:{k:'rock',mat:'stone',sx:s*1.2,sy:s,sz:s,i:0},x:x+(R2()-.5)*.2,y:b,z:y+(R2()-.5)*.2,vx:(R2()-.5)*1.4,vy:1.2,vz:(R2()-.5)*1.4,wx:(R2()-.5)*6,wy:(R2()-.5)*3,wz:(R2()-.5)*6,t:0,sleep:false,R:rotM(R2()*3,R2()*3,R2()*3),chunk:1})}
+/* work throws debris from the tool's point of contact */
+function workFX(h,k,p){if(R2()>.06)return;const sn=typeof snowAmt==='function'&&snowAmt()>.25;
+  if(k==='chop'||k==='sticks'||k==='build'||k==='construct'||k==='repair')fxBurst(p[0],p[1],p[2],R2()<.7?'chip':'bark',3,.9,1.8);
+  else if(k==='quarry')fxBurst(p[0],p[1],p[2],'stone',4,1,2.2);
+  else if(k==='dig'||k==='farm'||k==='replant')fxBurst(p[0],p[1]-.2,p[2],sn?'snow':'dirt',4,.7,2);
+  else if(k==='smelt')fxBurst(p[0],p[1],p[2],'spark',6,1.2,2.6)}
+/* leaves let go in autumn and in strong wind */
+function leafFall(g,o,dt){if(LOWQ)return;const es=effSeason(),wind=(G.wx&&G.wx.wind)||.3,rate=(es===2?7:0)+(wind>1?wind*3:0);if(rate<=0||FX.length>700)return;const cam=R3.cam;let n=Math.floor(rate*dt+R2());
+  while(n-->0){const t=g.trees[(R2()*g.trees.length)|0];if(!t||t.stump||t.kind==='pine'||t.kind==='palm')continue;const X=o.X+t.x+.5+t.ox,Z=o.Y+t.y+.5+t.oy;if(Math.hypot(X-cam.tx,Z-cam.tz)>Math.min(26,cam.dist*1.3))continue;const st=treeState(t);if(st.leaf<.15)continue;
+    const au=AUTUMN[(t.x*31+t.y*17)%AUTUMN.length],c=es===2?[au[0]/255,au[1]/255,au[2]/255]:[.36,.55,.22];FX.push({x:X+(R2()-.5)*.8,y:hAt3(g,t.x+.5,t.y+.5)+1.1*t.s,z:Z+(R2()-.5)*.8,vx:0,vy:-.3,vz:0,life:14,kind:'leaf',c,rot:R2()*6,spin:(R2()-.5)*6,sz:.8+R2()*.5})}}
+function r3FX(){for(const p of FX){const c=p.c||FXC[p.kind]||[1,1,1],s=p.sz||1,a=Math.min(1,p.life*2);switch(p.kind){
+    case'chip':case'bark':P3('box',TRS(p.x,p.y,p.z,p.rot,.025*s,.008*s,.012*s,p.rot*.7,p.rot*.3),c[0],c[1],c[2],MF.wood);break;
+    case'stone':case'dirt':case'clay':P3('rock2',TRS(p.x,p.y,p.z,p.rot,.014*s,.011*s,.012*s),c[0],c[1],c[2],p.kind==='stone'?MF.stone:0);break;
+    case'spark':P3('sph',TRS(p.x,p.y,p.z,0,.006,.006,.006),1,.6,.2,2+a*.9);break;
+    case'drop':P3('sph',TRS(p.x,p.y,p.z,0,.012*s,.016*s,.012*s),.8,.9,.97,0);break;
+    case'snow':P3('sph',TRS(p.x,p.y,p.z,0,.014*s,.01*s,.014*s),.96,.97,1,0);break;
+    case'leaf':P3('disc',TRS(p.x,p.y,p.z,p.rot,.028*s,1,.018*s,Math.sin(p.rot*1.3)*1.1,Math.cos(p.rot)*.8),c[0],c[1],c[2],0);break}}
+  for(const q of PROJ){const sp=Math.hypot(q.vx,q.vy,q.vz)||1,yaw=Math.atan2(q.vx,q.vz),pit=-Math.asin(clamp(q.vy/sp,-1,1));const M=M4.mul(M4.T(q.x,q.y,q.z),M4.mul(M4.RY(yaw),M4.RX(Math.PI/2+pit)));
+    if(q.kind==='stone')P3('rock2',TRS(q.x,q.y,q.z,q.t*9,.035,.03,.032),.55,.55,.53,MF.stone);
+    else{const L=q.kind==='arrow'?.5:.95,back=q.stuck?L*.55:L*.5;P3('cyl',M4.mul(M,M4.mul(M4.T(0,-back,0),M4.S(q.kind==='arrow'?.006:.011,L,q.kind==='arrow'?.006:.011))),.5,.36,.2,MF.wood);P3('cone',M4.mul(M,M4.mul(M4.T(0,L-back,0),M4.S(.014,.06,.014))),.45,.45,.47,MF.stone);
+      if(q.kind==='arrow')for(let k=0;k<3;k++)P3('box',M4.mul(M,M4.mul(M4.T(0,-back+.04,0),M4.mul(M4.RY(k*2.09),M4.S(.002,.06,.02)))),.92,.9,.86,0)}}}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
