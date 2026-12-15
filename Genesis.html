@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v59 sculpted animals</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v60 homes in detail</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v60</b> · HOMES IN DETAIL: thatched roofs end in a ragged fringe of loose straw, timber houses show their logs crossing at the corners, and walled homes sit on footings of fitted stones</li>
       <li><b>v59</b> · SCULPTED ANIMALS: deer, wolves, dogs, goats and boar have contoured bodies from rump to chest, muscled haunches and shoulders, and legs that taper down to the hoof or paw, with shaggy fur and woolly fleece</li>
       <li><b>v58</b> · SCULPTED PEOPLE: bodies are now shaped — hips, waist, chest and shoulders flow into one another, heads have jaws and cheekbones, arms and legs taper smoothly from shoulder to wrist and hip to ankle, and feet are real feet; clothes are fitted over the body's shape</li>
       <li><b>v57</b> · SKIN, FUR & SEA MOODS: skin glows warm where light passes through it, hair and fur show strands, clothes hang in soft folds; piglets wear stripes; the sea lies glassy and calm at dawn, breaks into whitecaps when the wind blows and heaves with a big swell in storms</li>
@@ -5216,6 +5217,15 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
     {const sx=Math.cos(ry),sz2=-Math.sin(ry),wx=X+sx*.62*sz-dx*.1,wz=Z+sz2*.62*sz-dz*.1;for(let k2=0;k2<5;k2++){const row=k2<3?0:1,off=(k2<3?k2-1:k2-3.5)*.075;P3('cyl',TRS(wx+dx*off,Y+.04+row*.065,wz+dz*off,ry,.035,.36,.035,Math.PI/2),.45,.32,.19,MF.bark)}
       if(G.disc.pottery){P3('sph',TRS(X+dx*.58*sz-sx*.22,Y+.06,Z+dz*.58*sz-sz2*.22,0,.07,.075,.07),.64,.4,.25,0);P3('cyl',TRS(X+dx*.58*sz-sx*.22,Y+.11,Z+dz*.58*sz-sz2*.22,0,.04,.03,.04),.6,.38,.24,0)}}
     if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)<R3.cam.dist*1.2+6){r3Belongings(g,o,u,X,Y,Z,ry,sz);r3Yard(g,o,u,X,Y,Z,ry,sz)}
+    {const near=Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)<R3.cam.dist*.9+5,ht2=D.ht||1;if(near){const thatchy=cm===MF.thatch,rc=c1;
+      // eave fringe of loose straw
+      const eave=D.shape==='cone'?null:D.shape==='dome'?null:D.shape==='round'||D.shape==='pit'?[Y+.4*sz,.6*sz]:D.shape==='stilts'?[Y+.8*sz,.56*sz]:D.shape==='leanto'?null:[Y+.52*sz*ht2,.66*sz];
+      if(eave&&thatchy)for(let k=0;k<28;k++){const a=k/28*6.283+ry,r=eave[1]*(D.shape==='box'||!D.shape?(1/Math.max(Math.abs(Math.cos(a-ry)),Math.abs(Math.sin(a-ry)))*.98):1),L=.06+vh(u.x+k,u.y,5)*.06;P3('cone',TRS(X+Math.cos(a)*Math.min(r,eave[1]*1.4),eave[0]+.01,Z+Math.sin(a)*Math.min(r,eave[1]*1.4),a,.02,-L,.012),rc[0]*.9,rc[1]*.88,rc[2]*.8,MF.thatch+.4)}
+      if(D.shape==='cone'&&thatchy)for(let k=0;k<24;k++){const a=k/24*6.283;P3('cone',TRS(X+Math.cos(a)*.5*sz,Y+.04,Z+Math.sin(a)*.5*sz,a,.022,-.05-vh(k,u.x,2)*.04,.014),rc[0]*.9,rc[1]*.88,rc[2]*.8,MF.thatch+.4)}
+      // log ends crossing at the corners of timber walls
+      if((D.shape==='box'||!D.shape)&&(D.cover==='timber'||!D.cover||D.cover==='wood'))for(const[cx,cz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const lx=X+(Math.cos(ry)*cx-Math.sin(ry)*cz)*.39*sz,lz=Z+(-Math.sin(ry)*cx-Math.cos(ry)*cz)*.39*sz;for(let k=0;k<4;k++){const yy=Y+.06+k*.12*sz*ht2;P3('cyl',TRS(lx,yy,lz,ry+(k%2?Math.PI/2:0),.045,.14,.045,Math.PI/2,0),.5,.37,.22,MF.bark)}}
+      // stone footing under walls
+      if(D.shape==='box'||!D.shape||D.shape==='round'||D.shape==='pit')for(let k=0;k<14;k++){const a=k/14*6.283+ry,rr2=(D.shape==='round'||D.shape==='pit'?.47:.42)*sz*(D.shape==='round'||D.shape==='pit'?1:1/Math.max(Math.abs(Math.cos(a-ry)),Math.abs(Math.sin(a-ry))));P3('rock2',TRS(X+Math.cos(a)*rr2,Y-.01,Z+Math.sin(a)*rr2,a,.07,.045,.06),.5,.49,.47,MF.stone)}}}
     if(D.shape!=='leanto'){const sway=Math.sin(realTime*1.3+u.x)*.08*((G.wx&&G.wx.wind)||.3),fr=D.shape==='dome'?.5:D.shape==='round'||D.shape==='pit'?.45:.42;P3('box',M4.mul(M4.T(X+dx*(fr*sz+.012),Y+.36*sz,Z+dz*(fr*sz+.012)),M4.mul(M4.RY(ry),M4.mul(M4.RX(sway),M4.mul(M4.T(0,-.34*sz,0),M4.S(.2*sz,.34*sz,.012))))),.55,.4,.26,160+.3)}
     if(lit){P3('disc',TRS(X+dx*.75*sz,Y+.012,Z+dz*.75*sz,ry,.32,1,.22),1,.6,.28,2.15);if(g.disc.fire&&R2()<.06)(R3.embers||(R3.embers=[])).push({x:X,y:Y+1.05*sz,z:Z,vx:(R2()-.5)*.1,vy:.45+R2()*.4,vz:(R2()-.5)*.1,life:1.4,ph:R2()*6})}
     if(lit){R3.lights.push([X+dx*.6,Y+.3,Z+dz*.6,1.1,[1,.62,.3]]);if(R2()<.05&&g.disc.fire)R3.smoke.push({x:X,y:Y+1.2*sz,z:Z,vy:.5,life:3,max:3,s:.4})}
