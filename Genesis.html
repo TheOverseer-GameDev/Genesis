@@ -299,20 +299,21 @@ canvas#view{touch-action:none}
 .langTog{margin-left:auto;display:flex;gap:4px}.langTog button{font-size:11px;padding:4px 9px;border-radius:9px;border:1px solid var(--line);background:#14463f;color:#bfe9da;cursor:pointer}.langTog button.on{background:linear-gradient(180deg,#34d399,#119b72);color:#032}
 .talkList{max-height:44vh;overflow:auto}.tl{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.tl .tt{float:right;font-size:11px;color:var(--dim)}.tl .to{color:var(--dim);font-weight:400}.tl .tx{margin-top:2px;color:#e6f6f1}.tl .tx.nat{font-style:italic;letter-spacing:.02em;color:#ffe9b8;word-break:break-word}.tl.song .tx{color:#c4b5fd}
 .invRow{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px}.invRow img{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);flex:none}
-#gfxBtn{position:absolute;right:10px;bottom:270px;width:40px;height:34px;border-radius:10px;font-size:17px;z-index:7;cursor:pointer;padding:0;color:#bfe9da}body.photo #gfxBtn{visibility:hidden}
-#gfxPanel{position:absolute;right:58px;bottom:64px;z-index:80;max-height:62vh;overflow:auto;padding:10px 12px;border-radius:14px;min-width:210px;font-size:13px;color:#dff5ee}#gfxPanel label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;cursor:pointer}#gfxPanel b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.5px;color:#8fe0c6}
-#tourBtn{position:absolute;right:10px;bottom:230px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}#tourBtn.on{background:rgba(110,231,183,.35)}body.photo #tourBtn{opacity:.35}
-#photoBtn{position:absolute;right:10px;bottom:190px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}
+#gfxBtn{position:absolute;right:142px;bottom:150px;width:40px;height:34px;border-radius:10px;font-size:17px;z-index:7;cursor:pointer;padding:0;color:#bfe9da}body.photo #gfxBtn{visibility:hidden}
+#gfxPanel{position:fixed;right:16px;bottom:16px;z-index:9999;max-height:62vh;overflow:auto;padding:10px 12px;border-radius:14px;min-width:210px;font-size:13px;color:#dff5ee}#gfxPanel label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0;cursor:pointer}#gfxPanel b{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.5px;color:#8fe0c6}
+#tourBtn{position:absolute;right:98px;bottom:150px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}#tourBtn.on{background:rgba(110,231,183,.35)}body.photo #tourBtn{opacity:.35}
+#photoBtn{position:absolute;right:54px;bottom:150px;width:40px;height:34px;border-radius:10px;font-size:16px;z-index:7;cursor:pointer;padding:0}
 body.photo #topLeft,body.photo #islandBar,body.photo #minimapWrap,body.photo #toasts,body.photo #inspector,body.photo #writeBar,body.photo #quick,body.photo #palette,body.photo #panel,body.photo #tabs,body.photo .stat,body.photo #resBtn,body.photo #r3Btn,body.photo #soundBtn,body.photo #placeHint{visibility:hidden!important}
 body.photo #photoBtn{opacity:.35}
 body.photo #viewWrap{position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;z-index:60!important;border-radius:0!important;margin:0!important}
 body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
 #resBtn{position:absolute;right:10px;bottom:154px;width:40px;height:30px;border-radius:10px;font-size:9px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da;letter-spacing:.3px}
 #r3Btn{position:absolute;right:10px;bottom:108px;width:40px;height:40px;border-radius:12px;font-size:13px;font-weight:800;z-index:6;cursor:pointer;padding:0;color:#bfe9da}
-@media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:182px;width:38px}#tourBtn{bottom:220px;width:38px}#gfxBtn{bottom:258px;width:38px}#gfxPanel{right:54px;bottom:120px}}
+@media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:146px;right:52px;width:38px}#tourBtn{bottom:146px;right:94px;width:38px}#gfxBtn{bottom:146px;right:136px;width:38px}#gfxPanel{right:8px;bottom:8px;left:8px}}
 </style>
 </head>
 <body>
+<div id="gfxPanel" class="glass" style="display:none"></div>
 <div id="app">
 <header>
   <div class="brand">
@@ -339,7 +340,6 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
     <button id="r3Btn" class="glass" title="Switch to the 3D view">3D</button>
     <button id="resBtn" class="glass" title="Render resolution: Auto adapts to your device">AUTO</button>
     <button id="gfxBtn" class="glass" title="Graphics settings">⚙</button>
-    <div id="gfxPanel" class="glass" style="display:none"></div>
     <button id="tourBtn" class="glass" title="Cinematic tour: the camera wanders between your people and the sights (tap again or drag to stop)">🎬</button>
     <button id="photoBtn" class="glass" title="Photo mode: hide everything but the world (tap again to return)">📷</button>
     <div id="minimapWrap" class="glass"><canvas id="minimap" width="74" height="74"></canvas><div id="miniLbl">FROM ABOVE</div></div>
@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v55 wind & sky</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v56 living ground & homes</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v56</b> · LIVING GROUND & HOMES: grass grows lush and deep green where the ground is moist and turns straw-yellow on dry exposed slopes; wind-shaped dunes roll across coral islands; homes have hide door-flaps that stir in the wind, and at night warm light spills out of the doorway onto the ground while sparks drift up from the smoke hole; the photo, tour and settings buttons now sit in a tidy row</li>
       <li><b>v55</b> · WIND & SKY DRAMA: gusts sweep across the meadows as travelling waves of silvered grass; the Milky Way arcs over clear nights; grey rain shafts hang beneath distant storm clouds; feet kick up dust on dry paths and sand; boats leave white wakes; the shallows fade smoothly into the deep</li>
       <li><b>v54</b> · GRAPHICS SETTINGS (⚙ button): switch shadows, soft shading, glow, grass, wildlife and effects, and far islands on or off to suit your phone — your choices are remembered</li>
       <li><b>v53</b> · BIOMES: every island now has its own character — volcanic isles of black sand and dark basalt with a smoking, glowing crater; coral islands of pale sand ringed by turquoise shallows; rocky isles of grey stone; lush, vivid meadows; warmer and cooler islands tint their greens</li>
@@ -4964,7 +4965,7 @@ function blurField(A,n,passes){let B=new Float32Array(A.length);for(let p=0;p<pa
 function r3Heights(g){if(g._h3&&g._h3N===g.N&&!g._h3dirty)return g._h3;return withIsland(g,()=>{const n=N;let H=new Float32Array((n+1)*(n+1)),Wt=new Float32Array((n+1)*(n+1));
   for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){let s=0,c=0;for(const[dx,dy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n){s+=tileBedH(Y*n+X);c++}}H[y*(n+1)+x]=c?s/c:-3}
   Wt=new Float32Array(n*n);for(let i=0;i<n*n;i++)Wt[i]=G.type[i]===T.STREAM?1:0;Wt=blurField(Wt,n-1,1);
-  H=blurField(H,n,2);const Wl=new Float32Array(H);for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){const w=bil(Wt,n-1,x-.5,y-.5);if(w>.18)H[y*(n+1)+x]-=Math.min(1.3,(w-.18)*2.6)}
+  H=blurField(H,n,2);if(g.kind==='sandy')for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){let sand=0;for(const[dx,dy]of[[-1,-1],[0,-1],[-1,0],[0,0]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n&&G.type[Y*n+X]===T.SAND)sand++}if(sand===4){const d=Math.sin((x*.8+y*.5)+vn2(x*.15,y*.15)*5)*.5+.5;H[y*(n+1)+x]+=d*d*.55}}const Wl=new Float32Array(H);for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){const w=bil(Wt,n-1,x-.5,y-.5);if(w>.18)H[y*(n+1)+x]-=Math.min(1.3,(w-.18)*2.6)}
   g._h3=H;g._w3=Wl;g._wt3=Wt;g._h3N=n;g._h3dirty=false;return H})}
 function bil(A,n,x,y){x=clamp(x,0,n-.001);y=clamp(y,0,n-.001);const X=x|0,Y=y|0,u=x-X,v=y-Y,i=Y*(n+1)+X;return A[i]*(1-u)*(1-v)+A[i+1]*u*(1-v)+A[i+n+1]*(1-u)*v+A[i+n+2]*u*v}
 function hAt3(g,x,y){const H=r3Heights(g);return bil(H,g.N||N,x,y)*H3}
@@ -4979,7 +4980,7 @@ function r3Terrain(g){const es=withIsland(g,()=>effSeason()),snow=Math.round(wit
     const BK=g.kind||'forest',warm=((g.wx&&g.wx.cOff)||0)/3,BIO={volcanic:{sand:[.22,.21,.21],rock:[.24,.23,.23],hill:[.36,.36,.27],gk:.85},sandy:{sand:[.95,.9,.74],rock:[.7,.66,.58],hill:[.55,.58,.36],gk:1.05},rocky:{sand:[.74,.7,.6],rock:[.5,.5,.5],hill:[.46,.48,.38],gk:.92},meadow:{sand:[.86,.78,.56],rock:[.55,.53,.48],hill:[.48,.6,.3],gk:1.15},forest:{sand:[.84,.76,.55],rock:[.52,.5,.47],hill:[.5,.54,.35],gk:1}}[BK]||{sand:[.86,.78,.56],rock:[.52,.5,.47],hill:[.5,.54,.35],gk:1};
     const TC=new Array(n*n),TW=new Array(n*n);for(let i=0;i<n*n;i++){const t=G.type[i];let c;
       if(t===T.STREAM)c=[.36,.38,.3];else if(t===T.WATER)c=[.7,.64,.48];else if(t===T.SAND)c=BIO.sand.slice();else if(t===T.ROCK)c=BIO.rock.slice();else if(t===T.HILL)c=BIO.hill.slice();else if(t===T.SNOW)c=BK==='volcanic'?[.2,.19,.19]:[.93,.95,.97];
-      else{const gr=[[.38,.62,.25],[.34,.58,.21],[.6,.55,.26],[.46,.48,.35]][es],fo=[[.25,.45,.19],[.23,.43,.17],[.44,.36,.17],[.36,.38,.29]][es];c=t===T.FOREST?fo:gr;c=[c[0]*(1+(BIO.gk-1)*.3)+warm*.03,c[1]*BIO.gk,c[2]*(1-(BIO.gk-1)*.5)-warm*.02]}
+      else{const gr=[[.38,.62,.25],[.34,.58,.21],[.6,.55,.26],[.46,.48,.35]][es],fo=[[.25,.45,.19],[.23,.43,.17],[.44,.36,.17],[.36,.38,.29]][es];c=t===T.FOREST?fo:gr;c=[c[0]*(1+(BIO.gk-1)*.3)+warm*.03,c[1]*BIO.gk,c[2]*(1-(BIO.gk-1)*.5)-warm*.02];if(G.moist){const m=G.moist[i]??.5,dry=clamp((.42-m)*2.6,0,1)*(es===1||es===2?1:.4),lush=clamp((m-.62)*2.4,0,1);c=[c[0]*(1-lush*.12)+dry*.12,c[1]*(1+lush*.1)+dry*.04,c[2]*(1-dry*.35)]}}
       if(G.paths&&G.paths[i]>3&&t!==T.STREAM){const w=clamp(G.paths[i]/30,0,.75);c=[lerp(c[0],.5,w),lerp(c[1],.41,w),lerp(c[2],.28,w)]}
       if(plots.has(i))c=[.36,.26,.16];TC[i]=c;const pw=G.paths&&G.paths[i]>3?clamp(G.paths[i]/30,0,.85):0;TW[i]=t===T.SAND||t===T.WATER?[0,1,0,0]:t===T.ROCK||t===T.SNOW?[0,0,1,0]:t===T.STREAM||plots.has(i)?[0,.2,0,1]:t===T.FOREST?[.55*(1-pw),0,0,.45+pw*.55]:[1-pw,0,0,pw]}
     const tc=(X,Y)=>TC[clamp(Y,0,n-1)*n+clamp(X,0,n-1)],tw=(X,Y)=>TW[clamp(Y,0,n-1)*n+clamp(X,0,n-1)];
@@ -5205,6 +5206,8 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
     {const sx=Math.cos(ry),sz2=-Math.sin(ry),wx=X+sx*.62*sz-dx*.1,wz=Z+sz2*.62*sz-dz*.1;for(let k2=0;k2<5;k2++){const row=k2<3?0:1,off=(k2<3?k2-1:k2-3.5)*.075;P3('cyl',TRS(wx+dx*off,Y+.04+row*.065,wz+dz*off,ry,.035,.36,.035,Math.PI/2),.45,.32,.19,MF.bark)}
       if(G.disc.pottery){P3('sph',TRS(X+dx*.58*sz-sx*.22,Y+.06,Z+dz*.58*sz-sz2*.22,0,.07,.075,.07),.64,.4,.25,0);P3('cyl',TRS(X+dx*.58*sz-sx*.22,Y+.11,Z+dz*.58*sz-sz2*.22,0,.04,.03,.04),.6,.38,.24,0)}}
     if(Math.hypot(X-R3.cam.tx,Z-R3.cam.tz)<R3.cam.dist*1.2+6){r3Belongings(g,o,u,X,Y,Z,ry,sz);r3Yard(g,o,u,X,Y,Z,ry,sz)}
+    if(D.shape!=='leanto'){const sway=Math.sin(realTime*1.3+u.x)*.08*((G.wx&&G.wx.wind)||.3),fr=D.shape==='dome'?.5:D.shape==='round'||D.shape==='pit'?.45:.42;P3('box',M4.mul(M4.T(X+dx*(fr*sz+.012),Y+.36*sz,Z+dz*(fr*sz+.012)),M4.mul(M4.RY(ry),M4.mul(M4.RX(sway),M4.mul(M4.T(0,-.34*sz,0),M4.S(.2*sz,.34*sz,.012))))),.55,.4,.26,160+.3)}
+    if(lit){P3('disc',TRS(X+dx*.75*sz,Y+.012,Z+dz*.75*sz,ry,.32,1,.22),1,.6,.28,2.15);if(g.disc.fire&&R2()<.06)(R3.embers||(R3.embers=[])).push({x:X,y:Y+1.05*sz,z:Z,vx:(R2()-.5)*.1,vy:.45+R2()*.4,vz:(R2()-.5)*.1,life:1.4,ph:R2()*6})}
     if(lit){R3.lights.push([X+dx*.6,Y+.3,Z+dz*.6,1.1,[1,.62,.3]]);if(R2()<.05&&g.disc.fire)R3.smoke.push({x:X,y:Y+1.2*sz,z:Z,vy:.5,life:3,max:3,s:.4})}
     if(u.burning){R3.flames.push([X,Y+.4,Z,1.4,u.x]);R3.lights.push([X,Y+.8,Z,2.6,[1,.5,.18]])}}
   r3Structs(g,o);r3Stores(g,o);
