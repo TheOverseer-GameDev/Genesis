@@ -312,6 +312,69 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
 @media (max-width:760px){#r3Btn{bottom:104px;width:38px;height:38px}#resBtn{bottom:148px;width:38px}#photoBtn{bottom:146px;right:52px;width:38px}#tourBtn{bottom:146px;right:94px;width:38px}#gfxBtn{bottom:146px;right:136px;width:38px}#gfxPanel{right:8px;bottom:8px;left:8px}}
 
 /* ---- game feel: cinematic moments, chronicle, achievements, title ---- */
+
+/* ---- v72 AAA layer ---- */
+#moment .era{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+#moment.k-age .era{opacity:1}
+#moment .era .rays{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(from 0deg,rgba(255,220,150,.10) 0 4deg,transparent 4deg 13deg);-webkit-mask:radial-gradient(closest-side,#000 0,transparent 70%);mask:radial-gradient(closest-side,#000 0,transparent 70%);animation:rays 40s linear infinite}
+#moment .era .num{position:relative;font:600 clamp(110px,26vw,260px)/1 Georgia,'Times New Roman',serif;color:transparent;background:linear-gradient(180deg,#fff6dc,#e7b85a 55%,#8a5a1c);-webkit-background-clip:text;background-clip:text;opacity:.0;transform:scale(1.25);letter-spacing:.04em;filter:drop-shadow(0 0 40px rgba(255,200,110,.45))}
+#moment.k-age .era .num{animation:eraNum 7.5s cubic-bezier(.2,.8,.2,1) forwards}
+#moment.k-age:before,#moment.k-age:after{height:13vh}
+#moment.k-age{background:radial-gradient(ellipse at 50% 55%,rgba(255,200,120,.10),rgba(0,0,0,.35) 75%);transition:background 1s}
+@keyframes rays{to{transform:rotate(360deg)}}
+@keyframes eraNum{0%{opacity:0;transform:scale(1.35)}18%{opacity:.9;transform:scale(1)}80%{opacity:.75;transform:scale(.96)}100%{opacity:0;transform:scale(.94)}}
+#moment .mx{display:block;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.18em;color:#f5d48a;opacity:.85;margin-top:10px;text-transform:uppercase}
+#loader{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#0d2b2c,#020809 75%);transition:opacity .8s ease}
+#loader.on{display:flex}#loader.out{opacity:0}
+#loader .lb{width:min(520px,86vw);text-align:center;color:#e8f6f1}
+#loader .lt{font:600 clamp(34px,8vw,58px)/1 Georgia,serif;letter-spacing:.28em;background:linear-gradient(90deg,#b88a3a,#fff2c8,#b88a3a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 3s linear infinite}
+#loader .wn{margin:12px 0 26px;font-size:13px;letter-spacing:.3em;text-transform:uppercase;opacity:.6}
+#loader .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#f5d48a);box-shadow:0 0 12px #f5d48a;transition:width .15s}
+#loader .tip{margin-top:22px;font-size:14px;line-height:1.5;opacity:.82;min-height:42px}
+@keyframes shim{to{background-position:-200% 0}}
+#pauseMenu{position:fixed;inset:0;z-index:9200;display:none;align-items:center;justify-content:center;background:rgba(2,10,12,.55);backdrop-filter:blur(6px) saturate(.8);-webkit-backdrop-filter:blur(6px) saturate(.8)}
+#pauseMenu.on{display:flex;animation:pmIn .35s ease-out}
+@keyframes pmIn{from{opacity:0}to{opacity:1}}
+#pauseMenu .pmBox{width:min(560px,92vw);max-height:90vh;overflow:auto;padding:26px 26px 20px;border-radius:20px;background:linear-gradient(180deg,rgba(18,44,44,.92),rgba(8,22,24,.95));border:1px solid rgba(245,212,138,.28);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);animation:pmBox .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes pmBox{from{transform:translateY(16px) scale(.97);opacity:0}}
+#pauseMenu .pmT{font:600 40px/1 Georgia,serif;color:#f5d48a;text-align:center;letter-spacing:.06em}
+#pauseMenu .pmW{text-align:center;font-size:13px;opacity:.7;margin:8px 0 16px}
+#pauseMenu .pmS{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+#pauseMenu .pmS span{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 4px;text-align:center;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.9}
+#pauseMenu .pmS b{display:block;font-size:20px;letter-spacing:0;color:#e8f6f1;margin-bottom:2px}
+#pauseMenu .pmB{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pauseMenu .pmB .btn{padding:11px;font-size:14px;border-radius:12px}
+#pauseMenu .pmB .btn.primary{grid-column:1/-1;font-size:16px;padding:13px}
+#pauseMenu .pmN{margin-top:18px;font-size:13px;line-height:1.55}#pauseMenu .pmN small{display:block;letter-spacing:.3em;color:#f5d48a;font-size:10.5px;margin-bottom:6px}
+#pauseMenu .pmN div{opacity:.85}#pauseMenu .pmN span{display:inline-block;width:24px}
+#pauseMenu .pmTip{margin-top:16px;font-size:12.5px;opacity:.6;border-top:1px solid rgba(255,255,255,.07);padding-top:12px}
+#menuBtn{position:absolute;right:230px;bottom:150px;width:40px;height:34px;border-radius:10px;font-size:18px;z-index:7;cursor:pointer;padding:0;color:#f5d48a}
+body.photo #menuBtn{visibility:hidden}
+@media (max-width:760px){#menuBtn{right:10px;top:10px;bottom:auto;width:40px;height:40px}}
+#speedFlash{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:64px;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:6;letter-spacing:-.08em}
+#speedFlash.go{animation:spf 1.3s ease-out}
+@keyframes spf{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}20%{opacity:.9;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+#seasonBan{position:fixed;left:50%;top:18vh;transform:translateX(-50%);z-index:8900;text-align:center;pointer-events:none;opacity:0;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.7)}
+#seasonBan b{display:block;font:600 clamp(30px,6vw,52px)/1 Georgia,serif;letter-spacing:.32em;text-transform:uppercase}
+#seasonBan small{display:block;margin-top:8px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+#seasonBan:before,#seasonBan:after{content:'';display:block;height:1px;margin:10px auto;width:0;background:linear-gradient(90deg,transparent,currentColor,transparent);transition:width 1.2s}
+#seasonBan.s0{color:#bbf7d0}#seasonBan.s1{color:#fde68a}#seasonBan.s2{color:#fdba74}#seasonBan.s3{color:#e0f2fe}
+#seasonBan.go{animation:sban 4.2s ease forwards}#seasonBan.go:before,#seasonBan.go:after{width:min(420px,70vw)}
+@keyframes sban{0%{opacity:0;letter-spacing:.6em}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+#goal{width:100%;font-size:11.5px;color:#f5d48a;opacity:.8;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goal:hover{opacity:1}
+#eco span{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);font-variant-numeric:tabular-nums;transition:background .3s}
+#eco span.up{animation:hup 1.2s ease}#eco span.dn{animation:hdn 1.2s ease}.stat .v.up{animation:hup 1.2s ease}.stat .v.dn{animation:hdn 1.2s ease}
+@keyframes hup{0%{background:rgba(52,211,153,.45);color:#d1fae5}100%{}}@keyframes hdn{0%{background:rgba(248,113,113,.45);color:#fee2e2}100%{}}
+.btn,button.glass{transition:transform .12s ease,filter .2s,box-shadow .2s}.btn:hover,button.glass:hover{filter:brightness(1.15)}.btn:active,button.glass:active{transform:scale(.94)}
+.btn.primary{box-shadow:0 0 0 0 rgba(52,211,153,0);}.btn.primary:hover{box-shadow:0 0 18px rgba(52,211,153,.35)}
+#yearRev{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.97);z-index:8800;width:min(440px,90vw);padding:18px 20px;border-radius:18px;background:linear-gradient(180deg,rgba(24,40,36,.94),rgba(8,20,22,.96));border:1px solid rgba(245,212,138,.3);box-shadow:0 30px 70px rgba(0,0,0,.55);color:#e8f6f1;opacity:0;pointer-events:none;transition:all .6s cubic-bezier(.2,.8,.2,1)}
+#yearRev.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#yearRev .yrH{display:flex;align-items:center;gap:10px;margin-bottom:12px}#yearRev .yrH small{display:block;letter-spacing:.28em;color:#f5d48a;font-size:10.5px}#yearRev .yrH b{font:600 22px Georgia,serif;flex:1}
+#yearRev .yrH small{flex-basis:100%}#yearRev .yrH{flex-wrap:wrap}
+#yearRev .yrG{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#yearRev .yrG div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 4px;text-align:center}
+#yearRev .yrG span{font-size:18px;display:block}#yearRev .yrG b{font-size:18px;display:block}#yearRev .yrG small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+#yearRev ul{margin:12px 0 0;padding-left:0;list-style:none;font-size:12.5px;line-height:1.6;opacity:.85}#yearRev .yrF{margin-top:12px;font-size:12px;opacity:.6;text-align:center;letter-spacing:.08em}
+body.paused #view{filter:saturate(.6) brightness(.8);transition:filter .4s}
 #moment{position:fixed;inset:0;pointer-events:none;z-index:9000}
 #moment:before,#moment:after{content:'';position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.2,.8,.2,1)}
 #moment:before{top:0}#moment:after{bottom:0}
@@ -351,7 +414,10 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a30"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
-<div id="moment"><div class="card"><span class="mi"></span><span class="mk"></span><span class="mt"></span><span class="ms"></span><span class="line"></span></div></div>
+<div id="moment"><div class="era"><div class="rays"></div><div class="num"></div></div><div class="card"><span class="mi"></span><span class="mk"></span><span class="mt"></span><span class="ms"></span><span class="mx"></span><span class="line"></span></div></div>
+<div id="loader"><div class="lb"><div class="lt">GENESIS</div><div class="wn"></div><div class="bar"><i></i></div><div class="tip"></div></div></div>
+<div id="pauseMenu"></div>
+<div id="seasonBan"><b></b><small></small></div>
 <div id="chronicle" style="display:none"></div>
 <div id="gfxPanel" class="glass" style="display:none"></div>
 <div id="app">
@@ -512,7 +578,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v71 game feel</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v72 menus, ages, sound</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -520,6 +586,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v72</b> · AAA PASS: ☰ pause menu (Esc) with stats, things still to witness and tips; a loading screen with tips; each new age gets a full sequence with a great golden numeral, light rays and what they have achieved; season banners; a Year in Review card each new year; interface sounds; vibration on big moments (phones); speed changes flash on screen; resource numbers flash green or red when they change; a ‘Next to witness’ line under the island name. Interface sounds and vibration can be switched off in ⚙</li>
       <li><b>v71</b> · GAME FEEL: big moments now play like a film — discoveries, new ages, births and deaths swoop the camera in with letterbox bars, a gold title card and a musical sting; a gentle generative score follows the mood, season and night; 15 achievements to witness; 📜 Chronicle with the island's whole history; animated title screen. All of it can be switched off in ⚙ settings</li>
       <li><b>v70</b> · FIXES: rivers now flow one way, downstream to the sea (or to their lowest pool), everywhere along their length; trees, rocks and bushes can no longer stand in the sea or in rivers; phones render at a sensible resolution and step quality down within seconds if the frame rate drops, so the lag is gone</li>
       <li><b>v69</b> · LITTLE ONES: babies and toddlers ride on a parent's hip whenever their mother or father is close by</li>
@@ -2352,7 +2419,7 @@ function loop(now){
     if(viewI._terrDirty&&realTime-(viewI._terrT||0)>(TERR_S<2?8:3)){viewI._terrDirty=false;viewI._terrT=realTime;renderTerrain()}
     if(follow&&selected){const h=byId(selected);if(isAlive(h)){const[wx,wy]=W2(h.x,h.y);const r=cv.getBoundingClientRect();
       view.x=lerp(view.x,r.width/2-wx*view.s,.08);view.y=lerp(view.y,(r.height-90)/2-wy*view.s,.08)}}
-    if(typeof momentsTick==='function'){momentsTick(dt);momentCam(dt);if((window._mt=(window._mt||0)+dt)>1.5){window._mt=0;scoreTick();achTick()}}
+    if(typeof momentsTick==='function'){momentsTick(dt);momentCam(dt);if((window._mt=(window._mt||0)+dt)>1.5){window._mt=0;scoreTick();achTick();if(typeof aaaTick==='function')aaaTick()}}
     if(typeof physStep==='function'&&SPEEDS[speedIdx]>0)physStep(dt);if(typeof tracksTick==='function')tracksTick(dt);if(typeof fxStep==='function'&&SPEEDS[speedIdx]>0)fxStep(dt);
     if(R3.on)R3frame(dt);else draw(dt);
     uiT-=dt;if(uiT<=0||dirtyUI){uiT=.35;updateUI();dirtyUI=false}
@@ -2540,7 +2607,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('.ctoggle');if(t)
 if(innerWidth<=760)$('#cfgCard').classList.add('collapsed');
 $('#soundBtn').onclick=e=>{e.stopPropagation();toggleSound()};
 $('#r3Btn').onclick=e=>{e.stopPropagation();setR3(!R3.on)};
-{const P=$('#gfxPanel'),ITEMS=[['cine','Cinematic moments'],['music','Music'],['score','Background score'],['shadows','Shadows'],['ao','Soft shading'],['bloom','Glow'],['grass','Grass & small plants'],['life','Birds, fish & night life'],['fx','Falling leaves & effects'],['far','Far islands']];
+{const P=$('#gfxPanel'),ITEMS=[['cine','Cinematic moments'],['music','Music'],['score','Background score'],['uisfx','Interface sounds'],['haptic','Vibration on big moments (phones)'],['shadows','Shadows'],['ao','Soft shading'],['bloom','Glow'],['grass','Grass & small plants'],['life','Birds, fish & night life'],['fx','Falling leaves & effects'],['far','Far islands']];
   const draw=()=>{let G2={};try{G2=Object.assign({cine:1,music:1,score:1,shadows:1,ao:1,bloom:1,grass:1,life:1,fx:1,far:1},JSON.parse(localStorage.getItem('genesis-gfx')||'{}'))}catch(_){}P.innerHTML='<b>GRAPHICS</b>'+ITEMS.map(([k,l])=>`<label><span>${l}</span><input type="checkbox" data-k="${k}" ${G2[k]?'checked':''}></label>`).join('')+'<div class="hint" style="margin-top:6px;opacity:.7;font-size:11px">Turn things off if your phone runs slowly.</div>';
     P.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{G2[inp.dataset.k]=inp.checked?1:0;try{localStorage.setItem('genesis-gfx',JSON.stringify(G2))}catch(_){}try{R3.gfx=null;for(const g of islands)g._st3=null}catch(_){}})};
   $('#gfxBtn').onclick=e=>{e.stopPropagation();if(P.style.display==='none'){draw();P.style.display='block'}else P.style.display='none'};P.onclick=e=>e.stopPropagation()}
@@ -4297,7 +4364,7 @@ setInterval(()=>{try{soundTick()}catch(e){}},250);
 
 /* ---------- keyboard help overlay (press ?) ---------- */
 function toggleHelp(force){let el=$('#helpOv');if(!el){el=document.createElement('div');el.id='helpOv';el.className='glass hidden';el.innerHTML=`<h3>Keyboard</h3><table>
-  <tr><td><kbd>Space</kbd></td><td>Pause / resume</td></tr><tr><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Speed</td></tr><tr><td><kbd>W A S D</kbd> / arrows</td><td>Move the view</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Menu</td></tr><tr><td><kbd>Space</kbd></td><td>Pause / resume</td></tr><tr><td><kbd>1</kbd>–<kbd>5</kbd></td><td>Speed</td></tr><tr><td><kbd>W A S D</kbd> / arrows</td><td>Move the view</td></tr>
   <tr><td>Wheel / pinch</td><td>Zoom</td></tr><tr><td>Click a person</td><td>See their mind, portrait and memories</td></tr><tr><td><kbd>F</kbd></td><td>Follow the selected person</td></tr>
   <tr><td><kbd>Esc</kbd></td><td>Close / cancel</td></tr><tr><td><kbd>M</kbd></td><td>Sound on / off</td></tr><tr><td>Right-drag / two fingers</td><td>Rotate and tilt (3D)</td></tr><tr><td><kbd>Q</kbd> <kbd>E</kbd> / <kbd>R</kbd> <kbd>T</kbd></td><td>Turn / tilt (3D)</td></tr><tr><td><kbd>?</kbd></td><td>This help</td></tr></table><div class="hint" style="margin-top:8px">You can only write. Every word is kept in the Ledger.</div>`;$('#viewWrap').appendChild(el);el.onclick=()=>toggleHelp(false)}
   el.classList.toggle('hidden',force===undefined?!el.classList.contains('hidden'):!force)}
@@ -6091,8 +6158,8 @@ const MOM={q:[],cur:null,last:-99,cam0:null};
 function gfxOpt(k,d){try{const o=JSON.parse(localStorage.getItem('genesis-gfx')||'{}');return o[k]===undefined?d:o[k]}catch(e){return d}}
 function moment(m){if(!m||typeof G==='undefined')return;G.chron=G.chron||[];G.chron.push({t:G.tick,d:dayOf(),y:yearOf?yearOf():0,i:m.icon,s:m.title+(m.sub?' — '+m.sub:''),isl:G.name});if(G.chron.length>400)G.chron.shift();
   if(G!==viewI)return;if(m.kind!=='age'&&m.kind!=='disc'&&MOM.q.length>2)return;MOM.q.push(m)}
-function momentsTick(dt){if(MOM.cur){const c=MOM.cur;c.t+=dt;if(c.t>c.dur)endMoment();return}if(!MOM.q.length)return;if(realTime-MOM.last<(MOM.q[0].kind==='age'?2:14)){return}startMoment(MOM.q.shift())}
-function startMoment(m){MOM.cur=Object.assign({t:0,dur:m.kind==='age'?7.5:m.kind==='disc'?6:4.5},m);MOM.last=realTime;
+function momentsTick(dt){if(MOM.cur){const c=MOM.cur;c.t=(performance.now()-c.t0)/1000;if(c.t>c.dur)endMoment();return}if(!MOM.q.length)return;if(realTime-MOM.last<(MOM.q[0].kind==='age'?2:14)){return}startMoment(MOM.q.shift())}
+function startMoment(m){MOM.cur=Object.assign({t:0,t0:performance.now(),dur:m.kind==='age'?7.5:m.kind==='disc'?6:4.5},m);MOM.last=realTime;
   const el=$('#moment');el.querySelector('.mi').textContent=m.icon||'✦';el.querySelector('.mk').textContent=({disc:'DISCOVERY',age:'A NEW AGE',birth:'NEW LIFE',death:'LOSS',first:'A FIRST',ach:'ACHIEVEMENT'})[m.kind]||'';
   el.querySelector('.mt').textContent=m.title;el.querySelector('.ms').textContent=m.sub||'';el.className='show k-'+m.kind;document.body.classList.add('cine');
   sting(m.kind);
@@ -6129,6 +6196,105 @@ function achToast(icon,name){const t=document.createElement('div');t.className='
 function chronicleHTML(){const C=(G.chron||[]).slice().reverse(),A=G.ach||{};let h=`<div class="chHead"><b>📜 The Chronicle of ${esc(G.name)}</b><button class="btn small" id="chClose">Close</button></div><div class="chAch">${ACH.map(([k,i,n,d])=>`<div class="ach ${A[k]!=null?'got':''}" title="${esc(d)}"><span>${i}</span><small>${esc(n)}</small></div>`).join('')}</div>`;
   h+=C.length?C.map(e=>`<div class="chE"><span class="chI">${e.i||'•'}</span><div><small>Year ${e.y+1} · day ${e.d+1}${e.isl&&e.isl!==G.name?' · '+esc(e.isl):''}</small><div>${esc(e.s)}</div></div></div>`).join(''):'<div class="hint">History has not begun yet. Watch.</div>';return h}
 function openChronicle(){const P=$('#chronicle');P.innerHTML=chronicleHTML();P.style.display='block';$('#chClose').onclick=()=>P.style.display='none'}
+
+/* =====================================================================================
+   AAA PRESENTATION LAYER: interface sounds, haptics, a loading screen with tips, a pause
+   menu, a full "new age" sequence, season banners, speed feedback, a polished HUD with
+   value changes that flash, and a "next to witness" line. Presentation only: none of this
+   touches the simulation or the covenant, and nothing here is saved.
+   ===================================================================================== */
+const TIPS=[
+ 'You can only write. What they make of your words is up to them.',
+ 'Every word you write is kept in the Ledger. There are no hidden edits.',
+ 'Tap a person to see what they are thinking, and why.',
+ 'Your people learn by trying things. Some ideas fail; some change everything.',
+ 'Somewhere in the stars and the rivers is a pattern that should not be there.',
+ 'Press Space to pause and 1–5 to change the speed of time.',
+ 'Drag to look around. Pinch or scroll to move closer.',
+ 'The 🎬 tour lets the camera wander between your people and the sights.',
+ 'The 📜 Chronicle keeps the whole history of your island.',
+ 'Winter is hard. People who planned for it live to see spring.',
+ 'A building that falls teaches them how to build the next one.',
+ 'Children learn from whoever they follow. Watch who they follow.',
+ 'Footprints only stay in snow, mud and sand, and fade with the weather.',
+ 'Each island has its own people. AI gods follow the same covenant you do.',
+ 'Use 📷 photo mode to hide everything but the world.',
+ 'If the game slows down, ⚙ settings can turn some effects off.',
+ 'Belief is not obedience. Faith grows, or doesn\'t, on its own.',
+ 'Rivers always run to the sea. Settlements often follow them.',
+ 'The people name what they invent. The names are theirs, not yours.',
+ 'Esc opens the menu at any time.'];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const AAA={pause:null,season:-1,seasonIsl:null,lastVals:{},flashT:0};
+function aaaOpt(k){return gfxOpt(k,1)}
+/* ---------- interface sounds ---------- */
+function uiSfx(kind){try{if(!aaaOpt('uisfx')||!musOn())return;const ac=acx();if(!ac||ac.state!=='running')return;const t=ac.currentTime+.005,o=ac.createOscillator(),g=ac.createGain();
+  const P={click:[880,620,.05,.035,'sine'],open:[440,880,.18,.05,'triangle'],close:[760,380,.16,.045,'triangle'],pop:[660,990,.09,.035,'sine'],tick:[1400,1100,.03,.02,'sine'],whoosh:[220,90,.5,.04,'sine']}[kind]||[700,500,.05,.03,'sine'];
+  o.type=P[4];o.frequency.setValueAtTime(P[0],t);o.frequency.exponentialRampToValueAtTime(P[1],t+P[2]);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(P[3],t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+P[2]+.04);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+P[2]+.06)}catch(e){}}
+function haptic(p){try{if(aaaOpt('haptic')&&R3.mob&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.btn,[data-tab],.kn.click,.ach');if(b)uiSfx(b.matches('[data-tab]')?'tick':'click')},true);
+/* ---------- toasts make a small sound ---------- */
+{const _t=toast;toast=function(text,gold){_t(text,gold);uiSfx('pop')}}
+/* ---------- speed feedback: a large icon fades in the middle of the view ---------- */
+{const _s=setSpeed;setSpeed=function(i,silent){const was=speedIdx;_s(i,silent);if(silent||!started||was===i)return;if(i>0)window._lastSpeed=i;
+  const el=$('#speedFlash');if(!el)return;el.textContent=['❚❚','▶','▶▶','▶▶▶','⏭'][i]||'▶';el.classList.remove('go');void el.offsetWidth;el.classList.add('go');uiSfx(i?'click':'close')}}
+/* ---------- the new-age sequence: a numeral, light, and what they have achieved ---------- */
+{const _sm=startMoment;startMoment=function(m){_sm(m);{const yr=$('#yearRev');if(yr)yr.className=''}const el=$('#moment'),E=el.querySelector('.era');
+  if(m.kind==='age'&&E){const a=G.age||0,L=living(),nd=Object.keys(G.disc||{}).filter(k=>G.disc[k]).length;
+    E.querySelector('.num').textContent=ROMAN[a]||String(a+1);
+    el.querySelector('.mx').textContent=`${L.length} ${L.length===1?'person':'people'} · ${nd} discover${nd===1?'y':'ies'} · year ${yearOf()+1}`;haptic([30,80,30,80,60])}
+  else{el.querySelector('.mx').textContent='';haptic(m.kind==='death'?[60]:[18])}}}
+/* ---------- loading screen with tips ---------- */
+function showLoader(){let L=$('#loader');if(!L)return;L.querySelector('.tip').textContent=TIPS[(Math.random()*TIPS.length)|0];L.querySelector('.wn').textContent=(typeof G!=='undefined'&&G&&G.name)||'';L.className='on';
+  const t0=performance.now();let n=0;const bar=L.querySelector('i');
+  (function step(){n++;const el=performance.now()-t0,p=Math.min(1,Math.max(n/40,el/2600));bar.style.width=(p*100).toFixed(1)+'%';
+    if((n>=40&&el>1500)||el>4500){bar.style.width='100%';L.className='on out';uiSfx('whoosh');setTimeout(()=>{L.className=''},900);return}requestAnimationFrame(step)})()}
+/* ---------- pause menu ---------- */
+function nextWitness(k){const A=(G&&G.ach)||{};return ACH.filter(a=>A[a[0]]==null).slice(0,k||3)}
+function pauseHTML(){const L=living(),A=(G.ach)||{},got=ACH.filter(a=>A[a[0]]!=null).length,ag=G.age||0;
+  return `<div class="pmBox"><div class="pmT">Paused</div><div class="pmW">${esc(G.name)} · ${AGE_ICON[ag]} ${AGES[ag]} · ${dateStr()}</div>
+  <div class="pmS"><span><b>${L.length}</b>people</span><span><b>${Object.keys(G.disc||{}).filter(k=>G.disc[k]).length}</b>discoveries</span><span><b>${got}/${ACH.length}</b>witnessed</span><span><b>${(G.structs||[]).filter(s=>s.done).length+(G.huts||[]).filter(u=>u.done).length}</b>buildings</span></div>
+  <div class="pmB"><button class="btn primary" data-pm="resume">Resume</button><button class="btn" data-pm="chron">📜 Chronicle</button><button class="btn" data-pm="save">💾 Save</button><button class="btn" data-pm="gfx">⚙ Settings</button><button class="btn" data-pm="help">⌨ Controls</button><button class="btn" data-pm="photo">📷 Photo mode</button><button class="btn" data-pm="title">⏏ Title screen</button></div>
+  <div class="pmN"><small>NEXT TO WITNESS</small>${nextWitness(3).map(a=>`<div><span>${a[1]}</span><b>${esc(a[2])}</b> — ${esc(a[3])}</div>`).join('')||'<div>You have witnessed everything there is to witness — so far.</div>'}</div>
+  <div class="pmTip">💡 ${esc(TIPS[(Math.random()*TIPS.length)|0])}</div></div>`}
+function openPause(){if(!started||AAA.pause||typeof G==='undefined'||!G)return;const P=$('#pauseMenu');AAA.pause={sp:speedIdx};setSpeed(0,true);P.innerHTML=pauseHTML();P.className='on';document.body.classList.add('paused');uiSfx('open');
+  P.onclick=e=>{const b=e.target.closest('[data-pm]');if(!b){if(e.target===P)closePause();return}const k=b.dataset.pm;
+    if(k==='resume')closePause();
+    else if(k==='chron'){closePause(true);openChronicle()}
+    else if(k==='save'){try{saveGame(true)}catch(_){}toast('Saved.')}
+    else if(k==='gfx'){closePause(true);$('#gfxBtn').click()}
+    else if(k==='help'){closePause(true);toggleHelp(true)}
+    else if(k==='photo'){closePause();$('#photoBtn').click()}
+    else if(k==='title'){try{saveGame()}catch(_){}location.reload()}}}
+function closePause(keepPaused){const P=$('#pauseMenu');if(!AAA.pause)return;const sp=AAA.pause.sp;AAA.pause=null;P.className='';document.body.classList.remove('paused');uiSfx('close');if(!keepPaused)setSpeed(sp||window._lastSpeed||1,true)}
+window.addEventListener('keydown',e=>{if(e.key!=='Escape'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(AAA.pause){closePause();e.stopImmediatePropagation();return}
+  const ch=$('#chronicle'),gp=$('#gfxPanel'),help=$('#helpOv');
+  if(ch&&ch.style.display==='block'){ch.style.display='none';e.stopImmediatePropagation();return}
+  if(gp&&gp.style.display==='block'){gp.style.display='none';e.stopImmediatePropagation();return}
+  if(help&&!help.classList.contains('hidden'))return;
+  if(!tool&&!placing&&!selected&&!follow&&!document.body.classList.contains('photo')){openPause();e.stopImmediatePropagation()}},true);
+/* ---------- season banners, the HUD and the "next to witness" line ---------- */
+function seasonBanner(es){const B=$('#seasonBan');if(!B)return;B.querySelector('b').textContent=SEASONS[es];B.querySelector('small').textContent=`Year ${yearOf()+1} · ${G.name}`;B.className='s'+es;void B.offsetWidth;B.className='s'+es+' go';uiSfx('whoosh')}
+function aaaTick(){if(typeof G==='undefined'||!G||!started)return;
+  const es=effSeason();if(AAA.seasonIsl!==G){AAA.seasonIsl=G;AAA.season=es}else if(es!==AAA.season){AAA.season=es;if(!MOM.cur)seasonBanner(es)}
+  const gl=$('#goal');if(gl){const n=nextWitness(1)[0];const s=n?`◎ Next to witness: ${n[1]} ${n[2]}`:'◎ Everything witnessed';if(gl.textContent!==s){gl.textContent=s;gl.title=n?n[3]:''}}}
+// value changes in the HUD flash green (up) or red (down), like a strategy game's resource bar
+function hudFlash(root){for(const s of root.querySelectorAll('span[title],.v')){const key=s.title||s.id;if(!key)continue;const v=parseFloat((s.textContent.match(/-?\d+(\.\d+)?/)||[])[0]);if(isNaN(v))continue;const p=AAA.lastVals[key];AAA.lastVals[key]=v;if(p!==undefined&&v!==p){s.classList.remove('up','dn');void s.offsetWidth;s.classList.add(v>p?'up':'dn')}}}
+{const eco=$('#eco');if(eco&&window.MutationObserver)new MutationObserver(()=>hudFlash(eco)).observe(eco,{childList:true})}
+{const tl=$('#topLeft');if(tl&&!$('#goal')){const g=document.createElement('div');g.id='goal';g.onclick=()=>openChronicle();tl.appendChild(g)}}
+{const vw=$('#viewWrap');if(vw&&!$('#menuBtn')){const b=document.createElement('button');b.id='menuBtn';b.className='glass';b.title='Menu (Esc)';b.textContent='☰';b.onclick=e=>{e.stopPropagation();AAA.pause?closePause():openPause()};vw.appendChild(b);
+  const f=document.createElement('div');f.id='speedFlash';vw.appendChild(f)}}
+/* ---------- year in review: a short card at each new year, like a strategy game's turn summary ---------- */
+function yrSnap(){return{y:yearOf(),pop:living().length,all:G.humans.length,dead:G.humans.filter(h=>!h.alive).length,disc:Object.keys(G.disc||{}).filter(k=>G.disc[k]).length,bld:(G.structs||[]).filter(s=>s.done).length+(G.huts||[]).filter(u=>u.done).length,items:(G.items||[]).length,ach:Object.keys(G.ach||{}).length}}
+function yearReview(a,b){const R=$('#yearRev');if(!R)return;const row=(i,n,l)=>`<div><span>${i}</span><b>${n>0?'+':''}${n}</b><small>${l}</small></div>`;
+  const hi=(G.chron||[]).filter(e=>e.y===a.y).slice(-3).map(e=>`<li>${e.i||'•'} ${esc(e.s)}</li>`).join('');
+  R.innerHTML=`<div class="yrH"><small>YEAR ${a.y+1} IN REVIEW</small><b>${esc(G.name)}</b><button class="btn small" id="yrX">✕</button></div><div class="yrG">${row('👶',b.all-a.all,'born')}${row('🕯',b.dead-a.dead,'lost')}${row('💡',b.disc-a.disc,'discovered')}${row('🏠',b.bld-a.bld,'built')}${row('🛠',b.items-a.items,'invented')}${row('🏆',b.ach-a.ach,'witnessed')}</div>${hi?`<ul>${hi}</ul>`:''}<div class="yrF">${b.pop} living · the year ${b.y+1} begins</div>`;
+  R.className='on';uiSfx('open');$('#yrX').onclick=()=>R.className='';clearTimeout(AAA.yrT);AAA.yrT=setTimeout(()=>R.className='',14000)}
+{const _a=aaaTick;aaaTick=function(){_a();if(typeof G==='undefined'||!G||!started)return;const y=yearOf();if(!AAA.yr||AAA.yr.isl!==G){AAA.yr=Object.assign(yrSnap(),{isl:G});return}
+  if(y>AAA.yr.y){const b=yrSnap();if(!MOM.cur)yearReview(AAA.yr,b);AAA.yr=Object.assign(b,{isl:G})}}}
+{if(!$('#yearRev')){const d=document.createElement('div');d.id='yearRev';document.body.appendChild(d)}}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
@@ -6198,7 +6364,7 @@ function beginGame(){
   WORLD.shape=setup.world;islands=setup.rows.map((r,i)=>createIsland({seed:i?HMix(base,i):base,glyph:gsel==='random'?keys[(base+i*2)%keys.length]:gsel,name:r.name.trim()||NAMES[i],owner:{type:r.owner,persona:r.persona}}));
   buildWorld(setup.world,base);
   for(const g of islands)withIsland(g,()=>ledger(`The simulation began · ${setup.mode==='coop'?'co-op online':'single-player'} · ${islands.length} island${islands.length>1?'s':''} on this machine.`));
-  started=true;$('#intro').remove();switchView(islands[0]);setSpeed(1,true);window._lastSpeed=1;saveGame();setTimeout(()=>showGuide(),900);
+  started=true;$('#intro').remove();if(typeof showLoader==='function')showLoader();switchView(islands[0]);setSpeed(1,true);window._lastSpeed=1;saveGame();setTimeout(()=>showGuide(),900);
   if(setup.mode==='coop'){openTab('coop');if(innerWidth<=760)$('#panel').scrollIntoView({behavior:'smooth'});
     if(setup.role==='host')$('#hostBtn').click();else{$('#joinIn').focus();toast('Paste your friend’s invite code in the Co-op tab.')}}
 }
@@ -6206,7 +6372,7 @@ function HMix(a,i){return(Math.imul((a>>>0)^0x9e37,2654435761+i*40503)>>>0)%9999
 $('#beginBtn').onclick=async()=>{if($('#continueBtn').classList.contains('hidden')||await askConfirm('Start a new game? This replaces your saved world (export it first from World → Save if you want to keep it).','Start new game'))beginGame()};
 $('#delSaveBtn').onclick=async()=>{if(!await askConfirm('Delete your saved world for good? This can\'t be undone.','Delete it'))return;try{localStorage.removeItem(SAVE_KEY)}catch(e){}
   $('#continueBtn').classList.add('hidden');$('#newDivider').classList.add('hidden');$('#delSaveBtn').classList.add('hidden');toast('Saved world deleted.')};
-$('#continueBtn').onclick=()=>{try{loadGame(JSON.parse(localStorage.getItem(SAVE_KEY)),'browser save');started=true;$('#intro').remove();setSpeed(1,true);window._lastSpeed=1}catch(e){toast('The saved game could not be loaded.')}};
+$('#continueBtn').onclick=()=>{try{loadGame(JSON.parse(localStorage.getItem(SAVE_KEY)),'browser save');started=true;$('#intro').remove();if(typeof showLoader==='function')showLoader();setSpeed(1,true);window._lastSpeed=1}catch(e){toast('The saved game could not be loaded.')}};
 
 /* ---------------- boot ---------------- */
 resize();
