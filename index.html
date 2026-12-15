@@ -317,7 +317,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
 #peoplesCard .pRow{padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.03);margin-top:6px;cursor:pointer}#peoplesCard .pRow.on{border-color:rgba(110,231,183,.45);background:rgba(110,231,183,.07)}
 #peoplesCard .pTop{display:flex;justify-content:space-between;font-size:13px}#peoplesCard .pTop span{opacity:.75}#peoplesCard .pTr{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:12px}#peoplesCard .pTr i{opacity:.6}
 .tchip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 7px;border-radius:999px;font-size:11.5px;font-weight:700;color:#f4fbf8;background:color-mix(in srgb,var(--tc) 22%,transparent);border:1px solid color-mix(in srgb,var(--tc) 65%,transparent);white-space:nowrap}
-.tchip b{font-weight:800;opacity:.9}#peoplesCard .pRels{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#peoplesCard .pRel{font-size:12px;padding:1px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);color:var(--rc)}#peoplesCard .pRel small{opacity:.85;margin-left:2px}#peoplesCard .pChief{font-size:11.5px;opacity:.7;margin-top:5px}#inspector h3 .tchip{margin-left:6px;vertical-align:middle}
+.tchip b{font-weight:800;opacity:.9}#inspector .shapeL{font-size:11.5px;margin:-2px 0 6px;line-height:1.45}#inspector .shapeL b{color:#f5d48a;font-weight:700;margin-right:6px}#inspector .shapeL span{opacity:.7;font-style:italic}#peoplesCard .pChief small{opacity:.75}#peoplesCard .pRels{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#peoplesCard .pRel{font-size:12px;padding:1px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);color:var(--rc)}#peoplesCard .pRel small{opacity:.85;margin-left:2px}#peoplesCard .pChief{font-size:11.5px;opacity:.7;margin-top:5px}#inspector h3 .tchip{margin-left:6px;vertical-align:middle}
 .isle .tdots{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.isle .tdots i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 /* ---- v72 AAA layer ---- */
 #moment .era{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
@@ -380,6 +380,14 @@ body.photo #menuBtn{visibility:hidden}
 #yearRev .yrG{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#yearRev .yrG div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:9px 4px;text-align:center}
 #yearRev .yrG span{font-size:18px;display:block}#yearRev .yrG b{font-size:18px;display:block}#yearRev .yrG small{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
 #yearRev ul{margin:12px 0 0;padding-left:0;list-style:none;font-size:12.5px;line-height:1.6;opacity:.85}#yearRev .yrF{margin-top:12px;font-size:12px;opacity:.6;text-align:center;letter-spacing:.08em}
+/* ---- v78: a clean view — tools live in the ☰ menu ---- */
+#viewWrap #chronBtn,#viewWrap #gfxBtn,#viewWrap #tourBtn,#viewWrap #resBtn,#viewWrap #r3Btn,#viewWrap #soundBtn,#viewWrap #photoBtn{display:none!important}
+body.photo #viewWrap #photoBtn{display:block!important;visibility:visible!important;opacity:.85!important;right:12px;top:12px;bottom:auto}
+#menuBtn{right:14px!important;bottom:auto!important;top:auto;width:42px!important;height:42px!important;border-radius:12px!important;opacity:.9}
+@media (min-width:761px){#menuBtn{top:14px!important;right:auto!important;left:auto}#viewWrap:has(#minimapWrap) #menuBtn{right:auto!important}}
+#viewWrap #speedBtns{padding:3px!important;gap:2px!important;opacity:.88}#viewWrap #speedBtns button{width:32px!important;height:28px!important;font-size:11px!important}
+#viewWrap #speedBtns:hover{opacity:1}#writeFab{opacity:.92}
+#pauseMenu .pmB .btn small{display:block;font-size:10.5px;opacity:.6;font-weight:600}
 body.paused #view{filter:saturate(.6) brightness(.8);transition:filter .4s}
 #moment{position:fixed;inset:0;pointer-events:none;z-index:9000}
 #moment:before,#moment:after{content:'';position:absolute;left:0;right:0;height:0;background:#000;transition:height .7s cubic-bezier(.2,.8,.2,1)}
@@ -585,7 +593,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v77 peoples &amp; borders</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v78 nature, nurture &amp; diplomacy</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -593,6 +601,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v78</b> · NATURE, NURTURE &amp; DIPLOMACY: every person is born with a temperament from their parents and is reshaped by life — violence hardens, loss marks, hunger makes people grasping, kindness softens, discovery emboldens, faith quiets doubt (children most, elders least). Who they become drives what they do: the kind share food and tend wounds, the desperate steal, the quick-tempered lash out — and each act shapes the people it touches. Their person card shows who life has made them, and AI minds are told too. Every tribe now has its own character that differs every game and shifts with hunger or plenty, crowding, grievances, its chief, its faith, its way of life and its members' temperaments: peaceful 🕊, traders ⚖️, zealous 🔥, keeping apart 🛡, expanding 🌱 or conquerors ⚔️. Traders exchange skills, food and things they have made; zealots spread their faith; conquerors go to war, and wars end in peace or conquest — and conquered people can rise up again. Warlike peoples with boats may raid other islands. A cleaner view: the tool buttons now live in the ☰ menu</li>
       <li><b>v77</b> · PEOPLES &amp; BORDERS (roadmap 1 + 2): tribes now have relationships that grow from how their members treat each other, from marriages and shared family, and strain when food is short and they live close: allied 🤝, friendly 🙂, keeping apart ⚖️, wary 😠, or feud ⚔️. Allies share meals; wary peoples quarrel over hunting grounds; feuding people sometimes come to blows, and elders can make peace. Small allied tribes may become one people. Each tribe looks to a chief (the respected elder). Each people's land shows on the ground as a soft tint with a clean border line in their colour (⚙ to hide). AI minds now know their people, their chief, and how they stand with their neighbours. See it all in ‘Peoples of the world’</li>
       <li><b>v76</b> · CRYSTAL CLEAR: sharpening that brings out fine detail without halos; far less distance haze and only a whisper of morning mist; gentler glow; edge smoothing only on true edges; phones draw closer to their screen's real resolution (and still step down if they slow); the miniature blur and depth of field are now off unless you switch them on in ⚙; the see-through patch in trees in front of your people is smaller</li>
       <li><b>v75</b> · ULTRA, PEOPLES &amp; PACE: capable PCs switch to Ultra by themselves (sharper 16-tap shadows over the whole view, a 4096 shadow map, full-resolution soft shading with light bouncing colour off the ground, depth of field, water that reflects the shore and trees, supersampled edges, longer grass and detailed trees further out; phones unchanged). Every person now belongs to a tribe with its own name, colour and sign: see ‘Peoples of the world’ in the World tab, coloured dots on each island tab, a chip on each person, and a dot by their name in 3D. Families who settle far apart can become a new people. Time is calmer: ▶ is now a 75-second day, with long, gentle dawns and dusks, so people walk at a natural pace. Rivers no longer show zig-zag lines; their foam drifts smoothly with the current. Misty mornings.</li>
@@ -1119,7 +1128,7 @@ function moveAnimals(dh){for(const a of G.animals){const dx=a.tx-a.x,dy=a.ty-a.y
 function newDay(){
   if(G.paths)for(const k in G.paths){G.paths[k]*=.96;if(G.paths[k]<.6)delete G.paths[k]}
   if(G.rules.weather)G._terrDirty=true;
-  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();elderDay();lonelyDay();gearDay();purgeWet(G);if(typeof tribesDay==='function')tribesDay();if(typeof structsDaily==='function')structsDaily();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
+  ecologyDay();energyDay();knowledgeDay();rivalryDay();beliefDay();langDay();festivalDay();tameDay();toysDay();elderDay();lonelyDay();gearDay();purgeWet(G);if(typeof shapeDay==='function'){try{shapeDay();deedsDay()}catch(e){console.warn(e)}}if(typeof tribesDay==='function')tribesDay();if(typeof structsDaily==='function')structsDaily();for(const f of G.fixtures||[])if(f.kind==='painting')f.n=paintingCount();for(const h of living())illnessDay(h);feastDay();
   for(const h of[...G.humans])if(h.alive&&h.away&&G.tick>=h.away.until)resolveVoyage(h);
   for(const h of G.humans)if(h.alive&&h.away&&h.away.to&&!h.away.lead&&!G.humans.some(x=>x.alive&&x.away&&x.away.lead&&x.away.vessel===h.away.vessel))h.away=null;
   tradeDay();
@@ -2563,7 +2572,7 @@ function updateInspector(){
   const p=byId(h.partner),par=h.parents.map(byId).filter(Boolean),kids=h.children.map(byId).filter(Boolean);
   const top=Object.entries(h.rel).map(([id,v])=>[byId(+id),v]).filter(x=>x[0]&&x[0].alive&&x[0]!==p).sort((a,b)=>b[1]-a[1]).slice(0,3);
   el.innerHTML=`<h3><img class="portrait" src="${portraitOf(h)}" alt="">${esc(h.name)}
-    <span class="sub">· ${Math.floor(h.age)} yrs · gen ${h.gen}</span>${typeof tribeChip==='function'?tribeChip(tribeOf(h)):''}<button class="x" id="followBtn" title="Follow (F)">${follow?'◉':'○'}</button><button class="x" id="closeInsp">✕</button></h3>
+    <span class="sub">· ${Math.floor(h.age)} yrs · gen ${h.gen}</span>${typeof tribeChip==='function'?tribeChip(tribeOf(h)):''}<button class="x" id="followBtn" title="Follow (F)">${follow?'◉':'○'}</button><button class="x" id="closeInsp">✕</button></h3>${typeof shapeLine==='function'?shapeLine(h):''}
     <div class="sub">${esc(activity(h))}${p?' · partner of '+esc(p.name):''}${h.pregnant?' · expecting':''}</div>
     <div class="thought">“${esc(h.thought)}”</div>${skillsHTML(h)}${thoughtsHTML(h)}${h.lastPlan&&h.age>=5&&mindConfigured()?`<div class="sub" style="margin:-2px 0 6px">🧠 ${h.mindPending?'thinking…':'plan: '+esc(h.lastPlan)}${h.mindBy?' <span style="opacity:.6">· '+esc(h.mindBy)+'</span>':''}</div>`:''}
     <div class="bars">
@@ -4019,7 +4028,8 @@ function rivalryDay(){if(isRemote(G)||isWild(G))return;const L=living();if(L.len
   const others=islands.filter(o=>o!==G&&!isRemote(o)&&!isWild(o)&&K[o.id]&&K[o.id].visited&&living2(o)>=3);if(!others.length)return;
   for(const o of others){const r=islRel(G,o);if((K[o.id].trade||0)>0&&r<40&&R()<.05)setRel(G,o,r+4)}
   const starving=(G.stock.food||0)<2&&L.filter(h=>h.hunger>70).length>=L.length/2,boat=G.structs.some(s=>s.done&&s.purpose==='vessel'&&!s.away);
-  if(starving&&boat&&R()<.02){const o=others.filter(o=>(o.stock.food||0)>15&&islRel(G,o)<30).sort((a,b)=>(b.stock.food||0)-(a.stock.food||0))[0];if(!o)return;
+  const warlike=typeof tribesOf==='function'&&tribesOf(G).some(t=>t.motive==='conquest'&&tribeMembers(t).filter(h=>h.age>=16).length>=3);
+  if((starving||warlike)&&boat&&R()<(starving?.02:.008)){const o=others.filter(o=>(o.stock.food||0)>15&&islRel(G,o)<30).sort((a,b)=>(b.stock.food||0)-(a.stock.food||0))[0];if(!o)return;
     const took=Math.min(o.stock.food-5,10+L.length*2);o.stock.food-=took;G.stock.food=(G.stock.food||0)+took;setRel(G,o,islRel(G,o)-40);
     log(`⚔️ Hungry and desperate, people from ${G.name} sailed to ${o.name} and took ${took} food by force.`,'red',true);
     const nm=G.name;withIsland(o,()=>{log(`⚔️ Raiders from ${nm} came by boat and took ${took} food.`,'red',true);for(const h of living()){addThought(h,'raided','Our food was stolen',-8,4);addMem(h,`People from ${nm} came and took our food.`);if(R()<.15){h.health-=rr(5,15);h.cause='a raid'}}});return}
@@ -6334,7 +6344,7 @@ function nextWitness(k){const A=(G&&G.ach)||{};return ACH.filter(a=>A[a[0]]==nul
 function pauseHTML(){const L=living(),A=(G.ach)||{},got=ACH.filter(a=>A[a[0]]!=null).length,ag=G.age||0;
   return `<div class="pmBox"><div class="pmT">Paused</div><div class="pmW">${esc(G.name)} · ${AGE_ICON[ag]} ${AGES[ag]} · ${dateStr()}</div>
   <div class="pmS"><span><b>${L.length}</b>people</span><span><b>${Object.keys(G.disc||{}).filter(k=>G.disc[k]).length}</b>discoveries</span><span><b>${got}/${ACH.length}</b>witnessed</span><span><b>${(G.structs||[]).filter(s=>s.done).length+(G.huts||[]).filter(u=>u.done).length}</b>buildings</span></div>
-  <div class="pmB"><button class="btn primary" data-pm="resume">Resume</button><button class="btn" data-pm="chron">📜 Chronicle</button><button class="btn" data-pm="save">💾 Save</button><button class="btn" data-pm="gfx">⚙ Settings</button><button class="btn" data-pm="help">⌨ Controls</button><button class="btn" data-pm="photo">📷 Photo mode</button><button class="btn" data-pm="title">⏏ Title screen</button></div>
+  <div class="pmB"><button class="btn primary" data-pm="resume">Resume</button><button class="btn" data-pm="chron">📜 Chronicle</button><button class="btn" data-pm="save">💾 Save</button><button class="btn" data-pm="gfx">⚙ Settings</button><button class="btn" data-pm="help">⌨ Controls</button><button class="btn" data-pm="photo">📷 Photo mode</button><button class="btn" data-pm="tour">🎬 Camera tour</button><button class="btn" data-pm="view">🗺 ${(()=>{try{return R3.on?'Switch to 2D':'Switch to 3D'}catch(e){return'2D / 3D'}})()}</button><button class="btn" data-pm="res">🖥 Resolution <small>${esc(($('#resBtn')||{}).textContent||'')}</small></button><button class="btn" data-pm="sound">${typeof SND!=='undefined'&&SND.on?'🔊 Sound on':'🔈 Sound off'}</button><button class="btn" data-pm="title">⏏ Title screen</button></div>
   <div class="pmN"><small>NEXT TO WITNESS</small>${nextWitness(3).map(a=>`<div><span>${a[1]}</span><b>${esc(a[2])}</b> — ${esc(a[3])}</div>`).join('')||'<div>You have witnessed everything there is to witness — so far.</div>'}</div>
   <div class="pmTip">💡 ${esc(TIPS[(Math.random()*TIPS.length)|0])}</div></div>`}
 function openPause(){if(!started||AAA.pause||typeof G==='undefined'||!G)return;const P=$('#pauseMenu');AAA.pause={sp:speedIdx};setSpeed(0,true);P.innerHTML=pauseHTML();P.className='on';document.body.classList.add('paused');uiSfx('open');
@@ -6345,6 +6355,10 @@ function openPause(){if(!started||AAA.pause||typeof G==='undefined'||!G)return;c
     else if(k==='gfx'){closePause(true);$('#gfxBtn').click()}
     else if(k==='help'){closePause(true);toggleHelp(true)}
     else if(k==='photo'){closePause();$('#photoBtn').click()}
+    else if(k==='tour'){closePause();$('#tourBtn').click()}
+    else if(k==='view'){closePause();$('#r3Btn').click()}
+    else if(k==='res'){$('#resBtn').click();P.innerHTML=pauseHTML()}
+    else if(k==='sound'){$('#soundBtn').click();P.innerHTML=pauseHTML()}
     else if(k==='title'){try{saveGame()}catch(_){}location.reload()}}}
 function closePause(keepPaused){const P=$('#pauseMenu');if(!AAA.pause)return;const sp=AAA.pause.sp;AAA.pause=null;P.className='';document.body.classList.remove('paused');uiSfx('close');if(!keepPaused)setSpeed(sp||window._lastSpeed||1,true)}
 window.addEventListener('keydown',e=>{if(e.key!=='Escape'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -6363,7 +6377,7 @@ function aaaTick(){if(typeof G==='undefined'||!G||!started)return;
 function hudFlash(root){for(const s of root.querySelectorAll('span[title],.v')){const key=s.title||s.id;if(!key)continue;const v=parseFloat((s.textContent.match(/-?\d+(\.\d+)?/)||[])[0]);if(isNaN(v))continue;const p=AAA.lastVals[key];AAA.lastVals[key]=v;if(p!==undefined&&v!==p){s.classList.remove('up','dn');void s.offsetWidth;s.classList.add(v>p?'up':'dn')}}}
 {const eco=$('#eco');if(eco&&window.MutationObserver)new MutationObserver(()=>hudFlash(eco)).observe(eco,{childList:true})}
 {const tl=$('#topLeft');if(tl&&!$('#goal')){const g=document.createElement('div');g.id='goal';g.onclick=()=>openChronicle();tl.appendChild(g)}}
-{const vw=$('#viewWrap');if(vw&&!$('#menuBtn')){const b=document.createElement('button');b.id='menuBtn';b.className='glass';b.title='Menu (Esc)';b.textContent='☰';b.onclick=e=>{e.stopPropagation();AAA.pause?closePause():openPause()};vw.appendChild(b);
+{const vw=$('#viewWrap');if(vw&&!$('#menuBtn')){const b=document.createElement('button');b.id='menuBtn';b.className='glass';b.title='Menu (Esc)';b.textContent='☰';const place=()=>{const m=$('#minimapWrap');if(innerWidth>760&&m&&m.offsetWidth){b.style.setProperty('right',(m.offsetWidth+24)+'px','important');b.style.setProperty('top','14px','important')}else{b.style.removeProperty('right');b.style.removeProperty('top')}};setTimeout(place,500);addEventListener('resize',place);b.onclick=e=>{e.stopPropagation();AAA.pause?closePause():openPause()};vw.appendChild(b);
   const f=document.createElement('div');f.id='speedFlash';vw.appendChild(f)}}
 /* ---------- year in review: a short card at each new year, like a strategy game's turn summary ---------- */
 function yrSnap(){return{y:yearOf(),pop:living().length,all:G.humans.length,dead:G.humans.filter(h=>!h.alive).length,disc:Object.keys(G.disc||{}).filter(k=>G.disc[k]).length,bld:(G.structs||[]).filter(s=>s.done).length+(G.huts||[]).filter(u=>u.done).length,items:(G.items||[]).length,ach:Object.keys(G.ach||{}).length}}
@@ -6413,8 +6427,8 @@ function tribeChip(t,n){return t?`<span class="tchip" style="--tc:${t.col}" titl
 // the World tab: every island, how many live there, and which peoples they belong to
 function peoplesHTML(){const isl=islands.filter(g=>!isWild(g));let tot=0,tribes=new Set();
   const rows=isl.map(g=>{let C=[];if(!isRemote(g))C=tribeCounts(g);const n=living2(g);tot+=n;C.forEach(c=>tribes.add(c.t.id));
-    let rel='';if(C.length>1){const pr=[];for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const v=tribeRel(C[i].t,C[j].t,g),S=relStatus(v);pr.push(`<span class="pRel" style="--rc:${S[3]}">${C[i].t.sig} ${S[2]} ${C[j].t.sig} <small>${S[1]}</small></span>`)}rel=`<div class="pRels">${pr.join('')}</div>`}
-    const chiefs=C.filter(c=>c.t.chiefName).map(c=>`${c.t.sig} chief: ${esc(c.t.chiefName)}`).join(' · ');
+    let rel='';if(C.length>1){const pr=[];for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const v=tribeRel(C[i].t,C[j].t,g),Rw=(g.trel||{})[relKey(C[i].t.id,C[j].t.id)],S=Rw&&Rw.war?[0,'at war','⚔️','#ef4444']:relStatus(v);pr.push(`<span class="pRel" style="--rc:${S[3]}">${C[i].t.sig} ${S[2]} ${C[j].t.sig} <small>${S[1]}</small></span>`)}rel=`<div class="pRels">${pr.join('')}</div>`}
+    const chiefs=C.map(c=>{const mo=c.t.motive&&MOTIVES[c.t.motive];return`<div>${c.t.sig} <b>${esc(c.t.name)}</b>${mo?` · ${mo[0]} ${mo[1]}`:''}${c.t.chiefName?` · chief ${esc(c.t.chiefName)}`:''}${c.t.why?`<br><small>${esc(c.t.why)}</small>`:''}</div>`}).join('');
     return`<div class="pRow ${g===viewI?'on':''}" data-isle="${esc(g.id)}"><div class="pTop"><b>${esc(g.name)}</b><span>${n} ${n===1?'person':'people'}</span></div><div class="pTr">${C.length?C.map(c=>tribeChip(c.t,c.n)).join(''):isRemote(g)?'<i>a friend\'s island</i>':n?'':'<i>no one lives here now</i>'}</div>${rel}${chiefs?`<div class="pChief">${chiefs}</div>`:''}</div>`}).join('');
   return`<h4>PEOPLES OF THE WORLD <span class="pSum">${tot} living · ${tribes.size} ${tribes.size===1?'tribe':'tribes'}</span></h4>${rows}`}
 function peoplesTick(){if(typeof islands==='undefined'||!started)return;for(const g of islands)if(!isRemote(g)&&!isWild(g))withIsland(g,tribesEnsure);useIsland(viewI);try{if(viewI)terrTick(viewI)}catch(e){console.warn(e)}
@@ -6431,15 +6445,16 @@ function chiefOf(t){const M=tribeMembers(t).filter(h=>h.age>=18);if(!M.length)re
 function tribesRelDay(){const T=tribesOf(G).filter(t=>tribeMembers(t).length);G.trel=G.trel||{};
   // chiefs
   for(const t of T){const c=chiefOf(t);if(c&&c.id!==t.chief){const was=t.chief;t.chief=c.id;t.chiefName=c.name;if(was)log(`${t.sig} ${c.name} is now looked to as chief of the ${t.name}.`,'cyan',true);addMem(c,`My people look to me now.`)}}
+  const SM=tribeCharacterDay(T);
   const L=living().filter(h=>!h.away),hungry=L.length&&L.filter(h=>h.hunger>55).length>=L.length/2&&(G.stock.food||0)<L.length;
   for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length;j++){const a=T[i],b=T[j],A=tribeMembers(a),B=tribeMembers(b),k=relKey(a.id,b.id);let R0=G.trel[k];
     if(!R0)R0=G.trel[k]={v:(a.from===b.id||b.from===a.id)?35:0,st:'',since:G.tick};
     let sum=0,n=0,mar=0,kin=0;for(const x of A)for(const y of B){sum+=(x.rel[y.id]||0)+(y.rel[x.id]||0);n+=2;if(x.partner===y.id)mar++;if(x.parents.includes(y.id)||y.parents.includes(x.id)||x.parents.some(p=>y.parents.includes(p)))kin++}
     const ax=A.reduce((s,h)=>s+h.x,0)/A.length,ay=A.reduce((s,h)=>s+h.y,0)/A.length,bx=B.reduce((s,h)=>s+h.x,0)/B.length,by=B.reduce((s,h)=>s+h.y,0)/B.length,near=Math.hypot(ax-bx,ay-by)<16;
-    const target=clamp((n?sum/n:0)*.7+mar*14+Math.min(kin,4)*7-(hungry&&near?28:0),-100,100);R0.v=clamp(R0.v+(target-R0.v)*.07,-100,100);
+    const target=clamp((n?sum/n:0)*.7+mar*14+Math.min(kin,4)*7-(hungry&&near?28:0),-100,100);if(!R0.war)R0.v=clamp(R0.v+(target-R0.v)*.07,-100,100);{const r=tribePairDay(a,b,R0,SM.get(a),SM.get(b));if(r==='gone')return}
     // things that happen between them
     const st=relStatus(R0.v);
-    if(st[1]==='feud'&&R()<(hungry?.18:.06)){const x=A[(R()*A.length)|0],y=B.filter(y=>y.age>=14).sort((p,q)=>dist(p,x)-dist(q,x))[0];if(x&&y&&x.age>=14&&dist(x,y)<20){const d1=rr(3,10),d2=rr(3,10);x.health-=d1;y.health-=d2;x.cause=y.cause=`a fight between the ${a.name} and the ${b.name}`;
+    if(R0.war){}else if(st[1]==='feud'&&R()<(hungry?.18:.06)){const x=A[(R()*A.length)|0],y=B.filter(y=>y.age>=14).sort((p,q)=>dist(p,x)-dist(q,x))[0];if(x&&y&&x.age>=14&&dist(x,y)<20){const d1=rr(3,10),d2=rr(3,10);x.health-=d1;y.health-=d2;x.cause=y.cause=`a fight between the ${a.name} and the ${b.name}`;
       x.rel[y.id]=clamp((x.rel[y.id]||0)-15,-100,100);y.rel[x.id]=clamp((y.rel[x.id]||0)-15,-100,100);addThought(x,'fight'+y.id,`Fought with ${y.name}`,-8,4);addThought(y,'fight'+x.id,`Fought with ${x.name}`,-8,4);addMem(x,`${y.name} of the ${b.name} and I came to blows.`);addMem(y,`${x.name} of the ${a.name} and I came to blows.`);
       log(`⚔️ ${x.name} of the ${a.name} and ${y.name} of the ${b.name} came to blows.`,'red',true);R0.v=clamp(R0.v-4,-100,100)}}
     else if(st[1]==='wary'&&R()<.04){const x=A[(R()*A.length)|0],y=B[(R()*B.length)|0];if(x&&y){addThought(x,'distrust'+b.id,`I don't trust the ${b.name}`,-3,3);addThought(y,'distrust'+a.id,`I don't trust the ${a.name}`,-3,3);log(`😠 The ${a.name} and the ${b.name} quarrelled over hunting grounds.`,'red',false);R0.v=clamp(R0.v-3,-100,100)}}
@@ -6451,11 +6466,11 @@ function tribesRelDay(){const T=tribesOf(G).filter(t=>tribeMembers(t).length);G.
       log(`${S[2]} ${txt}`,ns==='feud'||ns==='wary'?'red':'gold',ns==='allied'||ns==='feud');if((ns==='allied'||ns==='feud')&&typeof moment==='function')moment({kind:'first',icon:S[2],title:ns==='allied'?'An Alliance':'A Feud',sub:txt,h:A[0]})}}
     // two small allied peoples may become one
     if(ns==='allied'&&G.tick-R0.since>24*DPY&&Math.min(A.length,B.length)<=4&&R()<.08){const big=A.length>=B.length?a:b,small=big===a?b:a;for(const h of living())if(h.tribe===small.id)h.tribe=big.id;delete G.trel[k];
-      log(`🤝 The ${small.name} have joined the ${big.name}. They are one people now.`,'gold',true);if(typeof moment==='function')moment({kind:'first',icon:big.sig,title:'One People',sub:`The ${small.name} joined the ${big.name}`,h:A[0]});return}}}
+      log(`🤝 The ${small.name} have joined the ${big.name}. They are one people now.`,'gold',true);if(typeof moment==='function')moment({kind:'first',icon:big.sig,title:'One People',sub:`The ${small.name} joined the ${big.name}`,h:A[0]});return}};try{rebellionDay()}catch(e){console.warn(e)}}
 // AI minds hear about their people and their neighbours
 if(typeof mindUser==='function'){const _mu=mindUser;mindUser=function(h,...a){const s=_mu(h,...a);try{const t=tribeOf(h);if(!t)return s;const M=tribeMembers(t),c=t.chief&&byId(t.chief);
   const others=tribesOf(G).filter(o=>o!==t&&tribeMembers(o).length).map(o=>{const st=relStatus(tribeRel(t,o))[1];return`the ${o.name} (${tribeMembers(o).length}): ${st==='feud'?'there is a feud between you':st==='wary'?'you are wary of them':st==='allied'?'they are your allies':st==='friendly'?'you are on good terms':'you keep apart'}`});
-  return s+`\nYOUR PEOPLE: you are one of the ${t.name}, ${M.length} of you${c?c===h?'; the others look to you as chief':`; ${c.name} is looked to as chief`:''}.${others.length?' Other peoples here: '+others.join('; ')+'.':''}`}catch(e){return s}}}
+  const mo=t.motive&&MOTIVES[t.motive];return s+`\nYOUR PEOPLE: you are one of the ${t.name}, ${M.length} of you${c?c===h?'; the others look to you as chief':`; ${c.name} is looked to as chief`:''}.${mo?` Lately ${mo[2]}${t.why?' ('+t.why+')':''}.`:''}${h.origTribe?' You were born to another people, conquered by these.':''}${others.length?' Other peoples here: '+others.join('; ')+'.':''}`}catch(e){return s}}}
 /* ---------- territory: the land around each people's homes, drawn softly on the ground ---------- */
 function terrBuild(g){const n=g.N||N,S=3,W=(n+1)*S,own=new Int8Array(W*W).fill(-1),T=tribesOf(g),src=[];const id2i=new Map(T.map((t,i)=>[t.id,i]));
   const tribeOfId=id=>{const h=g.humans.find(x=>x.id===id);return h&&h.alive?id2i.get(h.tribe):undefined};
@@ -6472,10 +6487,128 @@ function terrBuild(g){const n=g.N||N,S=3,W=(n+1)*S,own=new Int8Array(W*W).fill(-
   const E2=new Float32Array(W*W);for(let y=0;y<W;y++)for(let x=0;x<W;x++){let s=0,c=0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const X=x+k,Y=y+j;if(X<0||Y<0||X>=W||Y>=W)continue;const w=(j||k)?(j&&k?.5:.75):1;s+=edge[Y*W+X]*w;c+=w}E2[y*W+x]=s/c;
     const i=y*W+x;if(own[i]<0&&E2[i]>0){for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const X=x+k,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<W&&own[Y*W+X]>=0){D.set(col[own[Y*W+X]],i*4);D[i*4]=D[i*4]|1;break}}}}
   for(let i=0;i<W*W;i++)D[i*4+3]=Math.min(255,Math.round(Math.min(1,E2[i]*1.8)*255));
-  return{W,D,n}}
+  const area={};for(let i=0;i<W*W;i++)if(own[i]>=0){const id=T[own[i]].id;area[id]=(area[id]||0)+1/(S*S)}
+  return{W,D,n,area}}
 const T_WATER=()=>T.WATER,T_DEEP=()=>T.DEEP;
 function terrTick(g){if(isRemote(g)||isWild(g))return;const sig=(g.huts||[]).length+'|'+(g.structs||[]).length+'|'+Math.floor((g.tick||0)/24)+'|'+tribesOf(g).map(t=>t.id+t.col).join(',')+'|'+g.humans.filter(h=>h.alive).map(h=>h.tribe).join(',');
   if(g._terrSig===sig)return;g._terrSig=sig;withIsland(g,()=>{g._terrMap=terrBuild(g);g._terrV=(g._terrV||0)+1})}
+/* =====================================================================================
+   EACH PEOPLE'S CHARACTER — different every game, and it changes with them.
+   A tribe's leanings (war, trade, faith, tradition) start from its founders' temperaments and
+   drift with what is actually happening: hunger or plenty, crowding, grievances, their chief,
+   their faith, and their way of life (foragers, farmers, sailors, metalworkers). From those
+   leanings comes what they want: peace, trade, to spread their faith, to keep apart, to grow,
+   or to conquer. What they want shapes how they meet their neighbours — never you.
+   ===================================================================================== */
+const MOTIVES={peace:['🕊','Peaceful','they want to live and let live'],trade:['⚖️','Traders','they seek exchange with their neighbours'],zeal:['🔥','Zealous','they want others to believe as they do'],
+  isolate:['🛡','Keep apart','they want to be left alone'],expand:['🌱','Expanding','they need more land'],conquest:['⚔️','Conquerors','they mean to take what others have']};
+const WEAP=['hunting','archery','metallurgy','throwing','tools','spears'];
+function tribeStats(t){const M=tribeMembers(t),A=M.filter(h=>h.age>=16),kn=new Set();M.forEach(h=>Object.keys(h.knows).forEach(k=>kn.add(k)));
+  const wf=1+WEAP.filter(k=>kn.has(k)).length*.25,hunger=M.length?M.reduce((s,h)=>s+h.hunger,0)/M.length:0,faith=M.length?M.reduce((s,h)=>s+(h.faith||0),0)/M.length/100:0;
+  const bel=new Map();M.forEach(h=>(h.beliefs||[]).forEach(b=>bel.set(b.text,(bel.get(b.text)||0)+1)));const creed=[...bel].filter(([,n])=>n>=Math.max(2,M.length*.4)).map(([t])=>t);
+  const area=(G._terrMap&&G._terrMap.area&&G._terrMap.area[t.id])||0,crowd=area?clamp(M.length/(area/40)-1,0,1):0,farm=M.filter(h=>h.knows.farming).length/Math.max(1,M.length);
+  const boats=(G.structs||[]).some(s=>s.done&&s.purpose==='vessel'&&M.some(h=>h.name===s.byName)),adv=kn.size;
+  return{M,A,kn,wf,str:A.length*wf*(M.length?M.reduce((s,h)=>s+h.health,0)/M.length/100:0),hunger,faith,creed,crowd,farm,boats,adv}}
+function ensureEthos(t){if(t.eth)return;const M=tribeMembers(t),f=M.find(h=>h.name===t.founder)||M[0]||{tr:{bold:.5,kindness:.5,curiosity:.8,skeptic:.5}},tr=f.tr||{};
+  t.eth={war:clamp((tr.bold||.5)*.45-(tr.kindness||.5)*.35+.2+(R()-.5)*.35,0,1),trade:clamp((tr.curiosity||.8)*.35+(tr.kindness||.5)*.25+(R()-.5)*.35,0,1),faith:clamp(.2+(1-(tr.skeptic||.5))*.3+(R()-.5)*.3,0,1),trad:clamp(.35+(R()-.5)*.5,0,1)};t.griev=t.griev||0;t.tradeOk=t.tradeOk||0;t.bias=t.bias||{war:(R()-.5)*.5,trade:(R()-.5)*.5,faith:(R()-.5)*.4,trad:(R()-.5)*.4}}
+function tribeCharacterDay(T){const all=T.map(t=>[t,tribeStats(t)]);const avgStr=all.reduce((s,[,x])=>s+x.str,0)/Math.max(1,all.length);
+  for(const[t,S]of all){ensureEthos(t);const e=t.eth,c=t.chief&&byId(t.chief),ctr=c&&c.tr||{bold:.5,kindness:.5,skeptic:.5};
+    const avgT=k=>S.M.length?S.M.reduce((s,h)=>s+((h.tr&&h.tr[k])??.5),0)/S.M.length:.5,B=t.bias||{war:0,trade:0,faith:0,trad:0};
+    const scarce=clamp((S.hunger-40)/40,0,1),plenty=clamp(((G.stock.food||0)/Math.max(1,living().length)-3)/8,0,1)*(1-scarce),edge=clamp((S.str/Math.max(.1,avgStr))-1,0,1);
+    const tWar=clamp(.22+B.war+ctr.bold*.2-ctr.kindness*.15+(avgT('temper')-.5)*.4+(avgT('bold')-.5)*.15-(avgT('kindness')-.6)*.35+scarce*.3+t.griev*.35+edge*.2+S.crowd*.2-clamp(t.tradeOk/12,0,.12)-S.farm*.06,0,1);
+    const tTrade=clamp(.15+B.trade+plenty*.25+(S.boats?.15:0)+(S.kn.has('language')?.1:0)+ctr.kindness*.1+(avgT('kindness')-.6)*.3+(avgT('curiosity')-.8)*.4+clamp(t.tradeOk/12,0,.12)+S.farm*.1-e.war*.3,0,1);
+    const tFaith=clamp(B.faith+S.faith*.8+(S.creed.length?.15:0)+(.5-avgT('skeptic'))*.3,0,1),tTrad=clamp(.6+B.trad-S.adv*.012+(c?(1-(ctr.curiosity||.8))*.3:0),0,1);
+    const k=.05;e.war+=(tWar-e.war)*k;e.trade+=(tTrade-e.trade)*k;e.faith+=(tFaith-e.faith)*k;e.trad+=(tTrad-e.trad)*k;t.griev=Math.max(0,t.griev*.985-.002);
+    // what they want, and why
+    const why=[];let m='peace';
+    if(e.war>.55&&S.A.length>=2){m='conquest';if(scarce>.3)why.push('hungry');if(t.griev>.3)why.push('nursing old wounds');if(edge>.2)why.push('stronger than their neighbours');if(ctr.bold>.7)why.push(`led by bold ${c?c.name:'elders'}`)}
+    else if(S.crowd>.5&&e.war>.3){m='expand';why.push('crowded on their land')}
+    else if(e.faith>.6&&S.creed.length){m='zeal';why.push(`fervent in their belief that “${S.creed[0]}”`)}
+    else if(e.trade>.5){m='trade';if(plenty>.3)why.push('with food to spare');if(S.boats)why.push('they have boats');if(t.tradeOk>2)why.push('past trade went well')}
+    else if(e.trad>.65&&e.trade<.3){m='isolate';why.push('holding to their old ways')}
+    if(!why.length)why.push(m==='peace'?'content as they are':'');
+    if(t.motive!==m){const was=t.motive;t.motive=m;t.why=why.filter(Boolean).join(', ');t.motiveT=G.tick;if(was){const M2=MOTIVES[m];log(`${M2[0]} The ${t.name} have changed: ${M2[2]}${t.why?' — '+t.why:''}.`,m==='conquest'?'red':'gold',m==='conquest'||m==='trade');
+        if(m==='conquest'&&typeof moment==='function')moment({kind:'first',icon:'⚔️',title:`The ${t.name} turn to war`,sub:t.why||'',h:S.A[0]})}}else t.why=why.filter(Boolean).join(', ');
+    t._S=null}
+  return new Map(all)}
+// how two peoples meet, given what each wants
+function tribePairDay(a,b,R0,SA,SB){const ma=a.motive||'peace',mb=b.motive||'peace',A=SA.M,B=SB.M,v=R0.v;
+  // faith: shared belief draws peoples together; rival fervent faiths pull them apart
+  const shared=SA.creed.filter(x=>SB.creed.includes(x)).length;if(shared)R0.v=clamp(v+1.2*shared,-100,100);else if(SA.creed.length&&SB.creed.length&&a.eth.faith>.5&&b.eth.faith>.5)R0.v=clamp(v-1.5,-100,100);
+  // ---- war ----
+  if(R0.war){const W=R0.war,att=W.by===a.id?a:b,def=att===a?b:a,SAt=att===a?SA:SB,SDf=att===a?SB:SA;W.days=(W.days||0)+1;
+    if(R()<.45){const x=SAt.A[(R()*SAt.A.length)|0],y=SDf.A.sort((p,q)=>dist(p,x)-dist(q,x))[0];if(x&&y){const hit=(p,q,wf)=>{const d=rr(5,16)*wf;q.health-=d;q.cause=`war with the ${p.tribe===att.id?att.name:def.name}`;addThought(q,'war','We are at war',-10,6)};
+      const ax=SAt.wf*(.8+R()*.6),dx=SDf.wf*(.9+R()*.6);hit(x,y,ax/Math.max(.5,dx));hit(y,x,dx/Math.max(.5,ax));W.dmgA=(W.dmgA||0)+(dx);W.dmgD=(W.dmgD||0)+ax;def.griev=clamp(def.griev+.06,0,1);
+      log(`⚔️ Warriors of the ${att.name} clashed with the ${def.name}: ${x.name} against ${y.name}.`,'red',false)}}
+    const ratio=SAt.str/Math.max(.1,SDf.str);
+    if(SDf.A.length===0||(ratio>2.4&&W.days>6&&R()<.25)){// the defenders are overcome
+      for(const h of SDf.M){h.origTribe=def.id;h.tribe=att.id;addThought(h,'conquered',`The ${att.name} conquered my people`,-14,40);addMem(h,`The ${att.name} conquered us. We live under them now.`)}
+      for(const h of SAt.M)addThought(h,'victory',`We overcame the ${def.name}`,6,6);delete G.trel[relKey(a.id,b.id)];att.bias.war=clamp((att.bias.war||0)+(R()<.5?.1:-.1),-.4,.4);
+      log(`🏴 The ${att.name} have conquered the ${def.name}. Their people now live under ${att.chiefName||'the '+att.name+' chiefs'}.`,'red',true);if(typeof moment==='function')moment({kind:'first',icon:'🏴',title:'Conquest',sub:`The ${att.name} conquered the ${def.name}`,h:SAt.A[0]});return 'gone'}
+    const weary=(W.dmgA||0)>(W.dmgD||0)*1.4||att.eth.war<.4||W.days>40;if(weary&&R()<.2){delete R0.war;R0.v=-30;att.eth.war=clamp(att.eth.war-.2,0,1);
+      log(`🕊 Worn down by fighting, the ${att.name} and the ${def.name} made peace. Old wounds remain.`,'gold',true);for(const h of A.concat(B))addThought(h,'peace'+a.id+b.id,'The war is over',8,6)}
+    return}
+  const want=(m,o)=>m==='conquest'||(m==='expand'&&v<10);
+  for(const[att,def,Sa,Sd]of[[a,b,SA,SB],[b,a,SB,SA]]){if(!want(att.motive)||v>25)continue;const ratio=Sa.str/Math.max(.1,Sd.str);
+    if(ratio>1.15&&R()<(att.motive==='conquest'?.1:.04)*(1+att.griev)){R0.war={by:att.id,since:G.tick,days:0};R0.v=Math.min(R0.v,-70);
+      log(`⚔️ The ${att.name} have gone to war against the ${def.name}${att.why?' — '+att.why:''}.`,'red',true);if(typeof moment==='function')moment({kind:'first',icon:'⚔️',title:'War',sub:`The ${att.name} march against the ${def.name}`,h:Sa.A[0]});
+      for(const h of Sd.M)addMem(h,`The ${att.name} have come to fight us.`);return}}
+  // ---- trade: knowledge, things they made, and food for the hungry ----
+  const tradeWill=((a.eth.trade+b.eth.trade)/2)*(ma==='isolate'||mb==='isolate'?.2:1)*(v<-20?.2:1);
+  if(R()<tradeWill*.3){const x=A[(R()*A.length)|0],y=B[(R()*B.length)|0];if(x&&y&&x.age>=12&&y.age>=12){const got=[];
+    const teach=(p,q,t2)=>{if(R()<t2.eth.trad*.7)return;const ks=Object.keys(p.knows).filter(k=>!q.knows[k]&&KNOW[k]&&(KNOW[k].req||[]).every(r=>q.knows[r]));if(ks.length){const k=ks[(R()*ks.length)|0];learn(q,k,`traded with the ${tribeOf(p).name}`);got.push(`${q.name} learned ${KNOW[k].name.toLowerCase()}`)}};
+    teach(x,y,b);teach(y,x,a);if(x.hunger>60&&y.hunger<40){x.hunger=Math.max(0,x.hunger-25);got.push(`${x.name} was given food`)}else if(y.hunger>60&&x.hunger<40){y.hunger=Math.max(0,y.hunger-25);got.push(`${y.name} was given food`)}
+    if((x.items||[]).length&&(y.items||[]).length&&R()<.5){const i1=x.items.pop(),i2=y.items.pop();x.items.push(i2);y.items.push(i1);got.push('they swapped things they had made')}
+    x.rel[y.id]=clamp((x.rel[y.id]||0)+6,-100,100);y.rel[x.id]=clamp((y.rel[x.id]||0)+6,-100,100);R0.v=clamp(R0.v+3,-100,100);a.tradeOk++;b.tradeOk++;addThought(x,'trade','A good exchange',4,2);addThought(y,'trade','A good exchange',4,2);
+    log(`🔄 The ${a.name} and the ${b.name} met to trade${got.length?': '+got.join('; '):''}.`,'green',got.length>0)}}
+  // ---- faith spreading ----
+  for(const[z,o,Sz,So]of[[a,b,SA,SB],[b,a,SB,SA]]){if(z.motive!=='zeal'||!Sz.creed.length||R()>.08)continue;const y=So.M.filter(h=>h.age>=10)[(R()*So.M.length)|0];if(!y)continue;
+    if((y.faith||0)<40&&(o.eth.faith<.5||R()<.3)){if(addBelief(y,Sz.creed[0],`the ${z.name}`)){log(`🔥 ${y.name} of the ${o.name} came to believe what the ${z.name} believe: “${Sz.creed[0]}”`,'gold',false);R0.v=clamp(R0.v+2,-100,100)}}
+    else{R0.v=clamp(R0.v-4,-100,100);log(`🔥 The ${z.name} pressed their faith on the ${o.name}, who would not listen.`,'red',false)}}}
+// conquered people may rise up again
+function rebellionDay(){const L=living().filter(h=>!h.away&&h.origTribe&&h.origTribe!==h.tribe);if(L.length<3)return;const by=new Map();L.forEach(h=>{const k=h.origTribe+'>'+h.tribe;by.set(k,(by.get(k)||[]).concat(h))});
+  for(const[k,grp]of by){const ad=grp.filter(h=>h.age>=16);if(ad.length<2)continue;const rul=tribeById(G,grp[0].tribe);if(!rul)continue;const c=rul.chief&&byId(rul.chief);const discontent=ad.reduce((s,h)=>s-(c?(h.rel[c.id]||0):0)+(h.mood<45?20:0),0)/ad.length;
+    if(discontent>8&&R()<.05){const old=tribeById(G,grp[0].origTribe);let nt=old;if(!old||tribesOf(G).filter(t=>t.id===old.id).length===0)nt=newTribe(G,ad[0],rul.id);for(const h of grp){h.tribe=nt.id;delete h.origTribe}
+      G.trel[relKey(nt.id,rul.id)]={v:-75,st:'feud',since:G.tick};nt.griev=.6;log(`🔥 ${ad[0].name} has led the ${nt.name} to rise up and break free of the ${rul.name}!`,'red',true);
+      if(typeof moment==='function')moment({kind:'first',icon:'🔥',title:'Rebellion',sub:`The ${nt.name} break free of the ${rul.name}`,h:ad[0]});return}
+    else if(discontent<-25)for(const h of grp)if(R()<.1)delete h.origTribe}}
+
+/* =====================================================================================
+   NATURE AND NURTURE: everyone is born with a temperament from their parents (nature), and
+   life reshapes it (nurture). Violence hardens, loss marks, hunger makes people grasping,
+   kindness softens, discovery emboldens, faith quiets doubt. Children are shaped most, elders
+   least. Who they become then drives what they do: the generous share, the desperate steal,
+   the quick-tempered fight — and every act shapes the people it touches in turn.
+   ===================================================================================== */
+const SHAPE=[[/fight|war|blows|raid|conquer|attack|stole/i,{kindness:-.012,bold:.004,temper:.02},'hardened by violence'],
+  [/ died|death|lost /i,{kindness:.004,bold:-.006,temper:.004,skeptic:.006},'marked by loss'],
+  [/hungry|starv|no food|food was/i,{kindness:-.006,temper:.008},'shaped by hunger'],
+  [/feast|meal|exchange|chose|peace|cared for|shared|healed|thank|tended|friend/i,{kindness:.01,temper:-.01},'softened by kindness'],
+  [/discover|invent|made a/i,{curiosity:.01,bold:.006},'emboldened by discovery'],
+  [/victory|overcame|proud/i,{bold:.012,kindness:-.004},'proud in victory'],
+  [/pray|sign|glowing|believe|words/i,{skeptic:-.008},'touched by faith'],
+  [/lonely|alone|nobody/i,{kindness:-.003,temper:.004,curiosity:-.003},'hardened by loneliness']];
+function ensureTemper(h){h.tr=h.tr||{};if(h.tr.temper===undefined){const par=(h.parents||[]).map(byId).filter(p=>p&&p.tr&&p.tr.temper!==undefined);
+  h.tr.temper=clamp(par.length?par.reduce((s,p)=>s+p.tr.temper,0)/par.length+rr(-.12,.12):.5-((h.tr.kindness??.6)-.6)*.7+rr(-.15,.15),.05,1)}}
+function shapeDay(){for(const h of living()){if(h.away)continue;ensureTemper(h);const youth=h.age<14?2.5:h.age<25?1.3:h.age>45?.5:1,act=(h.thoughts||[]).filter(t=>t.until>G.tick);h.shape=h.shape||{};
+  for(const t of act){const w=Math.min(2,Math.abs(t.val||0)/8)*youth;for(const[re,d,lab]of SHAPE){if(!re.test(' '+t.text+' '))continue;for(const k in d)h.tr[k]=clamp((h.tr[k]??.5)+d[k]*w,.03,1);h.shape[lab]=(h.shape[lab]||0)+w;break}}
+  for(const k in h.shape)h.shape[k]*=.995}}
+// what they do, because of who they are
+function deedsDay(){const L=living().filter(h=>!h.away&&h.age>=10);for(const h of L){ensureTemper(h);const tr=h.tr;
+  if(tr.kindness>.72&&h.hunger<35&&R()<.25){const o=L.filter(o=>o!==h&&o.hunger>65&&dist(o,h)<9).sort((a,b)=>b.hunger-a.hunger)[0];if(o){o.hunger=Math.max(0,o.hunger-22);h.hunger+=8;o.rel[h.id]=clamp((o.rel[h.id]||0)+10,-100,100);h.rel[o.id]=clamp((h.rel[o.id]||0)+4,-100,100);
+      addThought(o,'given'+h.id,`${h.name} shared food with me`,6,3);addMem(o,`${h.name} shared food with me when I was hungry.`);if(R()<.35)log(`🤲 ${h.name} shared food with a hungry ${o.name}.`,'green',false)}}
+  if(tr.kindness<.32&&h.hunger>65&&R()<.2){const o=L.filter(o=>o!==h&&o.hunger<40&&dist(o,h)<9&&(h.rel[o.id]||0)<30)[0];if(o){h.hunger=Math.max(0,h.hunger-22);o.hunger+=15;o.rel[h.id]=clamp((o.rel[h.id]||0)-25,-100,100);
+      addThought(o,'stolen'+h.id,`${h.name} stole my food`,-7,4);addMem(o,`${h.name} took my food.`);addMem(h,`I took food from ${o.name}. I was so hungry.`);log(`🫳 ${h.name} took food from ${o.name}.`,'red',false)}}
+  if(tr.temper>.72&&R()<.12){const o=L.filter(o=>o!==h&&(h.rel[o.id]||0)<-35&&dist(o,h)<5)[0];if(o){const d1=rr(2,8),d2=rr(2,8)*(.6+tr.bold*.6);h.health-=d1;o.health-=d2;h.cause=o.cause='a fight';
+      h.rel[o.id]=clamp((h.rel[o.id]||0)-10,-100,100);o.rel[h.id]=clamp((o.rel[h.id]||0)-15,-100,100);addThought(h,'fight'+o.id,`I fought ${o.name}`,-5,3);addThought(o,'fight'+h.id,`${h.name} attacked me`,-8,4);
+      addMem(o,`${h.name} attacked me in anger.`);log(`💢 ${h.name} lost their temper and struck ${o.name}.`,'red',false)}}
+  if(tr.kindness>.65&&R()<.1){const o=L.filter(o=>o!==h&&o.health<55&&dist(o,h)<8)[0];if(o){o.health=Math.min(100,o.health+6);o.rel[h.id]=clamp((o.rel[h.id]||0)+8,-100,100);addThought(o,'tended'+h.id,`${h.name} tended my wounds`,5,3)}}}}
+// the words life has written on a person
+function shapeWords(h){ensureTemper(h);const tr=h.tr,w=[];if(tr.kindness>.78)w.push('kind-hearted');else if(tr.kindness<.3)w.push('hard and grasping');if(tr.temper>.72)w.push('quick to anger');else if(tr.temper<.2)w.push('slow to anger');
+  if(tr.bold>.8)w.push('fearless');else if(tr.bold<.3)w.push('wary');if(tr.skeptic>.75)w.push('doubting');else if(tr.skeptic<.25)w.push('trusting');if(tr.curiosity>.92)w.push('endlessly curious');
+  const sh=Object.entries(h.shape||{}).filter(([,v])=>v>1.5).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>k);return{w,sh}}
+function shapeLine(h){const{w,sh}=shapeWords(h);if(!w.length&&!sh.length)return'';return`<div class="shapeL">${w.length?`<b>${w.join(' · ')}</b>`:''}${sh.length?`<span>${sh.join(' · ')}</span>`:''}</div>`}
+if(typeof mindUser==='function'){const _mu2=mindUser;mindUser=function(h,...a){const s=_mu2(h,...a);try{const{w,sh}=shapeWords(h);if(!w.length&&!sh.length)return s;return s+`\nWHO LIFE HAS MADE YOU: ${w.join(', ')}${sh.length?(w.length?'; ':'')+sh.join(', '):''}. Act as the person you have become.`}catch(e){return s}}}
 
 /* ---------------- wiring ---------------- */
 const personaOpts=Object.entries(PERSONAS).map(([k,P])=>`<option value="${k}">${P.icon} ${P.name}</option>`).join('');
