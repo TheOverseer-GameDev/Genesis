@@ -465,7 +465,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v49 water & sky</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v50 fire</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -473,6 +473,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v50</b> · FIRE: flames now rise in layered, licking tongues with a hot core over a glowing, pulsing ember bed; smoke bends and drifts with the wind; blackened charcoal marks stay where old fires burned</li>
       <li><b>v49</b> · WATER & SKY: waves curl and break into white water on the beaches and leave a lingering wash line; foam lines run along river banks; water near the shore mirrors the dark of the land; clouds glow orange from beneath at sunrise and sunset with silver linings toward the sun; the moon waxes and wanes through its phases</li>
       <li><b>v48</b> · PHOTO MODE (📷 button): the world fills the whole screen with every panel hidden, to look around and take pictures; things out of view are no longer drawn so it runs faster; river cascades now show only as foam riding over the rocks</li>
       <li><b>v47</b> · SETTLEMENTS: every home's yard fills with the life of its family — a chopping block with the axe left in it and chips around, tools leaning on the wall, a vegetable patch once they farm, drying racks hung with fish and hides, washing flapping on a line once they weave, a torch on a post after dark; fences around the fields and stepping stones along well-worn paths; smoke and spray now dim with the night</li>
@@ -910,6 +911,7 @@ function simTick(){
   const es2=effSeason(),tC=G.wx?G.wx.temp:15,rate=[1/22,1/18,1/34,1/110][es2]*(1+catB('farm'))*(isRaining()?2.2:1)*(tC<5?0:tC<10?.4:1)*(G.wx&&G.wx.wet<.15&&es2===1?.4:1);
   for(const b of G.bushes)if(b.fruit<3){b.grow+=rate;if(b.grow>=1){b.grow=0;b.fruit++}}
   for(const f of G.fires)f.fuel-=isRaining()?3:1;
+  for(const f of G.fires)if(f.fuel<=0&&!f.wild){G.burnt=G.burnt||[];if(!G.burnt.some(b=>b.x===f.x&&b.y===f.y)){G.burnt.push({x:f.x,y:f.y});if(G.burnt.length>12)G.burnt.shift()}}
   G.fires=G.fires.filter(f=>f.fuel>0);
   lightningTick();if(G.tick%6===0&&typeof structsWeather==='function')structsWeather();
   animalsTick();
@@ -4865,8 +4867,12 @@ const FS_BB=`#version 300 es
 precision highp float;in vec2 vQ;in vec4 vD;uniform float uTime;uniform float uType;uniform float uLin;uniform float uLit;out vec4 o;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 q=vQ;if(uType<.5){float y=q.y+.5;float n=nz(vec2(q.x*4.+vD.x*10.,y*5.-uTime*6.))*.35;float w=(1.-y)*.5*(1.+n);float f=smoothstep(w,w-.18,abs(q.x+n*.15*y));f*=smoothstep(1.,.55,y)*smoothstep(0.,.08,y);
-vec3 c=mix(vec3(1.,.35,.05),vec3(1.,.95,.6),smoothstep(.25,.9,f)*(1.-y));if(uLin>.5)c=pow(c,vec3(2.2))*2.6;o=vec4(c*f*1.4,f);}
+void main(){vec2 q=vQ;if(uType<.5){float y=q.y+.5,sd=vD.x*10.;float t=uTime*(5.5+vD.x*2.);
+  float n1=nz(vec2(q.x*3.+sd,y*4.-t)),n2v=nz(vec2(q.x*7.+sd*2.,y*8.-t*1.6)),n3v=nz(vec2(q.x*14.-sd,y*15.-t*2.3));float turb=n1*.55+n2v*.3+n3v*.15;
+  float sway=sin(t*.4+sd)*.08*y;float xx=q.x+sway+(turb-.5)*.35*y;
+  float w=(1.-y)*(.42+.18*n1);float body=smoothstep(w,w-.16,abs(xx))*smoothstep(1.,.35,y+turb*.25)*smoothstep(0.,.06,y);
+  float core=smoothstep(w*.45,0.,abs(xx))*smoothstep(.55,.05,y+n2v*.15);float tongues=smoothstep(.55,.8,turb)*smoothstep(.95,.4,y)*smoothstep(w+.05,w-.08,abs(xx))*.6;
+  float f=clamp(body+tongues,0.,1.);vec3 c=mix(vec3(.75,.16,.02),vec3(1.,.52,.1),smoothstep(.1,.6,f))+vec3(1.,.75,.35)*core*.45;if(uLin>.5)c=pow(c,vec3(2.2))*1.6;o=vec4(c*f,f*.9);}
 else if(uType<1.5){float r=length(q)+(nz(q*5.+vD.x*7.)-.5)*.15;float a=smoothstep(.5,.1,r)*vD.z;vec3 sc=mix(vec3(.55,.55,.58),vec3(.95,.97,1.),vD.y)*uLit;if(uLin>.5)sc=pow(sc,vec3(2.2))*1.3;o=vec4(sc*a,a);}
 else if(uType<2.5){float r=length(q);float a=smoothstep(.5,0.,r);a*=a*vD.z;o=vec4(vec3(vD.x,vD.y,vD.w)*uLit*a,a);}
 else{float a=smoothstep(.5,.0,abs(q.x))*smoothstep(.5,.1,abs(q.y))*vD.z;vec3 c=vec3(.75,.8,.86)*(uLin>.5?1.6:1.)*uLit;o=vec4(c*a,a);}}`;
@@ -5112,6 +5118,7 @@ function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp
       const ex=px+.5+dx*.5,ey=py+.5+dy*.5;for(const t of[-.5,0,.5]){const fx=ex+(ax?0:t),fy=ey+(ax?t:0);P3('cyl',TRS(o.X+fx,hAt3(g,fx,fy)-.02,o.Y+fy,0,.02,.32,.02),.42,.32,.2,MF.wood)}
       for(const hgt of[.14,.26])P3('cyl',TRS(o.X+ex,hAt3(g,ex,ey)+hgt,o.Y+ey,ax?0:Math.PI/2,.012,1,.012,Math.PI/2,0),.46,.35,.22,MF.wood)}}}
   if(G.paths)for(let y=Math.max(1,Math.floor(cz-Rg));y<Math.min(n-1,Math.ceil(cz+Rg));y++)for(let x=Math.max(1,Math.floor(cx-Rg));x<Math.min(n-1,Math.ceil(cx+Rg));x++){const i=y*n+x;if((G.paths[i]||0)<22||G.type[i]===T.STREAM||G.occ[i])continue;for(let j=0;j<3;j++){const fx=x+.2+vh(x,y,130+j)*.6,fy=y+.2+vh(y,x,131+j)*.6;P3('rock2',TRS(o.X+fx,hAt3(g,fx,fy)-.02,o.Y+fy,j,.1,.025,.08),.55,.54,.51,MF.stone)}}
+  for(const b of g.burnt||[]){const X=o.X+b.x+.5,Z=o.Y+b.y+.5;P3('disc',TRS(X,hAt3(g,b.x+.5,b.y+.5)+.005,Z,b.x,.4,1,.34),.16,.14,.12,0)}
   // fields: soft furrows and the crop of the season
   for(const i of g.plots||[]){const px=i%n,py=(i/n)|0;if(Math.hypot(o.X+px-cam.tx,o.Y+py-cam.tz)>Rg*1.6)continue;for(let r=0;r<3;r++){const fy=py+.2+r*.3,X=o.X+px+.5,Z=o.Y+fy,Y=hAt3(g,px+.5,fy);
       P3('cyl',TRS(X,Y-.02,Z,0,.05,.95,.07,0,Math.PI/2),.33,.23,.14,0);
@@ -5179,7 +5186,7 @@ function r3Scene(g,o,dt){const t=realTime,hr=hourOf(),es=effSeason(),sn=snowAmt(
   r3Structs(g,o);r3Stores(g,o);
   // fires
   for(const f of g.fires){const X=o.X+f.x+.5,Z=o.Y+f.y+.5,Y=hAt3(g,f.x+.5,f.y+.5);if(!inView(X,Y+.4,Z,1.6)){R3.lights.push([X,Y+.35,Z,2.1,[1,.55,.22]]);continue}const sz=clamp((f.fuel||10)/18,.7,1.25);for(let k=0;k<9;k++){const a=k/9*6.28;P3('rock2',TRS(X+Math.cos(a)*.27,Y,Z+Math.sin(a)*.27,a,.075,.06,.065),.48,.47,.46,MF.stone)}
-    for(let k=0;k<4;k++){const a=k*1.57+.4;P3('cyl',TRS(X+Math.cos(a)*.1,Y+.04,Z+Math.sin(a)*.1,a,.035,.3,.035,1.25,0),.3,.2,.12,MF.bark)}P3('sph',TRS(X,Y+.01,Z,0,.15,.04,.15),1,.45,.12,2.6);
+    for(let k=0;k<4;k++){const a=k*1.57+.4;P3('cyl',TRS(X+Math.cos(a)*.1,Y+.04,Z+Math.sin(a)*.1,a,.035,.3,.035,1.25,0),.3,.2,.12,MF.bark)}{const fl=.75+.25*Math.sin(t*7+f.x)*Math.sin(t*3.3+f.y);for(let k=0;k<8;k++){const a=k*2.4+f.x,r=.04+(k%3)*.04;P3('rock2',TRS(X+Math.cos(a)*r,Y+.01,Z+Math.sin(a)*r,a,.035,.02,.03),1,.4+.15*Math.sin(t*5+k),.1,2+fl*(.4+.5*vh(k,f.x,3)))}P3('disc',TRS(X,Y+.006,Z,0,.2,1,.2),.12,.1,.09,0)}
     if(R2()<.5)R3.embers.push({x:X+(R2()-.5)*.15,y:Y+.2,z:Z+(R2()-.5)*.15,vx:(R2()-.5)*.2,vy:.5+R2()*.6,vz:(R2()-.5)*.2,life:1+R2(),ph:R2()*6});R3.flames.push([X,Y,Z,.55*sz,f.x+f.y]);R3.lights.push([X,Y+.35,Z,2.1*(.9+.1*Math.sin(t*9+f.x)),[1,.55,.22]]);if(R2()<.12)R3.smoke.push({x:X,y:Y+.6,z:Z,vy:.5,life:3,max:3,s:.35})}
   for(const m of g.marks){const X=o.X+m.x+.5,Z=o.Y+m.y+.5,Y=hAt3(g,m.x+.5,m.y+.5);P3('rock',TRS(X,Y-.02,Z,.3,.36,.26,.28),.55,.58,.6,MF.stone);P3('disc',TRS(X,Y+.25,Z,.3,.16,1,.11),.5,.9,1,2.4);R3.lights.push([X,Y+.3,Z,.7,[.5,.9,1]])}
   for(const f of g.fixtures||[]){const X=o.X+f.x+.5,Z=o.Y+f.y+.5,Y=hAt3(g,f.x+.5,f.y+.5);switch(f.kind){
@@ -5326,7 +5333,7 @@ function R3frame(dt){const gl=R3.gl;if(!gl)return;R3.ft=R3.ft==null?dt:R3.ft*.95
   const terr=[],stat=[];for(const isl of islands){if(!isl.wo&&isl!==g)continue;const oo=wo3(isl),cx=oo.X+(isl.N||N)/2,cz=oo.Y+(isl.N||N)/2,d=Math.hypot(cx-cam.tx,cz-cam.tz);if(d>cam.dist*3+140)continue;terr.push(r3Terrain(isl));if(isl===g)stat.push(r3Static(isl,oo,true));else if(d<cam.dist*1.8+100)stat.push(r3Static(isl,oo,false))}
   useIsland(g);R3.occ=[];if(cam.dist<45){const sel=selected&&byId(selected);const hs=g.humans.filter(h=>h.alive&&!h.away).sort((a,b)=>(b===sel)-(a===sel)||Math.hypot(o.X+a.x-cam.tx,o.Y+a.y-cam.tz)-Math.hypot(o.X+b.x-cam.tx,o.Y+b.y-cam.tz));for(const h of hs.slice(0,4))R3.occ.push([o.X+h.x,hAt3(g,h.x,h.y)+.5,o.Y+h.y])}
   r3Scene(g,o,dt);R3._mat=null;
-  for(const p of R3.smoke){p.life-=dt;p.y+=p.vy*dt;p.x+=((G.wx&&G.wx.wind)||.3)*.4*dt;p.s+=dt*.25}R3.smoke=R3.smoke.filter(p=>p.life>0&&!p.mist).slice(-180);
+  {const W=typeof wxWind==='function'?wxWind():[.3,0];for(const p of R3.smoke){p.life-=dt;p.y+=p.vy*dt*(1-.3*(1-p.life/p.max));const k=Math.min(1,(1-p.life/p.max)*2);p.x+=W[0]*.55*dt*k+Math.sin(R3.t*1.3+p.y*2)*.05*dt;p.z+=W[1]*.55*dt*k;p.s+=dt*.3}}R3.smoke=R3.smoke.filter(p=>p.life>0&&!p.mist).slice(-180);
   for(const k in R3.prim){const p=R3.prim[k];if(!p.n)continue;gl.bindBuffer(gl.ARRAY_BUFFER,p.inst);gl.bufferData(gl.ARRAY_BUFFER,p.data.subarray(0,p.n*20),gl.DYNAMIC_DRAW)}
   const PLs=R3.lights.sort((a,b)=>Math.hypot(a[0]-cam.tx,a[2]-cam.tz)-Math.hypot(b[0]-cam.tx,b[2]-cam.tz)).slice(0,12),plA=new Float32Array(48),plC=new Float32Array(36);PLs.forEach((p,i)=>{plA.set([p[0],p[1],p[2],p[3]*(.35+L.night*.9)],i*4);plC.set(p[4],i*3)});
   const wind=(G.wx&&G.wx.wind)||.3,windV=[Math.cos(R3.t*.05)*wind*.8,Math.sin(R3.t*.05)*wind*.5],snowV=snowAmt();
