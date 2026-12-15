@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v61 skies</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v62 little things</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v62</b> · LITTLE THINGS: pinecones and twigs scatter beneath the trees with the odd fallen branch; people idling stretch their arms, scratch their heads, rest their hands on their hips and stop to gaze up at the sky</li>
       <li><b>v61</b> · SKIES: clouds billow with shaded undersides and sunlit tops beneath a high layer of wispy cirrus; golden hour glows warmer and the blue hour after sunset turns cool and deep</li>
       <li><b>v60</b> · HOMES IN DETAIL: thatched roofs end in a ragged fringe of loose straw, timber houses show their logs crossing at the corners, and walled homes sit on footings of fitted stones</li>
       <li><b>v59</b> · SCULPTED ANIMALS: deer, wolves, dogs, goats and boar have contoured bodies from rump to chest, muscled haunches and shoulders, and legs that taper down to the hoof or paw, with shaggy fur and woolly fleece</li>
@@ -5152,6 +5153,10 @@ function r3Ground(g,o){const cam=R3.cam,es=effSeason(),sn=snowAmt(),n=N,Rg=clamp
     for(let j=0;j<Math.min(8,(b.fruit||0)*2);j++){const a=j*1.9+k*.3;P3('sph',TRS(X+Math.cos(a)*.24,Y+.14+(j%3)*.07,Z+Math.sin(a)*.24,0,.035,.035,.035),.78,.07,.12,0)}}
   for(const q of g.graves){const X=o.X+q.x+.5,Z=o.Y+q.y+.5,Y=hAt3(g,q.x+.5,q.y+.5);P3('rock',TRS(X,Y-.06,Z,.3,.3,.13,.42),.42,.33,.22,0);P3('rock2',TRS(X,Y,Z-.32,0,.1,.24,.06),.6,.6,.58,MF.stone);if(es<2&&sn<.3)for(let j=0;j<4;j++)P3('sph',TRS(X-.1+j*.07,Y+.08,Z+(j%2)*.1,0,.025,.02,.025),[1,.95,.6,1][j],[.6,.9,.5,.8][j],[.7,.4,.9,.9][j],0)}
   r3Landforms(g,o,Rg);
+  // what falls from trees: pinecones and needles under pines, twigs and the odd broken branch under broadleaves
+  if(sn<.35)for(const t of g.trees){if(t.stump)continue;const tx=t.x+.5+t.ox,ty=t.y+.5+t.oy;if(Math.hypot(tx-cx,ty-cz)>Rg)continue;const pine=t.kind==='pine',n2=pine?5:3;
+    for(let j=0;j<n2;j++){const a=vh(t.x,t.y,140+j)*6.28,d=.18+vh(t.y,t.x,150+j)*.55,fx=tx+Math.cos(a)*d,fy=ty+Math.sin(a)*d,Yg=hAt3(g,fx,fy);if(pine)P3('sph',TRS(o.X+fx,Yg+.012,o.Y+fy,a,.012,.012,.022),.42,.29,.16,MF.bark);else P3('cyl',TRS(o.X+fx,Yg+.006,o.Y+fy,a,.004,.1+vh(j,t.x,3)*.08,.004,Math.PI/2,0),.36,.26,.16,MF.bark)}
+    if(!pine&&vh(t.x,t.y,160)<.12){const a=vh(t.x,t.y,161)*6.28,fx=tx+Math.cos(a)*.6,fy=ty+Math.sin(a)*.6,Yg=hAt3(g,fx,fy);P3('cyl',TRS(o.X+fx,Yg+.02,o.Y+fy,a,.022,.55,.022,Math.PI/2-.05,0),.38,.27,.17,MF.bark);for(let k=0;k<3;k++)P3('cyl',TRS(o.X+fx+Math.cos(a)*(.1+k*.12),Yg+.03,o.Y+fy+Math.sin(a)*(.1+k*.12),a+(k%2?.8:-.8),.008,.16,.008,1.2,0),.38,.27,.17,MF.bark)}}
   if(g.plots&&g.plots.length){const ps=new Set(g.plots);for(const i of g.plots){const px=i%n,py=(i/n)|0;if(Math.hypot(o.X+px-cam.tx,o.Y+py-cam.tz)>Rg*1.6)continue;for(const[dx,dy,ax]of[[0,-1,0],[0,1,0],[-1,0,1],[1,0,1]]){if(ps.has((py+dy)*n+px+dx))continue;
       const ex=px+.5+dx*.5,ey=py+.5+dy*.5;for(const t of[-.5,0,.5]){const fx=ex+(ax?0:t),fy=ey+(ax?t:0);P3('cyl',TRS(o.X+fx,hAt3(g,fx,fy)-.02,o.Y+fy,0,.02,.32,.02),.42,.32,.2,MF.wood)}
       for(const hgt of[.14,.26])P3('cyl',TRS(o.X+ex,hAt3(g,ex,ey)+hgt,o.Y+ey,ax?0:Math.PI/2,.012,1,.012,Math.PI/2,0),.46,.35,.22,MF.wood)}}}
@@ -5648,7 +5653,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(O.neck){const n=O.neck,cnt=n.beads?14:9;for(let j=0;j<cnt;j++){const a=-1.25+j*(2.5/(cnt-1)),c=j%2?n.acc:n.base;q('sph',Math.sin(a)*.068,.232-Math.cos(a)*.02+(Math.abs(a)<.4?-.012:0),Math.cos(a)*.06,.011,.011,.011,c,0)}q(n.feather?'box':'rock2',0,.19,.073,.018,n.feather?.04:.024,.01,n.feather?[.93,.9,.85]:n.acc,0)}
   else if(gear.neck)q('cyl',0,.235,0,.06,.012,.06,gear.neck==='shell'?[.95,.88,.78]:gear.neck==='bone'?[.92,.9,.84]:[.78,.25,.16],0);
   // head and face
-  const hy=.36,ht=M4.mul(tb,M4.T(0,hy,0)),hh=(kind,px,py,pz,sx,sy,sz,c,f,rx)=>{let m=M4.mul(ht,M4.T(px,py,pz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};const hs=kid?1.12:1;
+  const gz=(()=>{if(moving||(k&&k!=='walk'&&k!=='idle'&&k!=='wander'))return 0;const sl=Math.floor((t+h.id*7.3)/9),p2=((t+h.id*7.3)%9)/9;return Math.floor(vh(sl,h.id,4)*6)===3?Math.sin(p2*Math.PI):0})();const hy=.36,ht=M4.mul(tb,M4.mul(M4.T(0,hy,0),M4.RX(-gz*.7))),hh=(kind,px,py,pz,sx,sy,sz,c,f,rx)=>{let m=M4.mul(ht,M4.T(px,py,pz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};const hs=kid?1.12:1;
   hh('head',0,-.1*hs,0,.09*hs,.2*hs,.094*hs,skin,MS);hh('sph',0,-.06,.045,.045,.03,.03,skin,MS);// skull, jaw, chin
   hh('sph',0,-.008,.088,.014,.022,.016,[skin[0]*.96,skin[1]*.9,skin[2]*.88],MS);hh('sph',-.087,0,0,.014,.024,.012,skin,MS);hh('sph',.087,0,0,.014,.024,.012,skin,MS);
   const blink=((t+h.id*1.7)%4.2)<.12;for(const sd of[-1,1]){hh('sph',sd*.031,.012,.078,.014,blink?.003:.01,.007,[.95,.94,.9],0);if(!blink)hh('sph',sd*.031,.012,.084,.007,.007,.004,[.08,.06,.05],0);hh('box',sd*.031,.03,.082,.024,.006,.008,[hair[0]*.8,hair[1]*.8,hair[2]*.8],0,-.1)}
@@ -5671,7 +5676,8 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   if(moving){la=-sw*.75;ra=sw*.75;le=-.25-Math.max(0,sw)*.4;re=-.25-Math.max(0,-sw)*.4}else if(work){ra=-1.3-ws*.9;la=-.7-ws*.4;re=-.4;le=-.6}else if(k==='talk'||k==='teach'){ra=-.6+Math.sin(t*3+h.id)*.3;re=-.9}else if(k==='pray'){la=ra=-2.6;lz=.25;rz=-.25;le=re=-.3}
   else if(k==='campfire'||k==='tend'||k==='heal'||k==='eat'||k==='drink'||k==='weave'||k==='write'||k==='study'){la=ra=-.7+Math.sin(t*4)*.12;le=re=-1}else if(k==='play'){la=-2.4+ws*.4;ra=-2.4-ws*.4;le=re=-.2}
   else if(h.gest&&g.tick-h.gest.t<10){const v=h.gest.v;if(v==='armsup'||v==='dance'||v==='wave')ra=-2.6+ws*.3,la=v==='armsup'||v==='dance'?-2.6-ws*.3:0;else if(v==='holdup'||v==='point'||v==='throw')ra=-1.9,re=0;else ra=-1+ws*.4}
-  else{le=re=-.12-Math.sin(t*.8+h.id)*.03}
+  else{le=re=-.12-Math.sin(t*.8+h.id)*.03;const slot=Math.floor((t+h.id*7.3)/9),ph2=((t+h.id*7.3)%9)/9,on=Math.sin(ph2*Math.PI),kind2=Math.floor(vh(slot,h.id,4)*6);
+    if(!k||k==='walk'||k==='idle'||k==='wander'){if(kind2===0){la=ra=-2.9*on;lz=.3*on;rz=-.3*on;le=re=-.2}else if(kind2===1){ra=-2.4*on;re=-1.9*on;rz=-.5*on}else if(kind2===2){la=-.35*on;ra=-.35*on;lz=.9*on;rz=-.9*on;le=re=-1.6*on}}}
   const hand=[handC[0],handC[1],handC[2],0,.012,0,.03,.034,.026],upC=armC,loC=O.torso&&(O.torso.type==='robe'||O.torso.warm)?armC:skin,loF=loC===skin?MS:armF;
   limb2(tb,-sh*1.02,.205,0,la,lz,.135,le,.125,.068,upC,loC,armF,loF,hand,handF);const rh=limb2(tb,sh*1.02,.205,0,ra,rz,.135,re,.125,.068,upC,loC,armF,loF,hand,handF);
   if(O.wrist)for(const sd of[-1,1]){/* bracelet on the right wrist (and left if beads) */if(sd<0&&!O.wrist.beads)continue;}
