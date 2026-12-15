@@ -471,7 +471,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
  <div class="sheet">
   <div class="hero">
     <div class="logo"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2 22 9 12 16 2 9Z" fill="#34d399"/><path d="M2 9v5l10 7 10-7V9l-10 7Z" fill="#0f8a63"/><path d="M12 4.5 18.5 9 12 13.5 5.5 9Z" fill="#a7f3d0"/></svg></div>
-    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v57 skin, fur & sea</span></p></div>
+    <div><h2>Genesis</h2><p class="tag">Two curious humans. One island. You can only write. <span style="opacity:.55">· v58 sculpted people</span></p></div>
   </div>
 
   <button class="cta-continue hidden" id="continueBtn"><span class="cbig">▶ Continue your world</span><span class="csmall" id="continueInfo"></span></button>
@@ -479,6 +479,7 @@ body.photo #viewWrap>*:not(canvas):not(#photoBtn){visibility:hidden!important}
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
+      <li><b>v58</b> · SCULPTED PEOPLE: bodies are now shaped — hips, waist, chest and shoulders flow into one another, heads have jaws and cheekbones, arms and legs taper smoothly from shoulder to wrist and hip to ankle, and feet are real feet; clothes are fitted over the body's shape</li>
       <li><b>v57</b> · SKIN, FUR & SEA MOODS: skin glows warm where light passes through it, hair and fur show strands, clothes hang in soft folds; piglets wear stripes; the sea lies glassy and calm at dawn, breaks into whitecaps when the wind blows and heaves with a big swell in storms</li>
       <li><b>v56</b> · LIVING GROUND & HOMES: grass grows lush and deep green where the ground is moist and turns straw-yellow on dry exposed slopes; wind-shaped dunes roll across coral islands; homes have hide door-flaps that stir in the wind, and at night warm light spills out of the doorway onto the ground while sparks drift up from the smoke hole; the photo, tour and settings buttons now sit in a tidy row</li>
       <li><b>v55</b> · WIND & SKY DRAMA: gusts sweep across the meadows as travelling waves of silvered grass; the Milky Way arcs over clear nights; grey rain shafts hang beneath distant storm clouds; feet kick up dust on dry paths and sand; boats leave white wakes; the shallows fade smoothly into the deep</li>
@@ -4929,6 +4930,13 @@ function gBlades(n,curl){const P=[],Nn=[],I=[];for(let k=0;k<n;k++){const a=k/n*
 // a palm or fern frond: an arching stem with leaflets
 function gFrond(){const P=[],I=[],L=10;for(let s=0;s<=L;s++){const u=s/L,x=u,y=Math.sin(u*Math.PI*.8)*.28-u*u*.25,w=.22*Math.sin(Math.PI*Math.min(1,u*1.1))+.01,cut=(s%2)*.35;P.push(x,y,0,x+.04,y-.05-w*.3,-w*(1-cut),x+.04,y-.05-w*.3,w*(1-cut))}
   for(let s=0;s<L;s++){const a=s*3,b=a+3;I.push(a,b,a+1,a+1,b,b+1,a,a+2,b,a+2,b+2,b)}return geo(P,smoothN(P,I),I)}
+// a smooth surface of revolution from a radius profile [[y,r],...] (y 0..1), closed at both ends
+function gLathe(prof,seg){const P=[],I=[],R=prof.length;for(const[y,r]of prof)for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;P.push(Math.cos(a)*r,y,Math.sin(a)*r)}
+  for(let k=0;k<R-1;k++)for(let i=0;i<seg;i++){const a=k*(seg+1)+i,b=a+seg+1;I.push(a,b,a+1,a+1,b,b+1)}const g=geo(P,smoothN(P,I),I);return g}
+const PROF_TORSO=[[0,0],[.02,.62],[.08,.92],[.2,.98],[.34,.8],[.46,.78],[.62,.92],[.76,1],[.86,.98],[.93,.84],[.98,.5],[1,0]];
+const PROF_HEAD=[[0,0],[.03,.32],[.1,.6],[.22,.78],[.38,.9],[.55,.98],[.7,1],[.84,.94],[.94,.72],[.99,.36],[1,0]];
+const PROF_LIMB=[[0,0],[.015,.62],[.05,.9],[.1,1],[.3,.97],[.6,.86],[.85,.76],[.95,.66],[.985,.42],[1,0]];
+const PROF_FOOT=[[0,0],[.06,.7],[.2,.95],[.5,1],[.8,.85],[.95,.55],[1,0]];
 function gDisc(seg){const P=[0,0,0],Nn=[0,1,0],I=[];for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;P.push(Math.cos(a),0,Math.sin(a));Nn.push(0,1,0)}for(let i=1;i<=seg;i++)I.push(0,i+1,i);return geo(P,Nn,I)}
 function gEgg(){const seg=24,P=[0,0,0],Nn=[0,1,0],I=[];for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2,r=1-.42*Math.pow(Math.max(0,Math.sin(a)),1.6);P.push(Math.cos(a)*r,0,Math.sin(a));Nn.push(0,1,0)}for(let i=1;i<=seg;i++)I.push(0,i+1,i);return geo(P,Nn,I)}
 function gQuad(){return new Float32Array([-.5,-.5,.5,-.5,.5,.5,-.5,-.5,.5,.5,-.5,.5])}
@@ -4938,7 +4946,7 @@ function r3Init(){if(R3.ok)return true;try{const vw=$('#viewWrap');const c=docum
   R3.pm=glProg(gl,VS_MESH,FS_MESH);R3.pd=glProg(gl,VS_MESH,FS_DEPTH);R3.pw=glProg(gl,VS_WATER,FS_WATER);R3.ps=glProg(gl,VS_SKY,FS_SKY);R3.pb=glProg(gl,VS_BB,FS_BB);
   R3.prim={box:mkPrim(gBox()),sph:mkPrim(gSphere(2)),cone:mkPrim(gCone(18,0)),cyl:mkPrim(gCone(14,1)),trunk:mkPrim(gCone(12,.55)),pyr:mkPrim(gCone(4,0)),
     leaf:mkPrim(gBlob(1.3,.2,1.6,0)),leaf2:mkPrim(gBlob(7.9,.26,2.2,0)),rock:mkPrim(gBlob(3.1,.24,1.3,.35)),rock2:mkPrim(gBlob(11.7,.3,1.9,.3)),
-    tier:mkPrim(gTier()),blades:mkPrim(gBlades(9,1)),reeds:mkPrim(gBlades(7,.25)),frond:mkPrim(gFrond()),disc:mkPrim(gDisc(16)),ddisc:mkPrim(gDisc(20)),degg:mkPrim(gEgg()),wfall:mkPrim(gBox())};
+    tier:mkPrim(gTier()),blades:mkPrim(gBlades(9,1)),reeds:mkPrim(gBlades(7,.25)),frond:mkPrim(gFrond()),disc:mkPrim(gDisc(16)),ddisc:mkPrim(gDisc(20)),degg:mkPrim(gEgg()),wfall:mkPrim(gBox()),torso:mkPrim(gLathe(PROF_TORSO,18)),head:mkPrim(gLathe(PROF_HEAD,18)),limb:mkPrim(gLathe(PROF_LIMB,12)),foot:mkPrim(gLathe(PROF_FOOT,10))};
   R3.skyVAO=gl.createVertexArray();gl.bindVertexArray(R3.skyVAO);const sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   R3.bbVAO=gl.createVertexArray();gl.bindVertexArray(R3.bbVAO);const qb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.bufferData(gl.ARRAY_BUFFER,gQuad(),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   R3.bbBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,R3.bbBuf);for(const[l,o]of[[1,0],[2,16]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,o);gl.vertexAttribDivisor(l,1)}gl.bindVertexArray(null);
@@ -5582,9 +5590,10 @@ function garmentOf(it){if(!it)return null;const ck=it.id+'|'+it.name;if(GCACHE.h
 function outfitOf(h){const O={};for(const id of(h.items||[])){const it=itemById(id);if(!it||it.shape!=='wear')continue;const g=garmentOf(it);if(g)O[g.slot]=g}return O}
 function outfitWords(h){const O=outfitOf(h),L=Object.values(O).map(g=>g.name);return L.length?L.join(', '):''}
 /* ---------- people: jointed bodies, faces, hair, and the clothes they made ---------- */
-function limb2(base,px,py,pz,rx1,rz,l1,rx2,l2,w,c1,c2,f1,f2,end,fe){const j1=M4.mul(base,M4.mul(M4.T(px,py,pz),M4.mul(M4.RX(rx1),M4.RZ(rz||0))));P3('sph',M4.mul(j1,M4.S(w*.58,w*.58,w*.58)),c1[0],c1[1],c1[2],f1);
-  P3('trunk',M4.mul(j1,M4.mul(M4.T(0,-l1,0),M4.S(w*.5,l1,w*.5))),c1[0],c1[1],c1[2],f1);const j2=M4.mul(j1,M4.mul(M4.T(0,-l1,0),M4.RX(rx2)));P3('sph',M4.mul(j2,M4.S(w*.46,w*.46,w*.46)),c2[0],c2[1],c2[2],f2);
-  P3('trunk',M4.mul(j2,M4.mul(M4.T(0,-l2,0),M4.S(w*.4,l2,w*.4))),c2[0],c2[1],c2[2],f2);const je=M4.mul(j2,M4.T(0,-l2,0));if(end)P3('sph',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,end[4]||0),M4.S(end[5],end[6],end[7]))),end[0],end[1],end[2],fe||0);return je}
+function limb2(base,px,py,pz,rx1,rz,l1,rx2,l2,w,c1,c2,f1,f2,end,fe){const j1=M4.mul(base,M4.mul(M4.T(px,py,pz),M4.mul(M4.RX(rx1),M4.RZ(rz||0))));
+  P3('limb',M4.mul(j1,M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-w*.25,0),M4.S(w*.58,l1+w*.45,w*.58)))),c1[0],c1[1],c1[2],f1);const j2=M4.mul(j1,M4.mul(M4.T(0,-l1,0),M4.RX(rx2)));
+  P3('limb',M4.mul(j2,M4.mul(M4.RX(Math.PI),M4.mul(M4.T(0,-w*.22,0),M4.S(w*.48,l2+w*.38,w*.48)))),c2[0],c2[1],c2[2],f2);const je=M4.mul(j2,M4.T(0,-l2,0));
+  if(end){if(end.length>8)P3('foot',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,-end[5]*.6),M4.mul(M4.RX(Math.PI/2),M4.S(end[5]*.8,end[7]*1.9,end[6]*.9)))),end[0],end[1],end[2],fe||0);else P3('sph',M4.mul(je,M4.mul(M4.T(0,-end[3]||0,end[4]||0),M4.S(end[5],end[6],end[7]))),end[0],end[1],end[2],fe||0)}return je}
 function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.y),kid=h.age<14,s=(h.age<16?.5+.5*Math.min(1,h.age/16):1)*1.15;let dx=0,dz=0;if(h.path.length){dx=h.path[0][0]+.5-h.x;dz=h.path[0][1]+.5-h.y}const ry=yawTo(h,dx,dz,dt);
   const k=h.task&&!h.path.length?h.task.kind:'walk',moving=h.path.length>0&&SPEEDS[speedIdx]>0,ph=h.walk||0,skin=C3(SKIN[h.look.skin]),hair=C3(h.age>58?'#cfcfcf':h.age>45&&h.id%2?mix(HAIR[h.look.hair],hex('#bdbdbd'),.45):HAIR[h.look.hair]),O=outfitOf(h),gear=h.gear||{};
   const MS=MF.skin,MH=MF.fur,cl=C3(personCloth(h)),woven=!!G.disc.weaving,lc=[cl[0]*.8,cl[1]*.75,cl[2]*.7];const gc=gm=>gm.base,gf=gm=>gm.mat;
@@ -5600,7 +5609,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   const fl=(sd)=>{const ox=Math.cos(ry)*sd*.056*s,oz=-Math.sin(ry)*sd*.056*s,fx=h.x+ox+Math.sin(ry)*(moving?Math.sin(ph)*sd*.12:0),fz=h.y+oz+Math.cos(ry)*(moving?Math.sin(ph)*sd*.12:0);return hAt3(g,fx,fz)},hL=fl(-1),hR=fl(1),low=Math.min(hL,hR,Y);
   const bob=moving?Math.abs(Math.sin(ph))*.022*s:breath,base=M4.mul(M4.T(X,low+bob+jump-(sit?.0:0),Z),M4.mul(M4.RY(ry),M4.S(s,s,s))),H=sit?.13:kneel?.16:.31,kL=clamp((hL-low)/s/.3*1.4,0,1.1),kR=clamp((hR-low)/s/.3*1.4,0,1.1);
   // legs with knees
-  const sw=moving?Math.sin(ph)*.62:0,kn=a=>moving?Math.max(0,Math.sin(ph+a))*.75:0,foot=[footC[0],footC[1],footC[2],.0,.035,.032,.026,.062];
+  const sw=moving?Math.sin(ph)*.62:0,kn=a=>moving?Math.max(0,Math.sin(ph+a))*.75:0,foot=[footC[0],footC[1],footC[2],.01,.035,.034,.028,.06,1];
   if(sit){for(const sd of[-1,1])limb2(base,sd*.06,H,0,-1.45,sd*.12,.155,1.35,.15,.09,legC,shinC,legF,shinF,foot,footF);P3('cyl',M4.mul(base,M4.mul(M4.T(0,.06,-.02),M4.mul(M4.RZ(Math.PI/2),M4.mul(M4.T(0,-.16,0),M4.S(.06,.32,.06))))),.42,.3,.18,MF.bark)}
   else if(kneel){for(const sd of[-1,1])limb2(base,sd*.055,H,0,-1.35,0,.155,1.6,.14,.088,legC,shinC,legF,shinF,foot,footF)}
   else{limb2(base,-.056,H,0,sw-kL*.55,0,.155,kn(0)+kL,.15,.09,legC,shinC,legF,shinF,foot,footF);limb2(base,.056,H,0,-sw-kR*.55,0,.155,kn(Math.PI)+kR,.15,.09,legC,shinC,legF,shinF,foot,footF)}
@@ -5609,9 +5618,9 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   const elder=h.age>58?.2:0,lean=elder+(moving?.08:0)+(kneel?.1:0),tb=M4.mul(base,M4.mul(M4.T(0,H,0),M4.RX(lean))),fem=h.sex==='F'&&h.age>14,sh=kid?.1:fem?.108:.122;
   const q=(kind,px,py,pz,sx,sy,sz,c,f,rx,ryy,rz)=>{let m=M4.mul(tb,M4.T(px,py,pz));if(ryy)m=M4.mul(m,M4.RY(ryy));if(rz)m=M4.mul(m,M4.RZ(rz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};
   const tC=torsoG?gc(torsoG):skin,tF=torsoG?gf(torsoG):MS,belly=h.pregnant?1:0;
-  q('sph',0,.01,0,fem?.1:.094,.07,.072,legsG&&legsG.type!=='legs'?gc(legsG):tC,legsG&&legsG.type!=='legs'?gf(legsG):tF);// hips
-  q('trunk',0,.02,0,fem?.085:.09,.14,.066,tC,tF);q('sph',0,.15,0,sh,.095,.078,tC,tF);q('sph',0,.215,0,sh*1.02,.045,.075,tC,tF);// waist, chest, shoulders
-  if(fem)q('sph',0,.155,.035,.085,.045,.04,tC,tF);if(belly)q('sph',0,.06,.055,.085,.08,.07,tC,tF);if(!kid&&h.sex==='M'&&!torsoG)q('sph',0,.16,.03,.1,.05,.05,skin,MS);
+  {const hipC=legsG&&legsG.type!=='legs'?gc(legsG):tC,hipF=legsG&&legsG.type!=='legs'?gf(legsG):tF,W0=fem?1:1.06;q('torso',0,-.03,0,(fem?.112:.118)*W0,.28,.078,skin,MS);
+    if(torsoG)q('torso',0,-.025,0,(fem?.118:.124)*W0,.275,.083,tC,tF);if(hipC!==skin&&!(torsoG&&torsoG.type==='robe'))q('torso',0,-.035,0,(fem?.12:.122),.13,.084,hipC,hipF);
+    if(fem)for(const sd of[-1,1])q('sph',sd*.04,.15,.045,.045,.042,.038,tC,tF);if(belly)q('sph',0,.06,.055,.085,.08,.07,tC,tF);if(!kid&&h.sex==='M'&&!torsoG){for(const sd of[-1,1])q('sph',sd*.045,.165,.05,.05,.035,.025,skin,MS)}}
   q('cyl',0,.235,0,.034,.06,.034,skin,MS);
   // skirt / robe hem
   const skirt=torsoG&&torsoG.type==='robe'?torsoG:legsG&&legsG.type==='skirt'?legsG:null;if(skirt){const L=skirt===torsoG?.12+skirt.len*.16:.08+skirt.len*.12,sp=moving?Math.abs(Math.sin(ph))*.02:0;q('trunk',0,-L,0,.13+sp+L*.25,L+.02,.11+sp,gc(skirt),gf(skirt));
@@ -5627,7 +5636,7 @@ function r3Person(g,h,o,dt){const t=realTime,X=o.X+h.x,Z=o.Y+h.y,Y=hAt3(g,h.x,h.
   else if(gear.neck)q('cyl',0,.235,0,.06,.012,.06,gear.neck==='shell'?[.95,.88,.78]:gear.neck==='bone'?[.92,.9,.84]:[.78,.25,.16],0);
   // head and face
   const hy=.36,ht=M4.mul(tb,M4.T(0,hy,0)),hh=(kind,px,py,pz,sx,sy,sz,c,f,rx)=>{let m=M4.mul(ht,M4.T(px,py,pz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};const hs=kid?1.12:1;
-  hh('sph',0,0,0,.088*hs,.097*hs,.09*hs,skin,MS);hh('sph',0,-.045,.03,.06,.05,.058,skin,MS);// skull, jaw
+  hh('head',0,-.1*hs,0,.09*hs,.2*hs,.094*hs,skin,MS);hh('sph',0,-.06,.045,.045,.03,.03,skin,MS);// skull, jaw, chin
   hh('sph',0,-.008,.088,.014,.022,.016,[skin[0]*.96,skin[1]*.9,skin[2]*.88],MS);hh('sph',-.087,0,0,.014,.024,.012,skin,MS);hh('sph',.087,0,0,.014,.024,.012,skin,MS);
   const blink=((t+h.id*1.7)%4.2)<.12;for(const sd of[-1,1]){hh('sph',sd*.031,.012,.078,.014,blink?.003:.01,.007,[.95,.94,.9],0);if(!blink)hh('sph',sd*.031,.012,.084,.007,.007,.004,[.08,.06,.05],0);hh('box',sd*.031,.03,.082,.024,.006,.008,[hair[0]*.8,hair[1]*.8,hair[2]*.8],0,-.1)}
   const mood=h.mood??50,lip=[.45,.22,.2],cv=mood>62?.35:mood<35?-.35:0;hh('box',0,-.046,.085,.018,.004,.006,lip,0);for(const sd of[-1,1]){const m=M4.mul(ht,M4.mul(M4.T(sd*.016,-.046+cv*.012,.084),M4.mul(M4.RZ(sd*cv),M4.S(.014,.004,.006))));P3('box',m,lip[0],lip[1],lip[2],0)}
