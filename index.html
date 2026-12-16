@@ -282,7 +282,8 @@ canvas#view{touch-action:none}
 }
 ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#1f4b47;border-radius:8px}
 @media (max-width:1200px){main{grid-template-columns:minmax(0,1fr) 340px}.stat{min-width:92px}h1{font-size:20px}}
-#worldSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#worldSeg button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;text-align:left;cursor:pointer}
+#worldSeg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sizeSeg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#sizeSeg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}#sizeSeg button.on{border-color:#34d399;background:rgba(52,211,153,.14)}#sizeSeg i{font-style:normal;font-size:18px}#sizeSeg b{font-size:12.5px}@media(max-width:520px){#sizeSeg{grid-template-columns:repeat(3,1fr)}}#worldSeg button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;text-align:left;cursor:pointer}
 #worldSeg button.on{border-color:#34d399;background:rgba(52,211,153,.14)}#worldSeg i{font-style:normal;font-size:18px}#worldSeg b{font-size:13.5px}
 .kn.click,.chip.click{cursor:pointer}.chip.click:hover{filter:brightness(1.3)}.kn.click:hover{filter:brightness(1.15)}.hrec{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.03)}.hrec h5{margin:0 0 4px;font-size:14px}.hrec .q{font-style:italic;color:#dff3ec;margin:6px 0}.hrec .m{font-size:12px;color:var(--dim);margin:2px 0}
 .timeline{max-height:46vh;overflow:auto;padding-right:4px}.tly{border-left:2px solid rgba(125,211,252,.25);margin-left:6px;padding:0 0 8px 12px}.tlyh{font-weight:700;font-size:12px;letter-spacing:.08em;color:var(--dim);margin:2px 0 6px -20px;background:var(--bg,#0b1f1c);display:inline-block;padding:0 6px}.tle{display:flex;gap:8px;align-items:flex-start;position:relative;margin:0 0 7px;font-size:13px;line-height:1.35}.tle>i{position:absolute;left:-17px;top:5px;width:8px;height:8px;border-radius:50%}.tic{width:18px;text-align:center}.tlt{font-size:11px;color:var(--dim)}
@@ -604,7 +605,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
   <div class="divider hidden" id="newDivider">OR START A NEW GAME</div>
 
   <details class="whatsnew"><summary>✨ What's new</summary><ul>
-      <li><b>v87</b> — Squared stone needs a mason whose tool is hard enough to cut it (bronze or steel), or years of practice with hammerstones; otherwise walls are laid in loose fieldstone. Sawn planks need a metal saw or machines. Stone tombs and walled cemeteries only come where people believe the dead deserve them. Fixed a rare storm glitch in the flat (2D) view.</li><li><b>v86</b> — Ages are earned: knowing enough is not enough, a people must be numerous and well fed for good years in a row, and they rise one age at a time. Burial rites grow with knowledge (mound, cairn, stone tomb); the dead gather in one burial ground that becomes a walled cemetery; once people can write they cut stones that remember real lives. Standing: wanderer, settler, artisan, scholar, each with needs. Wishes: what someone keeps picturing quietly steers their curiosity. Sheep, wool, and dung that feeds the gardens.</li><li><b>v85</b> — Gables for every pitched roof, wings included. L-shaped houses' wings now turn properly over their own beams (they used to fall). Smoother gable triangles. Stone footings show from the first course. People can only design what they understand: no factory before steam and metalwork, no furnace before fire.</li><li><b>v84</b> · BUILDING SCIENCE (from your master specification): materials now have friction, stickiness and rain resistance as well as weight and strength. What holds a building together is what its builders know — nothing at first, then lashing, mud chinking, mortise and tenon, pegs, lime mortar, iron nails, concrete, rivets (cord and joints for timber; mud and mortar for stone). New failures: dry-stacked stones and loose logs slide apart under a roof's push, unbraced timber frames twist in storms, rain washes away raw mud, unfired clay and thatch. Everyone who sees a building fail carries the problem and may work out a fix: lashing, chinking, notched logs, pillars, trusses, arches, eaves, wall sealants, stone plinths, cross-bracing, nails, concrete, rivets — and better buildings follow. Damage is patched visibly with splints, daub or iron brackets. Curious people experiment, combining things with fire, water or force: quicklime, pitch glue, straw-tempered clay and sun-dried bricks, mortar, concrete, nails, glass — and they assemble tools from a shaft, a head and a binder, whose speed and lifespan come from their parts (a stone axe jammed in a split falls apart; one set in pitch lasts). Writers keep an archive so knowledge outlives the people who knew it. And buildings sit in their place: fieldstone plinths follow uneven ground, roofs reach out over rafter tails once eaves are known, brick walls get dressed corner quoins, wooden lintels and hand-laid irregularity, the ground around homes is worn bare, and workplaces are surrounded by what they use — pots, ore heaps, anvils, tool racks, sawhorses, sacks, barrels, crates and wheelbarrows</li>
+      <li><b>v88</b> — Choose your island size: Small, Medium, Large, Huge or a Vast continent (best on a computer). Saves now also go to the browser's database, so even continents fit. Fixed: people on islands bigger than 96 tiles could not find their way to food (this also affected settlers on wild continents). Families who have done well rebuild their wooden or mud homes in stone or brick — the old house comes down and the new one goes up piece by piece. People's shoulders now swing against their stride while their gaze stays steady. Experiments happen less often, so early breakthroughs feel earned.</li><li><b>v87</b> — Squared stone needs a mason whose tool is hard enough to cut it (bronze or steel), or years of practice with hammerstones; otherwise walls are laid in loose fieldstone. Sawn planks need a metal saw or machines. Stone tombs and walled cemeteries only come where people believe the dead deserve them. Fixed a rare storm glitch in the flat (2D) view.</li><li><b>v86</b> — Ages are earned: knowing enough is not enough, a people must be numerous and well fed for good years in a row, and they rise one age at a time. Burial rites grow with knowledge (mound, cairn, stone tomb); the dead gather in one burial ground that becomes a walled cemetery; once people can write they cut stones that remember real lives. Standing: wanderer, settler, artisan, scholar, each with needs. Wishes: what someone keeps picturing quietly steers their curiosity. Sheep, wool, and dung that feeds the gardens.</li><li><b>v85</b> — Gables for every pitched roof, wings included. L-shaped houses' wings now turn properly over their own beams (they used to fall). Smoother gable triangles. Stone footings show from the first course. People can only design what they understand: no factory before steam and metalwork, no furnace before fire.</li><li><b>v84</b> · BUILDING SCIENCE (from your master specification): materials now have friction, stickiness and rain resistance as well as weight and strength. What holds a building together is what its builders know — nothing at first, then lashing, mud chinking, mortise and tenon, pegs, lime mortar, iron nails, concrete, rivets (cord and joints for timber; mud and mortar for stone). New failures: dry-stacked stones and loose logs slide apart under a roof's push, unbraced timber frames twist in storms, rain washes away raw mud, unfired clay and thatch. Everyone who sees a building fail carries the problem and may work out a fix: lashing, chinking, notched logs, pillars, trusses, arches, eaves, wall sealants, stone plinths, cross-bracing, nails, concrete, rivets — and better buildings follow. Damage is patched visibly with splints, daub or iron brackets. Curious people experiment, combining things with fire, water or force: quicklime, pitch glue, straw-tempered clay and sun-dried bricks, mortar, concrete, nails, glass — and they assemble tools from a shaft, a head and a binder, whose speed and lifespan come from their parts (a stone axe jammed in a split falls apart; one set in pitch lasts). Writers keep an archive so knowledge outlives the people who knew it. And buildings sit in their place: fieldstone plinths follow uneven ground, roofs reach out over rafter tails once eaves are known, brick walls get dressed corner quoins, wooden lintels and hand-laid irregularity, the ground around homes is worn bare, and workplaces are surrounded by what they use — pots, ore heaps, anvils, tool racks, sawhorses, sacks, barrels, crates and wheelbarrows</li>
       <li><b>v83</b> · MAKING THINGS: 21 crafts, from twisting cord and weaving baskets to bricks, cloth, bread, metal tools, weapons, carts, scrolls, sawn planks, glass, mortar — and, only once steam is known, factories making steel, machine-woven cloth, machines, canned food, wire and light bulbs. Each craft must be worked out by someone who knows enough, has the materials and a place to try (a fire, a kiln, a workshop, a mill, a factory); then it passes to children, to those working alongside, and to outsiders only as far as a people is open — and is lost if never passed on. Goods matter: preserved food carries people through winter, bread lifts spirits, metal tools speed work, weapons strengthen a people at war, glass fills windows, machines speed every factory, scrolls spread reading. Factories are tall brick halls with sawtooth roofs, rows of windows, machines inside and great smoking chimneys. See ‘Goods &amp; Making’ in the World tab</li>
       <li><b>v82</b> · BIGGER ISLANDS, GRANDER HOMES: new worlds have islands with about 40% more land (your home island and every wild land). Homes can now be L-shaped with a wing whose roof crosses the main ridge, or built around a courtyard (three ranges, a wall with a gate, a well in the yard); roofs can be hipped (sloping on all four sides); attics get dormer windows; and inside, seen through windows and doorways, each household has what it knows how to make — a hearth with embers, a bed of furs or a woven blanket on a frame, a table and stools, shelves of pots, a rug. As always, these come from a person's own imagined design, or slowly with experience</li>
       <li><b>v81</b> · SHARPER &amp; HOMES WITH CHARACTER: on PCs, round things are now twice as smooth (people, trunks, posts, stones), bricks, planks and blocks have softly bevelled edges that catch the light, the picture renders at 1.25× and edges get a soft sky-coloured rim light; grass tufts are fuller. Windows are now real openings: every kind of wall (brick, stone, logs, planks, wattle, palisade) is built around them, with lintels above. Houses now vary like their builders: stone or brick ground floors with half-timbered upper floors, upper storeys that jut out, steep or shallow roofs with deep or shallow eaves, lean-to annexes, timber framing with braces over coloured plaster (whitewash, ochre, rose, sage), windows of different sizes on more walls and upstairs, flower boxes, woodpiles. Discoveries no longer take over the screen: a small banner tells you instead (the cinematic is kept for big moments)</li>
@@ -686,6 +687,7 @@ body.cine #topLeft,body.cine #islandBar,body.cine #minimapWrap,body.cine #quick,
     <div class="stepT"><span class="num">2</span>Your islands<span class="cnt"><span id="iCount">1</span> of 6</span></div>
     <div id="iRows"></div>
     <button class="addIsle" id="iPlus">＋ Add an island with its own people, run by an AI god</button>
+    <div class="hint" style="margin:12px 2px 6px"><b>Island size</b></div><div id="sizeSeg" class="wseg"></div><div class="hint" id="sizeDesc" style="margin:6px 2px 8px"></div>
     <div class="hint" style="margin:6px 2px 0">Want an AI god next to you? Add an island here: it gets its own humans and an AI overseer. The wild lands in step 3 have no people at all.</div>
   </section>
 
@@ -937,11 +939,12 @@ function makeHuman(x,y,sex,age,parents){
 /* =====================================================================================
    PATHING
    ===================================================================================== */
-const Q=new Int32Array(96*96),PREV=new Int32Array(96*96);
+let Q=new Int32Array(96*96),PREV=new Int32Array(96*96);// grown to fit the largest map in play
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 const walk=i=>G.type[i]>=T.STREAM;
 function bfs(sx,sy,goal,maxN=N*N,ignoreWalk){
-  sx=clamp(sx|0,0,N-1);sy=clamp(sy|0,0,N-1);const s=sy*N+sx;PREV.fill(-2);
+  if(PREV.length<N*N){Q=new Int32Array(N*N);PREV=new Int32Array(N*N)}
+  sx=clamp(sx|0,0,N-1);sy=clamp(sy|0,0,N-1);const s=sy*N+sx;PREV.fill(-2,0,N*N);
   let qh=0,qt=0;Q[qt++]=s;PREV[s]=-1;
   while(qh<qt&&qh<maxN){const c=Q[qh++];
     if(goal(c)){const path=[];let k=c;while(k!==s&&k>=0){path.push([k%N,(k/N)|0]);k=PREV[k]}path.reverse();return{i:c,path}}
@@ -2858,9 +2861,17 @@ function restoreIsland(o){
 }
 function gameData(){return{v:1,N,world:WORLD.shape,app:'genesis',savedAt:Date.now(),me:{name:ME.name},speedIdx,view:viewI&&!isRemote(viewI)?viewI.id:null,islands:islands.filter(g=>!isRemote(g)).map(serializeIsland)}}
 function setSaveStatus(t){$('#saveStatus').textContent=t}
+function saveDB(fn){try{const r=indexedDB.open('genesis-saves',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{try{fn(r.result.transaction('kv','readwrite').objectStore('kv'))}catch(e){fn(null)}};r.onerror=()=>fn(null)}catch(e){fn(null)}}
+function saveSummary(d){return JSON.stringify({idb:1,savedAt:d.savedAt,islands:d.islands.map(i=>({name:i.name,tick:i.tick,alive:i.humans.filter(h=>h.alive).length}))})}
+function loadBrowserSave(cb){let sv=null;try{sv=JSON.parse(localStorage.getItem(SAVE_KEY)||'null')}catch(e){}if(sv&&!sv.idb)return cb(sv);
+  saveDB(st=>{if(!st)return cb(null);const q=st.get(SAVE_KEY);q.onsuccess=()=>{try{cb(q.result?JSON.parse(q.result):null)}catch(e){cb(null)}};q.onerror=()=>cb(null)})}
 function saveGame(manual){
   if(!started)return false;
-  try{const s=JSON.stringify(gameData());localStorage.setItem(SAVE_KEY,s);setSaveStatus(`Saved ${new Date().toLocaleTimeString()} · ${Math.round(s.length/1024)} KB in this browser.`);if(manual)toast('Game saved.');return true}
+  try{const d=gameData(),s=JSON.stringify(d),kb=Math.round(s.length/1024);let local=false;
+    saveDB(st=>{if(st)st.put(s,SAVE_KEY)});
+    try{if(s.length<4.2e6){localStorage.setItem(SAVE_KEY,s);local=true}}catch(e){}
+    if(!local)try{localStorage.setItem(SAVE_KEY,saveSummary(d))}catch(e){}
+    setSaveStatus(`Saved ${new Date().toLocaleTimeString()} · ${kb} KB in this browser.`);if(manual)toast('Game saved.');return true}
   catch(e){setSaveStatus('Browser storage is full or blocked — use “Export save file”.');if(manual)toast('Could not save to browser storage. Use “Export save file”.');return false}
 }
 let saveTimer=0;function saveSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveGame(),1500)}
@@ -5915,7 +5926,7 @@ function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h
   else{limb2(base,-.056,H,0,sw-kL*.55,0,.155,kn(0)+kL,.15,.09,legC,shinC,legF,shinF,foot,footF);limb2(base,.056,H,0,-sw-kR*.55,0,.155,kn(Math.PI)+kR,.15,.09,legC,shinC,legF,shinF,foot,footF)}
   if(feetG&&feetG.type==='sandals')for(const sd of[-1,1]){/* straps */}
   // body
-  const elder=h.age>58?.2:0,lean=elder+(moving?.08:0)+(kneel?.1:0)+(wetK<1&&moving?.18:0),tb=M4.mul(base,M4.mul(M4.T(0,H,0),M4.RX(lean))),fem=h.sex==='F'&&h.age>14,sh=kid?.1:fem?.108:.122;
+  const elder=h.age>58?.2:0,lean=elder+(moving?.08:0)+(kneel?.1:0)+(wetK<1&&moving?.18:0),twist=moving&&!kid?Math.sin(ph)*.14*(wetK<1?.5:1):0,tb=M4.mul(base,M4.mul(M4.T(0,H,0),M4.mul(M4.RX(lean),M4.RY(-twist)))),fem=h.sex==='F'&&h.age>14,sh=kid?.1:fem?.108:.122;
   const q=(kind,px,py,pz,sx,sy,sz,c,f,rx,ryy,rz)=>{let m=M4.mul(tb,M4.T(px,py,pz));if(ryy)m=M4.mul(m,M4.RY(ryy));if(rz)m=M4.mul(m,M4.RZ(rz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};
   const tC=torsoG?gc(torsoG):skin,tF=torsoG?gf(torsoG):MS,belly=h.pregnant?1:0;
   {const hipC=legsG&&legsG.type!=='legs'?gc(legsG):tC,hipF=legsG&&legsG.type!=='legs'?gf(legsG):tF,W0=fem?1:1.06;q('torso',0,-.03,0,(fem?.112:.118)*W0,.28,.078,skin,MS);
@@ -5935,7 +5946,7 @@ function r3Person(g,h,o,dt){const t=realTime;let X=o.X+h.x,Z=o.Y+h.y;{const kk=h
   if(O.neck){const n=O.neck,cnt=n.beads?14:9;for(let j=0;j<cnt;j++){const a=-1.25+j*(2.5/(cnt-1)),c=j%2?n.acc:n.base;q('sph',Math.sin(a)*.068,.232-Math.cos(a)*.02+(Math.abs(a)<.4?-.012:0),Math.cos(a)*.06,.011,.011,.011,c,0)}q(n.feather?'box':'rock2',0,.19,.073,.018,n.feather?.04:.024,.01,n.feather?[.93,.9,.85]:n.acc,0)}
   else if(gear.neck)q('cyl',0,.235,0,.06,.012,.06,gear.neck==='shell'?[.95,.88,.78]:gear.neck==='bone'?[.92,.9,.84]:[.78,.25,.16],0);
   // head and face
-  const gz=(()=>{if(moving||(k&&k!=='walk'&&k!=='idle'&&k!=='wander'))return 0;const sl=Math.floor((t+h.id*7.3)/9),p2=((t+h.id*7.3)%9)/9;return Math.floor(vh(sl,h.id,4)*6)===3?Math.sin(p2*Math.PI):0})();const hy=.36,ht=M4.mul(tb,M4.mul(M4.T(0,hy,0),M4.RX(-gz*.7))),hh=(kind,px,py,pz,sx,sy,sz,c,f,rx)=>{let m=M4.mul(ht,M4.T(px,py,pz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};const hs=kid?1.12:1;
+  const gz=(()=>{if(moving||(k&&k!=='walk'&&k!=='idle'&&k!=='wander'))return 0;const sl=Math.floor((t+h.id*7.3)/9),p2=((t+h.id*7.3)%9)/9;return Math.floor(vh(sl,h.id,4)*6)===3?Math.sin(p2*Math.PI):0})();const hy=.36,ht=M4.mul(tb,M4.mul(M4.T(0,hy,0),M4.mul(M4.RY(twist*.75),M4.RX(-gz*.7)))),hh=(kind,px,py,pz,sx,sy,sz,c,f,rx)=>{let m=M4.mul(ht,M4.T(px,py,pz));if(rx)m=M4.mul(m,M4.RX(rx));P3(kind,M4.mul(m,M4.S(sx,sy,sz)),c[0],c[1],c[2],f)};const hs=kid?1.12:1;
   hh('head',0,-.1*hs,0,.09*hs,.2*hs,.094*hs,skin,MS);hh('sph',0,-.06,.045,.045,.03,.03,skin,MS);// skull, jaw, chin
   hh('sph',0,-.008,.088,.014,.022,.016,[skin[0]*.96,skin[1]*.9,skin[2]*.88],MS);hh('sph',-.087,0,0,.014,.024,.012,skin,MS);hh('sph',.087,0,0,.014,.024,.012,skin,MS);
   const blink=((t+h.id*1.7)%4.2)<.12;for(const sd of[-1,1]){hh('sph',sd*.031,.012,.078,.014,blink?.003:.01,.007,[.95,.94,.9],0);if(!blink)hh('sph',sd*.031,.012,.084,.007,.007,.004,[.08,.06,.05],0);hh('box',sd*.031,.03,.082,.024,.006,.008,[hair[0]*.8,hair[1]*.8,hair[2]*.8],0,-.1)}
@@ -7174,7 +7185,7 @@ function mscDay(){try{problemDay();weatherDay();archiveDay();const L=living().fi
   // know-how passes between builders working together
   for(const s of(G.structs||[]))if(!s.done&&(s.prog||0)>0){const crew=typeof crewOf==='function'?crewOf(s).filter(h=>h.alive):[];for(const x of crew)for(const y of crew)if(x!==y)for(const k in x.bk||{})if(!bkOf(y)[k]&&R()<.15*(typeof shareFactor==='function'?shareFactor(x,y):1))bkLearn(y,k,null,x)}
   // curious idle minds experiment
-  for(const h of L)if(R()<.06*h.tr.curiosity&&h.hunger<60&&!h.task)experimentTry(h)}catch(e){console.warn(e)}}
+  for(const h of L)if(R()<.022*h.tr.curiosity&&h.hunger<55&&!h.task)experimentTry(h)}catch(e){console.warn(e)}}
 
 /* =====================================================================================
    HUMANITY — earned ages, burial rites and remembering stones, social standing and its
@@ -7229,7 +7240,7 @@ function stelesHTML(){const S=(G.graves||[]).filter(q=>q.stele);if(!S.length)ret
 
 /* ---------- 3. STANDING: what a life has become, and what it now asks for ---------- */
 const STANDING={Wanderer:{ic:'🏕',d:'no home of their own yet'},Settler:{ic:'🏠',d:'a home, and a place in the village'},Artisan:{ic:'🔨',d:'a home and a craft their hands know'},Scholar:{ic:'📜',d:'a craft, letters, and a place where knowledge is kept'}};
-function hasHome(h){return!!((typeof ownHut==='function'&&ownHut(h))||(h.homeId&&(G.structs||[]).some(s=>s.id===h.homeId&&s.done&&!s.collapsed)))}
+function hasHome(h){return!!((typeof ownHut==='function'&&ownHut(h))||(h.homeId&&(G.structs||[]).some(s=>s.id===h.homeId&&(s.done||s.renov)&&!s.collapsed)))}
 function tierOf(h){if(h.age<14)return null;if(!hasHome(h))return'Wanderer';const craft=Object.keys(h.arts||{}).length>0||Object.values(h.craft||{}).some(v=>v>=3);if(!craft)return'Settler';
   const learned=h.knows.writing&&(G.structs||[]).some(s=>s.done&&!s.collapsed&&['shrine','observatory','monument','archive'].includes(s.purpose));return learned?'Scholar':'Artisan'}
 function goodsCount(){const S=G.stock||{};return Object.keys(GOOD_IC||{}).reduce((a,k)=>a+((S[k]||0)>0?1:0),0)}
@@ -7273,8 +7284,24 @@ function flockDay(){for(const a of G.animals||[])if(a.kind==='goat'&&a.breed==nu
   // dung from the pen on the gardens: the fields beside it grow heavy
   if(pen&&(G.disc.manure||G.disc.c_compost)&&G.plots&&G.plots.length){for(const b of G.bushes||[]){const i=b.y*N+b.x;if(!G.plots.includes(i))continue;if(Math.hypot(b.x-pen.x,b.y-pen.y)<=9&&R()<.25+tame.length*.02)b.fruit=Math.min(6,(b.fruit||0)+1)}}}
 
+/* ---------- 6. REBUILDING A HOME: a family that has done well rebuilds its house in stone or brick, piece by piece ---------- */
+function renovateDay(){const S=G.structs||[];
+  for(const s of S)if(s.renov&&s.done&&!s.collapsed){const R0=s.renov;delete s.renov;const fam=living().filter(h=>h.homeId===s.id);
+    log(`🏡 ${s.name} stands again — rebuilt in ${s.mat==='brick'?'fired brick':'stone'} where the ${R0.from==='clay'?'mud':'wooden'} walls were.`,'gold',true);if(!G.milestones.renov)milestone('renov','The first home rebuilt in '+s.mat);
+    for(const h of fam){addMem(h,`We rebuilt our home in ${s.mat}.`);addThought(h,'renov','Our new walls will outlast us',6,6)}}
+  if(S.some(s=>s.renov)||effSeason()===3||R()>.05)return;
+  for(const s of S){if(!s.done||s.collapsed||s.purpose!=='shelter'||!(s.mat==='wood'||s.mat==='clay'||s.mat==='thatch'))continue;
+    const fam=living().filter(h=>!h.away&&h.homeId===s.id);const lead=fam.find(h=>h.tier==='Artisan'||h.tier==='Scholar');if(!lead)continue;
+    const units=s.w*s.d*Math.max(.4,(s.h||10)/10),need=Math.ceil(units*8),K=lead.knows,kiln=S.some(x=>x.done&&(x.purpose==='kiln'||x.purpose==='furnace'));
+    const to=K.masonry&&(G.stock.stone||0)>=need*1.5?'stone':K.pottery&&kiln&&(G.stock.brick||0)>=need?'brick':K.pottery&&kiln&&(G.stock.clay||0)>=need*1.5?'brick':null;if(!to)continue;
+    if(to==='stone')G.stock.stone-=need;else if((G.stock.brick||0)>=need)G.stock.brick-=need;else G.stock.clay-=need;
+    s.renov={from:s.mat,t:G.tick,by:lead.id};s.mat=to;s.spec=Object.assign({},s.spec||{},{windows:Math.max((s.spec&&s.spec.windows)||0,1),found:true});
+    delete s.bp;s.tech=null;s.crafted=0;s.done=false;s.prog=0;s.placed=0;s.hp=100;s.hours=Math.max(s.hours||0,Math.ceil(8+units*12));if(typeof ensureBP==='function')ensureBP(s);
+    log(`🧱 ${lead.name} has begun rebuilding ${s.name} in ${to==='brick'?'fired brick':'stone'}. The old ${s.renov.from==='clay'?'mud':'timber'} comes down first.`,'cyan',true);
+    think(lead,`We have done well. Our home should stand for our grandchildren.`);addMem(lead,`I began rebuilding our home in ${to}.`);break}}
+
 /* ---------- the daily hook ---------- */
-function humanityDay(){for(const f of[prosperDay,burialDay,standingDay,wishDay,flockDay])try{f()}catch(e){console.warn(f.name,e)}}
+function humanityDay(){for(const f of[prosperDay,burialDay,standingDay,wishDay,flockDay,renovateDay])try{f()}catch(e){console.warn(f.name,e)}}
 // show standing and wishes in the person card, and the remembering stones beside the goods
 if(typeof shapeLine==='function'){const _sl=shapeLine;shapeLine=function(h){return _sl(h)+tierLine(h)+wishLine(h)}}
 if(typeof peoplesTick==='function'){const _pt2=peoplesTick;peoplesTick=function(){_pt2();const el=$('#stelesCard');if(!el)return;const h=stelesHTML();if(el._h!==h){el._h=h;el.innerHTML=h;el.style.display=h?'':'none'}}}
@@ -7303,7 +7330,8 @@ $('#chatBtn').onclick=sendChat;$('#chatIn').addEventListener('keydown',e=>{if(e.
 function openTab(t){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));dirtyUI=true}
 
 /* ---------------- game setup screen ---------------- */
-const setup={mode:'single',role:'host',world:'archipelago',rows:[{name:'New world',owner:'me',persona:'teacher'}]};
+const ISLE_SIZES={small:{N:64,icon:'🏝',label:'Small',desc:'An intimate island: every face is familiar, every tree counts.'},medium:{N:88,icon:'🌴',label:'Medium',desc:'The classic size: room for a village and a rival or two.'},large:{N:120,icon:'⛰',label:'Large',desc:'Highlands, long rivers and room for several tribes to spread out.'},huge:{N:168,icon:'🗺',label:'Huge',desc:'A mainland: many tribes, many valleys. Best on a computer.'},vast:{N:220,icon:'🌍',label:'Vast',desc:'A continent for whole peoples and their histories. Computer only — heavy on phones.'}};
+const setup={mode:'single',role:'host',world:'archipelago',size:'medium',rows:[{name:'New world',owner:'me',persona:'teacher'}]};
 const NAMES=['New world','The Far Shore','Eastreach','Little Eden','Stillwater','Ashfall'];
 const DEF_P=['teacher','parent','trickster','watcher','lawgiver','teacher'];
 const OWNERS=[['me','👤','You'],['ai','🤖','AI god'],['both','👥','You + AI']];
@@ -7322,9 +7350,11 @@ function renderRows(){
   $('#beginHint').textContent=setup.mode==='coop'
     ?(setup.role==='host'?'Next: you\'ll get an invite code to send to a friend.':'Next: paste the invite code your friend sent you.')
     :`${n} inhabited island${n>1?'s':''}${ais?' · '+ais+' run by an AI god':' · no AI gods'}${setup.rows.every(r=>r.owner==='ai')?' · you can only watch':''} · ${WORLD_SHAPES[setup.world].label.toLowerCase()}${setup.world!=='none'?' (wild, empty)':''}`;
+  $('#sizeSeg').innerHTML=Object.entries(ISLE_SIZES).map(([k,w])=>`<button type="button" class="${setup.size===k?'on':''}" data-s="${k}"><i>${w.icon}</i><b>${w.label}</b></button>`).join('');$('#sizeDesc').textContent=ISLE_SIZES[setup.size].desc;
   $('#worldSeg').innerHTML=Object.entries(WORLD_SHAPES).map(([k,w])=>`<button type="button" class="${setup.world===k?'on':''}" data-w="${k}"><i>${w.icon}</i><b>${w.label}</b></button>`).join('');$('#worldDesc').textContent=WORLD_SHAPES[setup.world].desc;
   $('#beginBtn').textContent=setup.mode==='coop'?(setup.role==='host'?'Create world & invite friends':'Create world & join'):'Let there be a world';
 }
+$('#sizeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ISLE_SIZES[b.dataset.s])return;setup.size=b.dataset.s;renderRows()});
 $('#iRows').addEventListener('input',e=>{const el=e.target;if(el.classList.contains('iname')&&setup.rows[+el.dataset.i])setup.rows[+el.dataset.i].name=el.value});
 $('#iRows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){setup.rows.splice(+b.dataset.del,1);renderRows();return}
@@ -7344,7 +7374,7 @@ function beginGame(){
   const base=readSeed($('#introSeed').value);
   const nm=$('#introName').value.trim();if(setup.mode==='coop'&&nm&&nm!==ME.name){ME.name=nm.slice(0,20);$('#meName').value=ME.name;try{localStorage.setItem('genesis.name',ME.name)}catch(_){}}
   const keys=Object.keys(GLYPHS),gsel=$('#introGlyph').value;
-  WORLD.shape=setup.world;islands=setup.rows.map((r,i)=>createIsland({seed:i?HMix(base,i):base,glyph:gsel==='random'?keys[(base+i*2)%keys.length]:gsel,name:r.name.trim()||NAMES[i],owner:{type:r.owner,persona:r.persona}}));
+  WORLD.shape=setup.world;islands=setup.rows.map((r,i)=>createIsland({seed:i?HMix(base,i):base,glyph:gsel==='random'?keys[(base+i*2)%keys.length]:gsel,name:r.name.trim()||NAMES[i],owner:{type:r.owner,persona:r.persona},gen:{N:(ISLE_SIZES[setup.size]||ISLE_SIZES.medium).N}}));
   buildWorld(setup.world,base);
   for(const g of islands)withIsland(g,()=>ledger(`The simulation began · ${setup.mode==='coop'?'co-op online':'single-player'} · ${islands.length} island${islands.length>1?'s':''} on this machine.`));
   started=true;$('#intro').remove();if(typeof showLoader==='function')showLoader();switchView(islands[0]);setSpeed(1,true);window._lastSpeed=1;saveGame();setTimeout(()=>showGuide(),900);
@@ -7353,16 +7383,16 @@ function beginGame(){
 }
 function HMix(a,i){return(Math.imul((a>>>0)^0x9e37,2654435761+i*40503)>>>0)%99991+1}
 $('#beginBtn').onclick=async()=>{if($('#continueBtn').classList.contains('hidden')||await askConfirm('Start a new game? This replaces your saved world (export it first from World → Save if you want to keep it).','Start new game'))beginGame()};
-$('#delSaveBtn').onclick=async()=>{if(!await askConfirm('Delete your saved world for good? This can\'t be undone.','Delete it'))return;try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+$('#delSaveBtn').onclick=async()=>{if(!await askConfirm('Delete your saved world for good? This can\'t be undone.','Delete it'))return;try{localStorage.removeItem(SAVE_KEY)}catch(e){}saveDB(st=>{if(st)st.delete(SAVE_KEY)});
   $('#continueBtn').classList.add('hidden');$('#newDivider').classList.add('hidden');$('#delSaveBtn').classList.add('hidden');toast('Saved world deleted.')};
-$('#continueBtn').onclick=()=>{try{loadGame(JSON.parse(localStorage.getItem(SAVE_KEY)),'browser save');started=true;$('#intro').remove();if(typeof showLoader==='function')showLoader();setSpeed(1,true);window._lastSpeed=1}catch(e){toast('The saved game could not be loaded.')}};
+$('#continueBtn').onclick=()=>loadBrowserSave(sv=>{try{if(!sv)throw 0;loadGame(sv,'browser save');started=true;$('#intro').remove();if(typeof showLoader==='function')showLoader();setSpeed(1,true);window._lastSpeed=1}catch(e){toast('The saved game could not be loaded.')}});
 
 /* ---------------- boot ---------------- */
 resize();
 $('#cfgGlyph').value='triad';
 islands=[createIsland({seed:7741,glyph:'triad',name:'New world'})];switchView(islands[0]);
 try{const sv=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(sv&&sv.islands&&sv.islands.length){const y=Math.max(...sv.islands.map(i=>Math.floor(i.tick/24/DPY)));
-  const pop=sv.islands.reduce((t,i)=>t+i.humans.filter(h=>h.alive).length,0);
+  const pop=sv.islands.reduce((t,i)=>t+(i.humans?i.humans.filter(h=>h.alive).length:(i.alive||0)),0);
   $('#continueInfo').textContent=`${sv.islands.map(i=>i.name).slice(0,3).join(', ')}${sv.islands.length>3?'…':''} · year ${y} · ${pop} alive · saved ${new Date(sv.savedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'})}, ${new Date(sv.savedAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`;
   $('#continueBtn').classList.remove('hidden');$('#newDivider').classList.remove('hidden');$('#delSaveBtn').classList.remove('hidden')}}catch(e){}
 $('#worldSeg').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;setup.world=b.dataset.w;renderRows()});
